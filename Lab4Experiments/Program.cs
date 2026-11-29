@@ -14,8 +14,12 @@ switch (args.FirstOrDefault())
         RaceExperiment.Run();
         break;
 
+    case "appointment":
+        await AppointmentExperiment.RunAsync();
+        break;
+
     default:
         Console.WriteLine(
-            "Available experiments: cpu, io, race");
+            "Available experiments: cpu, io, race, appointment");
         break;
 }
