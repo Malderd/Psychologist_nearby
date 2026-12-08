@@ -3,10 +3,14 @@ using Psychologist_nearby.Data;
 
 namespace Psychologist_nearby.Services;
 
-public class AppointmentService(ApplicationDbContext context, ILogger<AppointmentService> logger)
+public class AppointmentService(
+    ApplicationDbContext context,
+    ILogger<AppointmentService> logger,
+    EmailSender emailSender)
 {
     private readonly ApplicationDbContext _context = context;
     private readonly ILogger<AppointmentService> _logger = logger;
+    private readonly EmailSender _emailSender = emailSender;
 
     public async Task<string?> CreateAppointmentAsync(int clientId, int psychologistId, DateTime selectedDateTime)
     {
@@ -34,7 +38,7 @@ public class AppointmentService(ApplicationDbContext context, ILogger<Appointmen
 
         if (selectedTime < startTime || selectedTime > endTime)
         {
-            return "Запись возможна только с 10:00 до 20:00.";
+            return "Запись возможна только с 10:00 до 19:00.";
         }
 
         // Запись строго на ровный час (например, 10:00, 11:00 и т.д.)
@@ -118,6 +122,45 @@ public class AppointmentService(ApplicationDbContext context, ILogger<Appointmen
 
         _logger.LogInformation("Клиент ID {ClientId} успешно записан к психологу ID {PsychologistId} на {Date}", clientId, psychologistId, selectedDateTime);
 
-        return null; // Успешно, ошибок нет
+        // 6. Отправка уведомления психологу
+        try
+        {
+            string subject = "Новая запись на приём";
+
+            string message =
+                $"Здравствуйте!\n\n" +
+                $"К вам поступила новая запись на приём.\n\n" +
+                $"Дата приёма: {selectedDateTime:dd.MM.yyyy}\n" +
+                $"Время приёма: {selectedDateTime:HH:mm}\n\n" +
+                $"Подробную информацию о записи можно посмотреть " +
+                $"в личном кабинете.";
+
+            if (!string.IsNullOrWhiteSpace(psychologist.Email))
+            {
+                await _emailSender.SendEmailAsync(
+                    psychologist.Email,
+                    subject,
+                    message);
+
+                _logger.LogInformation(
+                    "Уведомление о записи отправлено психологу ID {PsychologistId}",
+                    psychologistId);
+            }
+            else
+            {
+                _logger.LogWarning(
+                    "У психолога ID {PsychologistId} отсутствует почта",
+                    psychologistId);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "Ошибка отправки уведомления психологу ID {PsychologistId}",
+                psychologistId);
+        }
+
+        return null;
     }
 }
