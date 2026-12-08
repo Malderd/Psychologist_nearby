@@ -3,14 +3,10 @@ using Psychologist_nearby.Data;
 
 namespace Psychologist_nearby.Services;
 
-public class AppointmentService(
-    ApplicationDbContext context,
-    ILogger<AppointmentService> logger,
-    EmailSender emailSender)
+public class AppointmentService(ApplicationDbContext context, ILogger<AppointmentService> logger)
 {
     private readonly ApplicationDbContext _context = context;
     private readonly ILogger<AppointmentService> _logger = logger;
-    private readonly EmailSender _emailSender = emailSender;
 
     public async Task<string?> CreateAppointmentAsync(int clientId, int psychologistId, DateTime selectedDateTime)
     {
