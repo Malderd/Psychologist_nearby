@@ -122,45 +122,6 @@ public class AppointmentService(
 
         _logger.LogInformation("Клиент ID {ClientId} успешно записан к психологу ID {PsychologistId} на {Date}", clientId, psychologistId, selectedDateTime);
 
-        // 6. Отправка уведомления психологу
-        try
-        {
-            string subject = "Новая запись на приём";
-
-            string message =
-                $"Здравствуйте!\n\n" +
-                $"К вам поступила новая запись на приём.\n\n" +
-                $"Дата приёма: {selectedDateTime:dd.MM.yyyy}\n" +
-                $"Время приёма: {selectedDateTime:HH:mm}\n\n" +
-                $"Подробную информацию о записи можно посмотреть " +
-                $"в личном кабинете.";
-
-            if (!string.IsNullOrWhiteSpace(psychologist.Email))
-            {
-                await _emailSender.SendEmailAsync(
-                    psychologist.Email,
-                    subject,
-                    message);
-
-                _logger.LogInformation(
-                    "Уведомление о записи отправлено психологу ID {PsychologistId}",
-                    psychologistId);
-            }
-            else
-            {
-                _logger.LogWarning(
-                    "У психолога ID {PsychologistId} отсутствует почта",
-                    psychologistId);
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(
-                ex,
-                "Ошибка отправки уведомления психологу ID {PsychologistId}",
-                psychologistId);
-        }
-
-        return null;
+        return null; // Успешно, ошибок нет
     }
 }
