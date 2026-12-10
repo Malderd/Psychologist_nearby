@@ -1,8 +1,7 @@
 .testing-page {
     background-color: #6d7466;
     min-height: 100vh;
-    width: 100vw;
-    margin-left: calc(-50vw + 50%);
+    width: 100%;
     padding-top: 80px;
     padding-bottom: 60px;
     box-sizing: border-box;
