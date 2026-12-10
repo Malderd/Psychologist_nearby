@@ -5,7 +5,6 @@ using System.IO.Pipes;
 using System.Text;
 
 const string PipeName = "appointment_pz03";
-const int MaxMessageLength = 1024;
 
 bool keepOpen = args.Contains("--keep-open");
 bool testClose = args.Contains("--test-close");
