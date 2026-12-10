@@ -39,6 +39,11 @@ public class User
 
     public DateTime? CodeExpiryTime { get; set; }
 
+    [MaxLength(6)]
+    public string? PasswordResetCode { get; set; }
+
+    public DateTime? PasswordResetExpiryTime { get; set; }
+
     public DateTime TimeCreated { get; set; } = DateTime.Now;
 
     // Навигационные свойства
