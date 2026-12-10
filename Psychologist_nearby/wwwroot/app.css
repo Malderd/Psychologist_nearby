@@ -1,5 +1,12 @@
 html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
 }
 
 a, .btn-link {

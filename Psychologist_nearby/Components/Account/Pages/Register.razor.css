@@ -1,8 +1,7 @@
 .register-page-container {
     background-color: #6d7466;
     min-height: 100vh;
-    width: 100vw;
-    margin-left: calc(-50vw + 50%);
+    width: 100%;
     padding: 40px 20px;
     box-sizing: border-box;
     display: flex;
@@ -125,4 +124,63 @@
     color: #721c24;
     font-size: 0.85rem;
     margin-top: 4px;
+}
+/* Адаптация для мобильных устройств */
+@media (max-width: 768px) {
+
+    .register-page-container {
+        min-height: calc(100dvh - 64px);
+        padding: 30px 16px;
+    }
+
+    .register-card {
+        width: 100%;
+        padding: 30px 24px;
+        box-sizing: border-box;
+    }
+
+    .register-title {
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-control,
+    ::deep .form-control {
+        font-size: 16px;
+        min-height: 44px;
+    }
+
+    .btn-submit {
+        min-height: 44px;
+        font-size: 1rem;
+    }
+
+    .login-link-container {
+        overflow-wrap: anywhere;
+    }
+
+    ::deep .validation-summary-errors,
+    ::deep .validation-message {
+        overflow-wrap: anywhere;
+    }
+}
+
+/* Маленькие телефоны */
+@media (max-width: 480px) {
+
+    .register-page-container {
+        padding: 20px 12px;
+    }
+
+    .register-card {
+        padding: 25px 20px;
+    }
+
+    .register-title {
+        font-size: 1.6rem;
+    }
 }

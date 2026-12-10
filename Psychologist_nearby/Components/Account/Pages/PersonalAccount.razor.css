@@ -1,8 +1,7 @@
 .account-page-container {
     background-color: #6d7466;
     min-height: 100vh;
-    width: 100vw;
-    margin-left: calc(-50vw + 50%);
+    width: 100%;
     padding: 40px 20px;
     box-sizing: border-box;
 }
@@ -363,5 +362,302 @@
     .calendar-chip {
         font-size: 0.65rem;
         padding: 0 4px;
+    }
+}
+/* Адаптация личного кабинета для планшетов */
+@media (max-width: 1024px) {
+
+    .account-page-container {
+        padding: 30px 16px;
+    }
+
+    .account-dashboard-layout {
+        gap: 20px;
+    }
+
+    .account-sidebar {
+        flex: 0 0 230px;
+        width: 230px;
+        padding: 20px 16px;
+    }
+
+    .sidebar-title {
+        font-size: 1.2rem;
+    }
+
+    .sidebar-link {
+        font-size: 1rem;
+        padding: 12px;
+    }
+
+    .account-card,
+    .statistics-card {
+        padding: 25px;
+    }
+
+    .calendar-grid {
+        gap: 4px;
+    }
+
+    .calendar-cell {
+        min-width: 0;
+        padding: 4px;
+    }
+
+    .calendar-chip {
+        max-width: 100%;
+        font-size: 0.7rem;
+        padding: 2px 3px;
+        overflow-wrap: anywhere;
+    }
+}
+/* Адаптация личного кабинета для телефонов */
+@media (max-width: 768px) {
+
+    .account-page-container {
+        padding: 20px 12px;
+    }
+
+    /* Общая структура */
+
+    .account-dashboard-layout {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+    }
+
+    .account-layout {
+        flex-direction: column !important;
+        align-items: stretch;
+        gap: 16px;
+    }
+
+    .account-content {
+        flex: none;
+        width: 100%;
+        min-width: 0;
+    }
+
+    /* Меню личного кабинета */
+
+    .account-sidebar {
+        flex: none;
+        width: 100%;
+        padding: 16px;
+    }
+
+    .sidebar-title {
+        font-size: 1.2rem;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+    }
+
+    .sidebar-menu {
+        gap: 6px;
+    }
+
+    .sidebar-link {
+        padding: 12px;
+        font-size: 1rem;
+        min-height: 44px;
+        text-align: center;
+    }
+
+    /* Профиль пользователя */
+
+    .account-card {
+        width: 100%;
+        padding: 24px 20px;
+    }
+
+    .account-title {
+        font-size: 1.6rem;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-control,
+    ::deep .form-control {
+        min-width: 0;
+        max-width: 100%;
+        min-height: 44px;
+        font-size: 16px;
+    }
+
+    .btn-save,
+    .btn-logout {
+        min-height: 44px;
+        font-size: 1rem;
+    }
+
+    /* Статистика тестирования */
+
+    .statistics-card {
+        flex: none;
+        width: 100%;
+        padding: 24px 20px;
+    }
+
+    .statistics-title {
+        font-size: 1.6rem;
+        margin-bottom: 20px;
+    }
+
+    .statistics-list {
+        gap: 12px;
+    }
+
+    .statistics-item {
+        padding: 16px;
+    }
+
+    .statistics-test-title {
+        font-size: 1.15rem;
+        margin-bottom: 12px;
+    }
+
+    .statistics-item p {
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+
+    /* Календарь */
+
+    .calendar-section-title {
+        font-size: 1.2rem;
+    }
+
+    .calendar-header {
+        gap: 8px;
+    }
+
+    .calendar-month {
+        font-size: 1.05rem;
+        text-align: center;
+    }
+
+    .calendar-nav {
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+    }
+
+    .calendar-grid {
+        width: 100%;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 4px;
+    }
+
+    .calendar-weekday {
+        font-size: 0.8rem;
+    }
+
+    .calendar-cell {
+        min-width: 0;
+        min-height: 64px;
+        padding: 4px 2px;
+        border-radius: 6px;
+        align-items: center;
+    }
+
+    .calendar-day-number {
+        font-size: 0.85rem;
+    }
+
+    .calendar-chip {
+        max-width: 100%;
+        font-size: 0.65rem;
+        padding: 1px 2px;
+        text-align: center;
+    }
+
+    /* Информация о выбранном дне */
+
+    .calendar-details {
+        margin-top: 16px;
+        padding: 14px;
+        overflow-wrap: anywhere;
+    }
+
+        .calendar-details h4 {
+            font-size: 1rem;
+        }
+
+    /* Записи к психологу */
+
+    .appointment-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 10px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .btn-cancel {
+        width: 100%;
+        min-height: 40px;
+        padding: 8px 12px;
+        white-space: normal;
+    }
+}
+/* Компактные мобильные устройства */
+@media (max-width: 480px) {
+
+    .account-page-container {
+        padding: 16px 10px;
+    }
+
+    .account-sidebar {
+        padding: 14px;
+    }
+
+    .account-card,
+    .statistics-card {
+        padding: 20px 12px;
+    }
+
+    .account-title,
+    .statistics-title {
+        font-size: 1.4rem;
+    }
+
+    .statistics-item {
+        padding: 12px;
+    }
+
+    .calendar-grid {
+        gap: 3px;
+    }
+
+    .calendar-cell {
+        min-height: 55px;
+        padding: 3px 1px;
+        border-radius: 5px;
+        border-width: 1px;
+    }
+
+    .calendar-weekday {
+        font-size: 0.7rem;
+    }
+
+    .calendar-day-number {
+        font-size: 0.8rem;
+    }
+
+    .calendar-chip {
+        font-size: 0.6rem;
+        padding: 1px;
+        border-radius: 3px;
+    }
+
+    .calendar-month {
+        font-size: 1rem;
+    }
+
+    .calendar-details {
+        padding: 12px;
     }
 }
