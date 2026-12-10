@@ -130,6 +130,20 @@
     font-size: 0.95rem;
 }
 
+.forgot-password-container {
+    text-align: right;
+    margin-top: 10px;
+    margin-bottom: 15px;
+}
+
+.forgot-password-link {
+    color: #4A4035;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+
 /* Стили для системных сообщений валидации Blazor */
 ::deep .validation-summary-errors {
     color: #721c24;
