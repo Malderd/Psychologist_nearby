@@ -9,8 +9,9 @@
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject EmailSender EmailSender
+@inject IConfiguration Configuration
 
-<PageTitle>Наталья Паэглис — Психолог</PageTitle>
+<PageTitle>Наталия Паэглис — Психолог</PageTitle>
 
 <div class="home-container">
 
@@ -25,13 +26,13 @@
             </p>
         </div>
         <div class="hero-image-wrapper">
-            <img src="images/first.jpg" alt="Наталья Паэглис" class="hero-image">
+            <img src="Images/first.jpg" alt="Наталья Паэглис" class="hero-image">
         </div>
     </div>
 
     <div id="about" class="section-scroll">
         <div class="avatar-wrapper">
-            <img src="images/third.jpg" alt="Наталья Паэглис" class="avatar-image">
+            <img src="Images/third.jpg" alt="Наталья Паэглис" class="avatar-image">
         </div>
 
         <div class="section-container">
@@ -80,14 +81,70 @@
     </div>
 
     <div id="requests" class="section-container requests-section">
-        <h1 class="section-title">Запросы с которыми я работаю</h1>
+        <h1 class="section-title">Запросы, с которыми я работаю</h1>
+
         <div class="requests-grid">
-            <div class="request-card">отношения</div>
-            <div class="request-card">депрессия</div>
-            <div class="request-card">тревога</div>
-            <div class="request-card">стресс</div>
-            <div class="request-card">трудности в общении</div>
-            <div class="request-card">недостаток мотивации</div>
+
+            <div class="request-card">
+                <h3>Усталость от роли «хорошей для всех»</h3>
+                <p>Когда всё делаешь правильно, а сил и радости уже нет</p>
+            </div>
+
+            <div class="request-card">
+                <h3>Эмоциональное выгорание</h3>
+                <p>Ничего не хочется, энергия на нуле, отдых не восстанавливает</p>
+            </div>
+
+            <div class="request-card">
+                <h3>Ощущение, что потеряла себя</h3>
+                <p>Не понимаю, чего хочу я сама, а не семья, работа и обстоятельства</p>
+            </div>
+
+            <div class="request-card">
+                <h3>Привычка всё держать под контролем и тащить на себе</h3>
+                <p>Трудно просить о помощи и делегировать</p>
+            </div>
+
+            <div class="request-card">
+                <h3>Чувство вины</h3>
+                <p>Когда делаю что-то для себя</p>
+            </div>
+
+            <div class="request-card">
+                <h3>Тревожность</h3>
+                <p>Внутреннее напряжение, постоянный «внутренний критик»</p>
+            </div>
+
+            <div class="request-card">
+                <h3>Трудности в отношениях с близкими</h3>
+                <p>С мужем, детьми, родителями</p>
+            </div>
+
+            <div class="request-card">
+                <h3>Кризис среднего возраста</h3>
+                <p>«И это всё?», ощущение, что жизнь идёт мимо</p>
+            </div>
+
+            <div class="request-card">
+                <h3>Смена профессии или сферы деятельности после 40</h3>
+                <p>Страх начинать заново</p>
+            </div>
+
+            <div class="request-card">
+                <h3>Поиск себя и своих желаний</h3>
+                <p>Когда дети выросли или жизнь резко изменилась</p>
+            </div>
+
+            <div class="request-card">
+                <h3>Невозможность расслабиться</h3>
+                <p>Бессонница и хроническое напряжение на фоне стресса</p>
+            </div>
+
+            <div class="request-card">
+                <h3>Желание изменить жизнь</h3>
+                <p>Не разрушая семью и карьеру</p>
+            </div>
+
         </div>
     </div>
 
@@ -216,17 +273,18 @@
                         <DataAnnotationsValidator />
 
                         <div class="form-group">
-                            <input type="text" @bind="contactForm.Name" placeholder="Ваше имя" class="form-input" />
-                            <ValidationMessage For="@(() => contactForm.Name)" class="validation-error" />
+                            <input type="text" @bind="contactForm.Name" placeholder="Ваше имя" class="form-input" maxlength="100" />
+                            <ValidationMessage For="@(() => contactForm.Name)" />
                         </div>
 
                         <div class="form-group">
-                            <input type="text" @bind="contactForm.Contact" placeholder="Телефон или Telegram" class="form-input" />
-                            <ValidationMessage For="@(() => contactForm.Contact)" class="validation-error" />
+                            <input type="text" @bind="contactForm.Contact" placeholder="Телефон или Telegram" class="form-input" maxlength="100" />
+                            <ValidationMessage For="@(() => contactForm.Contact)"/>
                         </div>
 
                         <div class="form-group">
-                            <textarea @bind="contactForm.Message" placeholder="Ваш вопрос или удобное время для связи" class="form-input textarea"></textarea>
+                            <textarea @bind="contactForm.Message" placeholder="Ваш вопрос или удобное время для связи" class="form-input textarea" maxlength="1000"></textarea>
+                            <ValidationMessage For="@(() => contactForm.Message)" />
                         </div>
 
                         <button type="submit" class="btn-submit" disabled="@isSubmittingForm">
@@ -549,7 +607,10 @@
 
         try
         {
-            string targetEmail = "danielapagle4@gmail.com";
+            string targetEmail =
+                Configuration["ContactForm:RecipientEmail"]
+                ?? throw new InvalidOperationException(
+                    "Не настроен адрес получателя заявок.");
 
             string subject = "Новая заявка с сайта (Психолог)";
 
@@ -594,11 +655,22 @@
     private class ContactFormModel
     {
         [Required(ErrorMessage = "Пожалуйста, укажите ваше имя.")]
+        [StringLength(100, ErrorMessage = "Имя не должно превышать 100 символов.")]
+        [RegularExpression(
+            @"^[\p{L}]+(?:[ -][\p{L}]+)*$",
+            ErrorMessage = "Имя может содержать только буквы, пробелы и дефисы.")]
         public string Name { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Пожалуйста, оставьте телефон или Telegram.")]
+        [StringLength(100, ErrorMessage = "Контакт не должен превышать 100 символов.")]
+        [RegularExpression(
+            @"^(?:\+?[0-9](?:[ ()-]*[0-9]){9,14}|@[a-zA-Z][a-zA-Z0-9_]{4,31})$",
+            ErrorMessage = "Введите корректный номер телефона или Telegram в формате @username.")]
         public string Contact { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "Пожалуйста, введите сообщение.")]
+        [StringLength(1000, MinimumLength = 10,
+    ErrorMessage = "Сообщение должно содержать от 10 до 1000 символов.")]
         public string Message { get; set; } = string.Empty;
     }
 }

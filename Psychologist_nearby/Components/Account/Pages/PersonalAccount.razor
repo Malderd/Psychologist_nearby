@@ -580,6 +580,7 @@
 
         try
         {
+
             string? error = await AppointmentService.CreateAppointmentAsync(currentUserId, targetPsychologistId, selectedAppointmentDate);
             if (error != null)
             {
@@ -590,6 +591,31 @@
             {
                 bookingMessage = $"Запись успешно создана на {selectedAppointmentDate:dd.MM.yyyy HH:mm}!";
                 isBookingSuccess = true;
+
+                try
+                {
+                    string subject = "Новая запись на приём";
+
+                    string message =
+                        "Здравствуйте!\n\n" +
+                        "К вам поступила новая запись на приём.\n\n" +
+                        $"Дата приёма: {selectedAppointmentDate:dd.MM.yyyy}\n" +
+                        $"Время приёма: {selectedAppointmentDate:HH:mm}\n\n" +
+                        "Подробную информацию о записи можно " +
+                        "посмотреть в личном кабинете.";
+
+                    await EmailSender.SendEmailAsync(
+                        "Kosty-k1980@list.ru",
+                        subject,
+                        message);
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogError(
+                        ex,
+                        "Ошибка отправки уведомления психологу {PsychologistId}",
+                        targetPsychologistId);
+                }
 
                 await LoadAppointments();
                 calendarMonth = new DateTime(selectedAppointmentDate.Year, selectedAppointmentDate.Month, 1);
@@ -668,9 +694,18 @@
             var clientName = $"{appointment.User?.Name} {appointment.User?.Surname}".Trim();
 
             if (string.IsNullOrWhiteSpace(clientName))
-                return $"Клиент №{appointment.UserId}";
+                clientName = $"Клиент №{appointment.UserId}";
 
-            return clientName;
+            var phone = appointment.User?.Phone;
+            var email = appointment.User?.Email;
+
+            if (!string.IsNullOrWhiteSpace(phone))
+                return $"{clientName} — {phone}";
+
+            if (!string.IsNullOrWhiteSpace(email))
+                return $"{clientName} — {email}";
+
+            return $"{clientName} — Контакты не указаны";
         }
 
         return PsychologistName(appointment);

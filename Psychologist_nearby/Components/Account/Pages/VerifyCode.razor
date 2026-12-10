@@ -12,11 +12,19 @@
 @inject NavigationManager NavigationManager
 @inject EmailSender EmailSender
 
-<PageTitle>Подтверждение входа</PageTitle>
+<PageTitle>
+    @(IsRegistration
+        ? "Подтверждение регистрации"
+        : "Подтверждение входа")
+</PageTitle>
 
 <div class="login-page-container">
     <div class="login-card">
-        <h1 class="login-title">Подтверждение входа</h1>
+        <h1 class="login-title">
+            @(IsRegistration
+                        ? "Подтверждение регистрации"
+                        : "Подтверждение входа")
+        </h1>
 
         @if (!string.IsNullOrWhiteSpace(errorMessage))
         {
@@ -36,8 +44,9 @@
                 Вернитесь на страницу входа.
             </div>
 
-            <a href="/Account/Login" class="register-link">
-                Вернуться ко входу
+            <a href="@(IsRegistration ? "/Account/Register" : "/Account/Login")"
+               class="register-link">
+                @(IsRegistration ? "Вернуться к регистрации" : "Вернуться ко входу")
             </a>
         }
         else
@@ -62,12 +71,15 @@
                 </div>
 
                 <button type="submit" class="btn-submit">
-                    Подтвердить и войти
+                    @(IsRegistration
+                                    ? "Завершить регистрацию"
+                                    : "Подтвердить и войти")
                 </button>
 
                 <div class="register-link-container">
-                    <a href="/Account/Login" class="register-link">
-                        Вернуться ко входу
+                    <a href="@(IsRegistration ? "/Account/Register" : "/Account/Login")"
+                       class="register-link">
+                        @(IsRegistration ? "Вернуться к регистрации" : "Вернуться ко входу")
                     </a>
                 </div>
             </EditForm>
@@ -93,6 +105,9 @@
 
     [SupplyParameterFromForm(FormName = "verifycode")]
     private CodeInputModel CodeInput { get; set; } = new();
+
+    [SupplyParameterFromQuery(Name = "isRegistration")]
+    private bool IsRegistration { get; set; }
 
     private async Task VerifyCodeAndSignIn()
     {
@@ -126,6 +141,8 @@
                 errorMessage = "Неверный или просроченный код подтверждения.";
                 return;
             }
+
+            user.IsEmailConfirmed = true;
 
             user.EmailConfirmationCode = null;
             user.CodeExpiryTime = null;

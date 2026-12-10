@@ -35,7 +35,23 @@
 
             <div class="form-group">
                 <label for="password" class="form-label">Пароль</label>
-                <InputText type="password" @bind-Value="Input.Password" class="form-control" autocomplete="current-password" placeholder="••••••••" />
+
+                <div class="password-wrapper">
+                    <InputText id="password"
+                               type="password"
+                               @bind-Value="Input.Password"
+                               class="form-control password-input"
+                               autocomplete="current-password"
+                               placeholder="••••••••" />
+
+                    <button type="button"
+                            class="password-toggle"
+                            aria-label="Показать или скрыть пароль"
+                            onclick="const p = document.getElementById('password'); p.type = p.type === 'password' ? 'text' : 'password';">
+                        👁
+                    </button>
+                </div>
+
                 <ValidationMessage For="() => Input.Password" />
             </div>
 
@@ -138,7 +154,9 @@
                 {
                     await EmailSender.SendEmailAsync(
                         user.Email,
-                        "Код подтверждения входа",
+                        user.IsEmailConfirmed
+                            ? "Код подтверждения входа"
+                            : "Подтверждение регистрации",
                         $"Ваш код подтверждения: {code}\n" +
                         "Код действителен в течение 5 минут.");
                 }
@@ -159,7 +177,8 @@
                 {
                     ["email"] = user.Email,
                     ["rememberMe"] = Input.RememberMe,
-                    ["returnUrl"] = ReturnUrl
+                    ["returnUrl"] = ReturnUrl,
+                    ["isRegistration"] = !user.IsEmailConfirmed
                 };
 
                 redirectUrl = NavigationManager.GetUriWithQueryParameters("/Account/VerifyCode", query);

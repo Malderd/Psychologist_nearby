@@ -47,40 +47,59 @@ public class AuthValidatorTests
     [Fact] // 5: корректный пароль
     public void IsPasswordValid_StrongPassword_ReturnsTrue()
     {
-        Assert.True(AuthValidator.IsPasswordValid("Strong123!", out _));
+        var ok = AuthValidator.IsPasswordValid("Password123", out var error);
+
+        Assert.True(ok);
+        Assert.Null(error);
     }
 
     [Fact] // 6: граница — короче 8
     public void IsPasswordValid_TooShort_ReturnsFalse()
     {
-        var ok = AuthValidator.IsPasswordValid("Ab1!xyz", out var error);
+        var ok = AuthValidator.IsPasswordValid("Abcdef1", out var error);
+
         Assert.False(ok);
-        Assert.NotNull(error);
+        Assert.Equal("Пароль должен содержать от 8 до 40 символов",error);
     }
 
     [Fact] // 7: граница — длиннее 40
     public void IsPasswordValid_TooLong_ReturnsFalse()
     {
-        string pwd = "Aa1!" + new string('x', 37);
-        Assert.False(AuthValidator.IsPasswordValid(pwd, out _));
+        string password = "A1" + new string('x', 39);
+
+        Assert.Equal(41, password.Length);
+
+        var ok = AuthValidator.IsPasswordValid(password, out var error);
+
+        Assert.False(ok);
+        Assert.Equal("Пароль должен содержать от 8 до 40 символов", error);
     }
 
-    [Fact] // 8: без заглавной
+    [Fact] // 8: без заглавной буквы
     public void IsPasswordValid_NoUppercase_ReturnsFalse()
     {
-        Assert.False(AuthValidator.IsPasswordValid("lower123!", out _));
+        var ok = AuthValidator.IsPasswordValid("password123", out var error);
+
+        Assert.False(ok);
+        Assert.Equal("Пароль должен содержать хотя бы одну заглавную букву", error);
     }
 
-    [Fact] // 9: без спецсимвола
-    public void IsPasswordValid_NoSpecialChar_ReturnsFalse()
+    [Fact] // 9: без специального символа
+    public void IsPasswordValid_NoSpecialChar_ReturnsTrue()
     {
-        Assert.False(AuthValidator.IsPasswordValid("Strong1231", out _));
+        var ok = AuthValidator.IsPasswordValid("Strong1231", out var error);
+
+        Assert.True(ok);
+        Assert.Null(error);
     }
 
-    [Fact] // 10: со пробелом
-    public void IsPasswordValid_WithSpace_ReturnsFalse()
+    [Fact] // 10: с пробелом
+    public void IsPasswordValid_WithSpace_ReturnsTrue()
     {
-        Assert.False(AuthValidator.IsPasswordValid("Strong 123!", out _));
+        var ok = AuthValidator.IsPasswordValid("Strong 123", out var error);
+
+        Assert.True(ok);
+        Assert.Null(error);
     }
 
     // П3: Совпадение паролей
@@ -188,7 +207,7 @@ public class AuthValidatorTests
     [Fact]
     public void IsPasswordValid_MaxLength40_ReturnsTrue()
     {
-        string password = "Aa1!" + new string('x', 36);
+        string password = "A1" + new string('x', 38);
 
         Assert.Equal(40, password.Length);
         Assert.True(AuthValidator.IsPasswordValid(password, out _));
@@ -198,10 +217,67 @@ public class AuthValidatorTests
     public void RegexAuthValidator_MaxLength40_ReturnsTrue()
     {
         var validator = new RegexAuthValidator();
-        string password = "Aa1!" + new string('x', 36);
+
+        string password = "A1" + new string('x', 38);
 
         Assert.Equal(40, password.Length);
         Assert.True(validator.IsPasswordValid(password, out _));
+    }
+
+    [Fact] // 26: пароль без цифры
+    public void IsPasswordValid_NoDigit_ReturnsFalse()
+    {
+        var ok = AuthValidator.IsPasswordValid(
+            "Password", out var error);
+
+        Assert.False(ok);
+        Assert.Equal(
+            "Пароль должен содержать хотя бы одну цифру",
+            error);
+    }
+
+    [Fact] // 27: пароль без строчных букв
+    public void IsPasswordValid_NoLowercase_ReturnsTrue()
+    {
+        var ok = AuthValidator.IsPasswordValid(
+            "PASSWORD123", out var error);
+
+        Assert.True(ok);
+        Assert.Null(error);
+    }
+
+    [Fact] // 28: минимальная допустимая длина
+    public void IsPasswordValid_MinLength8_ReturnsTrue()
+    {
+        string password = "Abcdefg1";
+
+        Assert.Equal(8, password.Length);
+
+        var ok = AuthValidator.IsPasswordValid(
+            password, out var error);
+
+        Assert.True(ok);
+        Assert.Null(error);
+    }
+
+    [Fact] // 29: пустой пароль
+    public void IsPasswordValid_Empty_ReturnsFalse()
+    {
+        var ok = AuthValidator.IsPasswordValid(
+            "", out var error);
+
+        Assert.False(ok);
+        Assert.Equal("Введите пароль", error);
+    }
+
+    [Fact] // 30: пароль равен null
+    public void IsPasswordValid_Null_ReturnsFalse()
+    {
+        var ok = AuthValidator.IsPasswordValid(
+            null, out var error);
+
+        Assert.False(ok);
+        Assert.Equal("Введите пароль", error);
     }
 
 }

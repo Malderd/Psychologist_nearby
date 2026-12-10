@@ -49,6 +49,38 @@
     font-size: 1rem;
 }
 
+.password-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+    .password-wrapper ::deep .password-input {
+        padding-right: 45px;
+    }
+
+.password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+    color: #665A4C;
+    padding: 0;
+}
+
+    .password-toggle:hover {
+        opacity: 0.7;
+    }
+
+.password-hint {
+    font-size: 0.8rem;
+    color: #665A4C;
+    margin-top: 6px;
+}
+
 .btn-submit {
     width: 100%;
     padding: 12px 20px;
