@@ -100,3 +100,70 @@
     font-size: 0.85rem;
     margin-top: 4px;
 }
+
+/* Адаптация для мобильных устройств */
+@media (max-width: 768px) {
+
+    .login-page-container {
+        min-height: calc(100dvh - 64px);
+        padding: 30px 16px;
+    }
+
+    .login-card {
+        width: 100%;
+        padding: 30px 24px;
+        box-sizing: border-box;
+    }
+
+    .login-title {
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+        overflow-wrap: anywhere;
+    }
+
+    .verify-text {
+        font-size: 0.95rem;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-control,
+    ::deep .form-control {
+        font-size: 16px;
+        min-height: 44px;
+    }
+
+    .btn-submit {
+        min-height: 44px;
+        font-size: 1rem;
+    }
+
+    .register-link-container {
+        overflow-wrap: anywhere;
+    }
+
+    ::deep .validation-summary-errors,
+    ::deep .validation-message {
+        overflow-wrap: anywhere;
+    }
+}
+
+/* Маленькие телефоны */
+@media (max-width: 480px) {
+
+    .login-page-container {
+        padding: 20px 12px;
+    }
+
+    .login-card {
+        padding: 25px 20px;
+    }
+
+    .login-title {
+        font-size: 1.6rem;
+    }
+}
