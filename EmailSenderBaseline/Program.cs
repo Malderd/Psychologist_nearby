@@ -1,4 +1,4 @@
-
+using System.Globalization;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -36,7 +36,7 @@ internal class Program
 
         string host = GetRequiredSetting(configuration, "Smtp:Server");
         int port = int.Parse(
-            GetRequiredSetting(configuration, "Smtp:Port"));
+            GetRequiredSetting(configuration, "Smtp:Port"), CultureInfo.InvariantCulture);
 
         string user = GetRequiredSetting(configuration, "Smtp:User");
         string password = GetRequiredSetting(configuration, "Smtp:Password");
