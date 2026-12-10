@@ -1,6 +1,7 @@
 
+using AppointmentClient;
+using System;
 using System.Buffers.Binary;
-using System.Diagnostics;
 using System.IO.Pipes;
 using System.Text;
 
@@ -9,9 +10,9 @@ const string PipeName = "appointment_pz03";
 bool keepOpen = args.Contains("--keep-open");
 bool testClose = args.Contains("--test-close");
 
-Console.WriteLine("AppointmentClient запущен.");
-Console.WriteLine($"PID: {Process.GetCurrentProcess().Id}");
-Console.WriteLine($"Канал: {PipeName}");
+Console.WriteLine(Resources.ClientStarted);
+Console.WriteLine($"PID: {Environment.ProcessId}");
+Console.WriteLine(Resources.PipeNameFormat, PipeName);
 
 using var client = new NamedPipeClientStream(
     ".",
@@ -21,17 +22,16 @@ using var client = new NamedPipeClientStream(
 
 try
 {
-    Console.WriteLine("Подключение к AppointmentWorker...");
+    Console.WriteLine(Resources.ConnectingToWorker);
     client.Connect(10000);
 
-    Console.WriteLine("Подключение установлено.");
+    Console.WriteLine(Resources.ConnectionEstablished);
 
     if (testClose)
     {
         SendMessage(client, "Тестовое сообщение №1");
 
-        Console.WriteLine(
-            "Ожидание закрытия канала принимающим процессом...");
+        Console.WriteLine(Resources.WaitingForPipeClose);
 
         Thread.Sleep(700);
 
@@ -39,7 +39,7 @@ try
         {
             SendMessage(client, "Тестовое сообщение №2");
 
-            Console.WriteLine("Вторая отправка выполнена.");
+            Console.WriteLine(Resources.SecondMessageSent);
         }
         catch (IOException ex)
         {
@@ -49,12 +49,11 @@ try
     }
     else if (keepOpen)
     {
-        Console.WriteLine(
-            "Введите сообщение. Пустая строка завершает передачу.");
+        Console.WriteLine(Resources.EnterMessage);
 
         while (true)
         {
-            Console.Write("> ");
+            Console.Write(Resources.InputPrompt);
 
             string? text = Console.ReadLine();
 
@@ -63,7 +62,7 @@ try
 
             SendMessage(client, text);
 
-            Console.WriteLine("Сообщение отправлено.");
+            Console.WriteLine(Resources.MessageSent);
         }
     }
     else
@@ -80,20 +79,19 @@ try
             client,
             "Статус записи: ожидает подтверждения");
 
-        Console.WriteLine("Три сообщения отправлены.");
+        Console.WriteLine(Resources.ThreeMessagesSent);
     }
 }
 catch (TimeoutException)
 {
-    Console.WriteLine(
-        "AppointmentWorker не подключился за отведённое время.");
+    Console.WriteLine(Resources.ConnectionTimeout);
 }
 catch (IOException ex)
 {
     Console.WriteLine($"Ошибка передачи данных: {ex.Message}");
 }
 
-Console.WriteLine("AppointmentClient завершён.");
+Console.WriteLine(Resources.ClientCompleted);
 
 static void SendMessage(
     Stream stream,
