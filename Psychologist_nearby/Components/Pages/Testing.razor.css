@@ -305,29 +305,271 @@
     max-width: 360px;
     margin: 36px auto 0;
 }
+/* Адаптация для планшетов */
+@media (max-width: 1024px) {
 
-/* ---------- Телефон и узкие окна ---------- */
-@media (max-width: 768px) {
     .testing-page {
-        padding-top: 48px;
+        padding-top: 50px;
+        padding-bottom: 40px;
     }
 
-    .quiz-card,
-    .results-card {
-        padding: 28px 20px;
+    .testing-title {
+        font-size: 2.5rem;
+        margin-bottom: 25px;
+    }
+
+    .testing-card-container {
+        gap: 24px;
+    }
+
+    .testing-left-col,
+    .testing-right-col {
+        min-width: 0;
+    }
+
+    .testing-right-col {
+        padding: 35px 25px;
         border-radius: 28px;
+    }
+
+    .testing-description {
+        font-size: 1.7rem;
+    }
+
+    .testing-info-row {
+        margin-top: 35px;
+        gap: 15px;
+    }
+
+    .testing-info-label {
+        font-size: 1.1rem;
+    }
+
+    .testing-info-value {
+        font-size: 1.3rem;
+    }
+
+    .btn-start-test {
+        font-size: 1.3rem;
+        padding: 16px 20px;
+    }
+
+    .results-grid {
+        grid-template-columns: repeat( auto-fit, minmax(min(100%, 280px), 1fr) );
+    }
+}
+/* Адаптация для телефонов */
+@media (max-width: 768px) {
+
+    .testing-page {
+        padding: 30px 16px;
+    }
+
+    .testing-title {
+        font-size: 2rem;
+        margin-bottom: 24px;
+        overflow-wrap: anywhere;
+    }
+
+    /* Начальный экран тестирования */
+
+    .testing-card-container {
+        width: 100%;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .testing-left-col,
+    .testing-right-col {
+        flex: none;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .testing-image-wrapper {
+        flex: none;
+        min-height: 0;
+    }
+
+    .testing-image {
+        max-height: 220px;
+        object-fit: contain;
+    }
+
+    .testing-right-col {
+        padding: 25px 20px;
+        border-radius: 22px;
+    }
+
+    .testing-description {
+        font-size: 1.4rem;
+        line-height: 1.5;
+    }
+
+    .testing-info-row {
+        margin-top: 25px;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .testing-info-label {
+        font-size: 0.95rem;
+    }
+
+    .testing-info-value {
+        font-size: 1.2rem;
+    }
+
+    .btn-start-test {
+        padding: 14px 16px;
+        font-size: 1.15rem;
+        border-radius: 16px;
+        min-height: 48px;
+        margin-top: 20px;
+    }
+
+    /* Экран вопросов */
+
+    .quiz-card {
+        width: 100%;
+        padding: 25px 20px;
+        border-radius: 22px;
+        overflow-wrap: anywhere;
+    }
+
+    .quiz-progress-bar {
+        height: 8px;
+        margin-bottom: 22px;
+    }
+
+    .quiz-header {
+        margin-bottom: 20px;
+    }
+
+        .quiz-header h3 {
+            font-size: 1.2rem;
+        }
+
+    .quiz-instruction {
+        font-size: 1rem;
+    }
+
+    .quiz-question {
+        margin-bottom: 24px;
+    }
+
+    .question-number {
+        font-size: 1rem;
+        margin-bottom: 10px;
     }
 
     .question-text {
         font-size: 1.5rem;
+        line-height: 1.4;
+    }
+
+    .quiz-options {
+        gap: 10px;
     }
 
     .option-btn {
-        padding: 14px 18px;
-        font-size: 1.1rem;
+        padding: 14px 16px;
+        font-size: 1rem;
+        border-radius: 14px;
+        min-height: 48px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    /* Экран результатов */
+
+    .results-card {
+        width: 100%;
+        padding: 25px 20px;
+        border-radius: 22px;
+        overflow-wrap: anywhere;
     }
 
     .results-title {
         font-size: 1.8rem;
+        margin-bottom: 24px;
+    }
+
+    .results-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .result-box {
+        min-width: 0;
+        padding: 20px;
+        border-radius: 18px;
+    }
+
+        .result-box h3 {
+            font-size: 1.15rem;
+        }
+
+    .score-badge {
+        font-size: 1rem;
+        padding: 6px 14px;
+    }
+
+    .status-text,
+    .recommendation-text {
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    .restart-btn {
+        max-width: 100%;
+        margin: 24px auto 0;
+    }
+
+    .loading {
+        font-size: 1.2rem;
+        text-align: center;
+    }
+}
+/* Компактные мобильные устройства */
+@media (max-width: 480px) {
+
+    .testing-page {
+        padding: 25px 12px;
+    }
+
+    .testing-title {
+        font-size: 1.7rem;
+    }
+
+    .testing-image {
+        max-height: 180px;
+    }
+
+    .testing-description {
+        font-size: 1.2rem;
+    }
+
+    .testing-right-col,
+    .quiz-card,
+    .results-card {
+        padding: 20px 16px;
+        border-radius: 18px;
+    }
+
+    .question-text {
+        font-size: 1.3rem;
+    }
+
+    .option-btn {
+        padding: 12px 14px;
+    }
+
+    .results-title {
+        font-size: 1.5rem;
+    }
+
+    .result-box {
+        padding: 16px;
     }
 }
