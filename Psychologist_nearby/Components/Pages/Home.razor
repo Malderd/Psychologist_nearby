@@ -274,17 +274,17 @@
 
                         <div class="form-group">
                             <input type="text" @bind="contactForm.Name" placeholder="Ваше имя" class="form-input" maxlength="100" />
-                            <ValidationMessage For="@(() => contactForm.Name)" class="validation-error" />
+                            <ValidationMessage For="@(() => contactForm.Name)" />
                         </div>
 
                         <div class="form-group">
                             <input type="text" @bind="contactForm.Contact" placeholder="Телефон или Telegram" class="form-input" maxlength="100" />
-                            <ValidationMessage For="@(() => contactForm.Contact)" class="validation-error" />
+                            <ValidationMessage For="@(() => contactForm.Contact)"/>
                         </div>
 
                         <div class="form-group">
                             <textarea @bind="contactForm.Message" placeholder="Ваш вопрос или удобное время для связи" class="form-input textarea" maxlength="1000"></textarea>
-                            <ValidationMessage For="@(() => contactForm.Message)" class="validation-error" />
+                            <ValidationMessage For="@(() => contactForm.Message)" />
                         </div>
 
                         <button type="submit" class="btn-submit" disabled="@isSubmittingForm">

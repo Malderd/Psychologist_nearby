@@ -26,8 +26,8 @@ public class AuthValidatorDiagnosticsTests
         tests.IsPasswordValid_TooShort_ReturnsFalse();
         tests.IsPasswordValid_TooLong_ReturnsFalse();
         tests.IsPasswordValid_NoUppercase_ReturnsFalse();
-        tests.IsPasswordValid_NoSpecialChar_ReturnsFalse();
-        tests.IsPasswordValid_WithSpace_ReturnsFalse();
+        tests.IsPasswordValid_NoSpecialChar_ReturnsTrue();
+        tests.IsPasswordValid_WithSpace_ReturnsTrue();
 
         tests.PasswordsMatch_Equal_ReturnsTrue();
         tests.PasswordsMatch_Different_ReturnsFalse();
@@ -51,6 +51,12 @@ public class AuthValidatorDiagnosticsTests
 
         tests.IsPasswordValid_MaxLength40_ReturnsTrue();
         tests.RegexAuthValidator_MaxLength40_ReturnsTrue();
+
+        tests.IsPasswordValid_NoDigit_ReturnsFalse();
+        tests.IsPasswordValid_NoLowercase_ReturnsTrue();
+        tests.IsPasswordValid_MinLength8_ReturnsTrue();
+        tests.IsPasswordValid_Empty_ReturnsFalse();
+        tests.IsPasswordValid_Null_ReturnsFalse();
     }
 
     [Fact]
@@ -112,7 +118,7 @@ public class AuthValidatorDiagnosticsTests
         process.Refresh();
 
         _output.WriteLine($"Process ID: {process.Id}");
-        _output.WriteLine("Original test calls: 250");
+        _output.WriteLine("Original test calls: 300");
         _output.WriteLine("Invalid input checks: 70000");
 
         _output.WriteLine(

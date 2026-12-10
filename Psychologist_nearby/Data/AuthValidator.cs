@@ -42,50 +42,37 @@ public static class AuthValidator
         return true;
     }
 
-    // П2: Пароль — 8–40 символов, заглавная, строчная, цифра, спецсимвол, без пробелов
+    // П2: Пароль — 8–40 символов, заглавная буква и цифра
     public static bool IsPasswordValid(string? password, out string? error)
     {
         error = null;
 
+        // Проверка наличия пароля
         if (string.IsNullOrEmpty(password))
         {
             error = "Введите пароль";
             return false;
         }
 
-        if (password.Length < MinPasswordLength || password.Length > MaxPasswordLength)
+        // Проверка длины пароля
+        if (password.Length < MinPasswordLength ||
+            password.Length > MaxPasswordLength)
         {
             error = "Пароль должен содержать от 8 до 40 символов";
             return false;
         }
 
+        // Проверка наличия заглавной буквы
         if (!password.Any(char.IsUpper))
         {
             error = "Пароль должен содержать хотя бы одну заглавную букву";
             return false;
         }
 
-        if (!password.Any(char.IsLower))
-        {
-            error = "Пароль должен содержать хотя бы одну строчную букву";
-            return false;
-        }
-
+        // Проверка наличия цифры
         if (!password.Any(char.IsDigit))
         {
             error = "Пароль должен содержать хотя бы одну цифру";
-            return false;
-        }
-
-        if (!password.Any(c => !char.IsLetterOrDigit(c) && !char.IsWhiteSpace(c)))
-        {
-            error = "Пароль должен содержать хотя бы один специальный символ";
-            return false;
-        }
-
-        if (password.Any(char.IsWhiteSpace))
-        {
-            error = "Пароль не должен содержать пробелы";
             return false;
         }
 

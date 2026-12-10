@@ -701,12 +701,10 @@
         cursor: not-allowed;
     }
 
-.validation-error {
-    display: block;
-    color: #A32626;
-    font-size: 13px;
-    margin-top: 5px;
-    margin-left: 5px;
+.contacts-form-box ::deep .validation-message {
+    color: #721c24;
+    font-size: 0.85rem;
+    margin-top: 4px;
 }
 
 .success-message {

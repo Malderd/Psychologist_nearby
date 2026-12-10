@@ -15,7 +15,9 @@ public interface IAuthValidator
     bool TryNormalizeEmail(string? email, out string normalizedEmail, out string? error);
 
     /// <summary>
-    /// Проверяет сложность пароля (длина, заглавные, строчные, цифры, спецсимволы, без пробелов).
+    /// Проверяет пароль: длина от 8 до 40 символов,
+    /// наличие хотя бы одной заглавной буквы
+    /// и хотя бы одной цифры.
     /// </summary>
     bool IsPasswordValid(string? password, out string? error);
 
