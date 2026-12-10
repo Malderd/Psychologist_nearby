@@ -8,6 +8,7 @@
 @inject ILogger<Register> Logger
 @inject NavigationManager NavigationManager
 @inject Psychologist_nearby.Data.IAuthValidator AuthValidator
+@inject EmailSender EmailSender
 
 <PageTitle>Регистрация</PageTitle>
 
@@ -93,10 +94,12 @@
     public async Task RegisterUser()
     {
 
-        string? loginUrl = null;
+        string? verifyUrl = null;
 
         try
         {            
+            errorMessage = null;
+
             if (!AuthValidator.TryNormalizeEmail(Input.Email, out string email, out var emailError))
             {
                 errorMessage = emailError;
@@ -123,21 +126,25 @@
                 return;
             }
 
-            // Получаем ID роли по умолчанию ("Client")
+            // Получение роли Client
             var clientRole = await DbContext.Roles.FirstOrDefaultAsync(r => r.Name == "Client");
             int roleId = clientRole?.Id ?? 1;
 
-            // Хэшируем пароль через BCrypt
+            // Хэширование пароля
             string hashedPassword = BCrypt.Net.BCrypt.HashPassword(Input.Password);
+
+            // Генерация шестизначного кода
+            string code = System.Security.Cryptography.RandomNumberGenerator.GetInt32(100000, 1000000)
+                .ToString();
 
             var newUser = new User
             {
                 Email = email,
                 PasswordHash = hashedPassword,
                 RoleId = roleId,
-                IsEmailConfirmed = true,
-                EmailConfirmationCode = null,
-                CodeExpiryTime = null,
+                IsEmailConfirmed = false,
+                EmailConfirmationCode = code,
+                CodeExpiryTime = DateTime.Now.AddMinutes(5),
                 TimeCreated = DateTime.Now
             };
 
@@ -146,10 +153,36 @@
 
             Logger.LogInformation("Создан новый пользователь в БД: {Email}", newUser.Email);
 
-            loginUrl = NavigationManager.GetUriWithQueryParameters("Account/Login", new Dictionary<string, object?>
+            // Отправка кода на электронную почту
+            try
             {
-                ["ReturnUrl"] = ReturnUrl
-            });
+                await EmailSender.SendEmailAsync(
+                    email,
+                    "Подтверждение регистрации",
+                    $"Ваш код подтверждения регистрации: {code}\n" +
+                    "Код действителен в течение 5 минут.");
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Ошибка отправки кода регистрации для {Email}",email);
+
+                errorMessage ="Аккаунт создан, но не удалось отправить код. " +
+                    "Войдите в аккаунт со страницы Входа, чтобы получить новый код.";
+
+                return;
+            }
+
+            var query = new Dictionary<string, object?>
+            {
+                ["email"] = email,
+                ["rememberMe"] = false,
+                ["returnUrl"] = ReturnUrl,
+                ["isRegistration"] = true
+            };
+
+            verifyUrl = NavigationManager.GetUriWithQueryParameters(
+                "/Account/VerifyCode", query);
+            
 
         }
         catch (Exception ex)
@@ -159,9 +192,9 @@
             return;
         }
 
-        if (!string.IsNullOrEmpty(loginUrl))
+        if (!string.IsNullOrEmpty(verifyUrl))
         {
-            NavigationManager.NavigateTo(loginUrl, forceLoad: true);
+            NavigationManager.NavigateTo(verifyUrl, forceLoad: true);
         }
     }
 

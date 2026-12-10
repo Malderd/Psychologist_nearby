@@ -154,7 +154,9 @@
                 {
                     await EmailSender.SendEmailAsync(
                         user.Email,
-                        "Код подтверждения входа",
+                        user.IsEmailConfirmed
+                            ? "Код подтверждения входа"
+                            : "Подтверждение регистрации",
                         $"Ваш код подтверждения: {code}\n" +
                         "Код действителен в течение 5 минут.");
                 }
@@ -175,7 +177,8 @@
                 {
                     ["email"] = user.Email,
                     ["rememberMe"] = Input.RememberMe,
-                    ["returnUrl"] = ReturnUrl
+                    ["returnUrl"] = ReturnUrl,
+                    ["isRegistration"] = !user.IsEmailConfirmed
                 };
 
                 redirectUrl = NavigationManager.GetUriWithQueryParameters("/Account/VerifyCode", query);
