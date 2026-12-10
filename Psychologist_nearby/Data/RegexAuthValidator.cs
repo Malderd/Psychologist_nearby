@@ -36,16 +36,7 @@ public class RegexAuthValidator : IAuthValidator
 
     public bool IsPasswordValid(string? password, out string? error)
     {
-        error = null;
-        if (string.IsNullOrEmpty(password)) { error = "Введите пароль."; return false; }
-        if (password.Length < 8 || password.Length > 40) { error = "Пароль должен быть от 8 до 40 символов."; return false; }
-        if (password.Contains(' ')) { error = "Пароль не должен содержать пробелов."; return false; }
-        if (!password.Any(char.IsUpper)) { error = "Пароль должен содержать заглавную букву."; return false; }
-        if (!password.Any(char.IsLower)) { error = "Пароль должен содержать строчную букву."; return false; }
-        if (!password.Any(char.IsDigit)) { error = "Пароль должен содержать цифру."; return false; }
-        if (password.All(char.IsLetterOrDigit)) { error = "Пароль должен содержать спецсимвол."; return false; }
-
-        return true;
+        return AuthValidator.IsPasswordValid(password, out error);
     }
 
     public bool PasswordsMatch(string? password, string? confirmPassword)
