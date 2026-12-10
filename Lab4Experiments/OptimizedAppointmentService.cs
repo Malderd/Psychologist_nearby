@@ -41,7 +41,7 @@ internal sealed partial class OptimizedAppointmentService(ApplicationDbContext c
 
         if (selectedTime < startTime || selectedTime > endTime)
         {
-            return "Запись возможна только с 10:00 до 20:00.";
+            return "Запись возможна только с 10:00 до 19:00.";
         }
 
         // Запись строго на ровный час (например, 10:00, 11:00 и т.д.)

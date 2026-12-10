@@ -344,6 +344,17 @@ internal static class AppointmentExperiment
 
         if (!baselineChecks.SequenceEqual(optimizedChecks))
         {
+            for (int i = 0; i < baselineChecks.Length; i++)
+            {
+                if (baselineChecks[i] != optimizedChecks[i])
+                {
+                    Console.WriteLine($"Mismatch in scenario {i + 1}:");
+                    Console.WriteLine($"Baseline: {baselineChecks[i]}");
+                    Console.WriteLine($"Optimized: {optimizedChecks[i]}");
+                    Console.WriteLine();
+                }
+            }
+
             throw new InvalidOperationException(
                 "Implementations are not equivalent");
         }
