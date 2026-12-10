@@ -9,6 +9,7 @@
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject EmailSender EmailSender
+@inject IConfiguration Configuration
 
 <PageTitle>Наталия Паэглис — Психолог</PageTitle>
 
@@ -272,17 +273,18 @@
                         <DataAnnotationsValidator />
 
                         <div class="form-group">
-                            <input type="text" @bind="contactForm.Name" placeholder="Ваше имя" class="form-input" />
+                            <input type="text" @bind="contactForm.Name" placeholder="Ваше имя" class="form-input" maxlength="100" />
                             <ValidationMessage For="@(() => contactForm.Name)" class="validation-error" />
                         </div>
 
                         <div class="form-group">
-                            <input type="text" @bind="contactForm.Contact" placeholder="Телефон или Telegram" class="form-input" />
+                            <input type="text" @bind="contactForm.Contact" placeholder="Телефон или Telegram" class="form-input" maxlength="100" />
                             <ValidationMessage For="@(() => contactForm.Contact)" class="validation-error" />
                         </div>
 
                         <div class="form-group">
-                            <textarea @bind="contactForm.Message" placeholder="Ваш вопрос или удобное время для связи" class="form-input textarea"></textarea>
+                            <textarea @bind="contactForm.Message" placeholder="Ваш вопрос или удобное время для связи" class="form-input textarea" maxlength="1000"></textarea>
+                            <ValidationMessage For="@(() => contactForm.Message)" class="validation-error" />
                         </div>
 
                         <button type="submit" class="btn-submit" disabled="@isSubmittingForm">
@@ -605,7 +607,10 @@
 
         try
         {
-            string targetEmail = "danielapagle4@gmail.com";
+            string targetEmail =
+                Configuration["ContactForm:RecipientEmail"]
+                ?? throw new InvalidOperationException(
+                    "Не настроен адрес получателя заявок.");
 
             string subject = "Новая заявка с сайта (Психолог)";
 
@@ -650,11 +655,22 @@
     private class ContactFormModel
     {
         [Required(ErrorMessage = "Пожалуйста, укажите ваше имя.")]
+        [StringLength(100, ErrorMessage = "Имя не должно превышать 100 символов.")]
+        [RegularExpression(
+            @"^[\p{L}]+(?:[ -][\p{L}]+)*$",
+            ErrorMessage = "Имя может содержать только буквы, пробелы и дефисы.")]
         public string Name { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Пожалуйста, оставьте телефон или Telegram.")]
+        [StringLength(100, ErrorMessage = "Контакт не должен превышать 100 символов.")]
+        [RegularExpression(
+            @"^(?:\+?[0-9](?:[ ()-]*[0-9]){9,14}|@[a-zA-Z][a-zA-Z0-9_]{4,31})$",
+            ErrorMessage = "Введите корректный номер телефона или Telegram в формате @username.")]
         public string Contact { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "Пожалуйста, введите сообщение.")]
+        [StringLength(1000, MinimumLength = 10,
+    ErrorMessage = "Сообщение должно содержать от 10 до 1000 символов.")]
         public string Message { get; set; } = string.Empty;
     }
 }
