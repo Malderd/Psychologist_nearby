@@ -8,23 +8,24 @@ using Psychologist_nearby.Services;
 
 namespace Lab4Experiments;
 
-public static class AppointmentExperiment
+internal static class AppointmentExperiment
 {
     private const int Operations = 100;
 
     private static readonly DateTime StartDate =
         DateTime.Today.AddDays(1).AddHours(12);
 
-    private record ExperimentResult(
-        double TimeMs,
-        int ReadQueries,
-        int CreatedAppointments);
+    private sealed record ExperimentResult(
+    double TimeMs,
+    int ReadQueries,
+    int CreatedAppointments);
 
     // Подготовка тестовой базы
     private static async Task PrepareDatabaseAsync(
         ApplicationDbContext context)
     {
-        await context.Database.EnsureCreatedAsync();
+        await context.Database.EnsureCreatedAsync()
+    .ConfigureAwait(false);
 
         context.Roles.AddRange(
             new Role
@@ -55,8 +56,9 @@ public static class AppointmentExperiment
                 RoleId = 2,
                 IsEmailConfirmed = true
             });
-
-        await context.SaveChangesAsync();
+        
+        await context.SaveChangesAsync()
+            .ConfigureAwait(false);
     }
 
     // Вызов исходной или альтернативной реализации
@@ -74,7 +76,8 @@ public static class AppointmentExperiment
                 NullLogger<OptimizedAppointmentService>.Instance);
 
             return await service.CreateAppointmentAsync(
-                clientId, psychologistId, date);
+                clientId, psychologistId, date)
+                .ConfigureAwait(false);
         }
 
         var baseline = new AppointmentService(
@@ -82,17 +85,22 @@ public static class AppointmentExperiment
             NullLogger<AppointmentService>.Instance);
 
         return await baseline.CreateAppointmentAsync(
-            clientId, psychologistId, date);
+            clientId, psychologistId, date)
+            .ConfigureAwait(false);
     }
 
     // Измерение одного варианта
     private static async Task<ExperimentResult> MeasureAsync(
         bool optimized)
     {
-        await using var connection =
-            new SqliteConnection("Data Source=:memory:");
+        var connection =
+        new SqliteConnection("Data Source=:memory:");
 
-        await connection.OpenAsync();
+        await using var connectionScope =
+            connection.ConfigureAwait(false);
+
+        await connection.OpenAsync()
+            .ConfigureAwait(false);
 
         var counter = new SqlCommandCounter();
 
@@ -102,10 +110,13 @@ public static class AppointmentExperiment
                 .AddInterceptors(counter)
                 .Options;
 
-        await using (var context =
-            new ApplicationDbContext(options))
+        var preparationContext =
+        new ApplicationDbContext(options);
+
+        await using (preparationContext.ConfigureAwait(false))
         {
-            await PrepareDatabaseAsync(context);
+            await PrepareDatabaseAsync(preparationContext)
+                .ConfigureAwait(false);
         }
 
         counter.Reset();
@@ -114,19 +125,22 @@ public static class AppointmentExperiment
 
         for (int i = 0; i < Operations; i++)
         {
-            await using var context =
-                new ApplicationDbContext(options);
+            var context = new ApplicationDbContext(options);
+
+            await using var contextScope =
+                context.ConfigureAwait(false);
 
             string? result = await ExecuteAsync(
-                context,
-                optimized,
-                1,
-                2,
-                StartDate.AddDays(i));
+    context,
+    optimized,
+    1,
+    2,
+    StartDate.AddDays(i))
+    .ConfigureAwait(false);
 
             if (result != null)
             {
-                throw new Exception(result);
+                throw new InvalidOperationException(result);
             }
         }
 
@@ -134,15 +148,19 @@ public static class AppointmentExperiment
 
         int readQueries = counter.ReadCount;
 
-        await using var verificationContext =
-            new ApplicationDbContext(options);
+        var verificationContext =
+        new ApplicationDbContext(options);
+
+        await using var verificationScope =
+            verificationContext.ConfigureAwait(false);
 
         int created = await verificationContext.Appointments
-            .CountAsync();
+            .CountAsync()
+            .ConfigureAwait(false);
 
         if (created != Operations)
         {
-            throw new Exception(
+            throw new InvalidOperationException(
                 "Incorrect appointment count");
         }
 
@@ -156,20 +174,27 @@ public static class AppointmentExperiment
     private static async Task<string[]> VerifyAsync(
         bool optimized)
     {
-        await using var connection =
-            new SqliteConnection("Data Source=:memory:");
+        var connection =
+        new SqliteConnection("Data Source=:memory:");
 
-        await connection.OpenAsync();
+        await using var connectionScope =
+            connection.ConfigureAwait(false);
+
+        await connection.OpenAsync()
+            .ConfigureAwait(false);
 
         var options =
             new DbContextOptionsBuilder<ApplicationDbContext>()
                 .UseSqlite(connection)
                 .Options;
 
-        await using var context =
-            new ApplicationDbContext(options);
+        var context = new ApplicationDbContext(options);
 
-        await PrepareDatabaseAsync(context);
+        await using var contextScope =
+            context.ConfigureAwait(false);
+
+        await PrepareDatabaseAsync(context)
+            .ConfigureAwait(false);
 
         var results = new List<string>();
 
@@ -181,23 +206,26 @@ public static class AppointmentExperiment
             bool expectedSuccess)
         {
             int before =
-                await context.Appointments.CountAsync();
+            await context.Appointments.CountAsync()
+            .ConfigureAwait(false);
 
             string? result = await ExecuteAsync(
                 context,
                 optimized,
                 clientId,
                 psychologistId,
-                date);
+                date)
+                .ConfigureAwait(false);
 
             int after =
-                await context.Appointments.CountAsync();
+                await context.Appointments.CountAsync()
+                    .ConfigureAwait(false);
 
             bool success = result == null;
 
             if (success != expectedSuccess)
             {
-                throw new Exception(
+                throw new InvalidOperationException(
                     $"Incorrect behavior: {scenario}");
             }
 
@@ -206,7 +234,7 @@ public static class AppointmentExperiment
 
             if (after != expectedCount)
             {
-                throw new Exception(
+                throw new InvalidOperationException(
                     $"Incorrect database state: {scenario}");
             }
 
@@ -217,11 +245,12 @@ public static class AppointmentExperiment
                         a.UserId == clientId &&
                         a.PsychologistId == psychologistId &&
                         a.AppointmentDate == date &&
-                        a.Status == "Confirmed");
+                        a.Status == "Confirmed")
+                    .ConfigureAwait(false);
 
                 if (!exists)
                 {
-                    throw new Exception(
+                    throw new InvalidOperationException(
                         $"Incorrect appointment: {scenario}");
                 }
             }
@@ -231,52 +260,63 @@ public static class AppointmentExperiment
         }
 
         await Check(
-            "Missing client",
-            999, 2, StartDate, false);
+    "Missing client",
+    999, 2, StartDate, false)
+    .ConfigureAwait(false);
 
         await Check(
             "Wrong client role",
-            2, 2, StartDate, false);
+            2, 2, StartDate, false)
+            .ConfigureAwait(false);
 
         await Check(
             "Missing psychologist",
-            1, 999, StartDate, false);
+            1, 999, StartDate, false)
+            .ConfigureAwait(false);
 
         await Check(
             "Wrong psychologist role",
-            1, 1, StartDate, false);
+            1, 1, StartDate, false)
+            .ConfigureAwait(false);
 
         await Check(
             "Invalid time",
-            1, 2, StartDate.Date.AddHours(9), false);
+            1, 2, StartDate.Date.AddHours(9), false)
+            .ConfigureAwait(false);
 
         await Check(
             "Invalid minutes",
-            1, 2, StartDate.AddMinutes(30), false);
+            1, 2, StartDate.AddMinutes(30), false)
+            .ConfigureAwait(false);
 
         await Check(
             "Past date",
-            1, 2, StartDate.AddDays(-2), false);
+            1, 2, StartDate.AddDays(-2), false)
+            .ConfigureAwait(false);
 
         await Check(
             "Valid appointment",
-            1, 2, StartDate, true);
+            1, 2, StartDate, true)
+            .ConfigureAwait(false);
 
         await Check(
             "Occupied slot",
-            1, 2, StartDate, false);
+            1, 2, StartDate, false)
+            .ConfigureAwait(false);
 
         // Доведение количества записей до пяти
         for (int i = 1; i <= 4; i++)
         {
             await Check(
                 $"Appointment {i + 1}",
-                1, 2, StartDate.AddHours(i), true);
+                1, 2, StartDate.AddHours(i), true)
+                .ConfigureAwait(false);
         }
 
         await Check(
             "Daily limit",
-            1, 2, StartDate.AddHours(5), false);
+            1, 2, StartDate.AddHours(5), false)
+            .ConfigureAwait(false);
 
         return results.ToArray();
     }
@@ -286,23 +326,25 @@ public static class AppointmentExperiment
         CultureInfo.CurrentCulture =
             CultureInfo.InvariantCulture;
 
-        Console.WriteLine("AppointmentService experiment");
+        Console.WriteLine(Resources.AppointmentExperimentTitle);
         Console.WriteLine($"Runtime: {Environment.Version}");
-        Console.WriteLine("Database: SQLite in-memory");
+        Console.WriteLine(Resources.AppointmentDatabase);
         Console.WriteLine($"Operations per run: {Operations}");
         Console.WriteLine($"Warmups: {Measurement.Warmups}");
         Console.WriteLine($"Repeats: {Measurement.Repeats}");
 
         // Проверка эквивалентности
         string[] baselineChecks =
-            await VerifyAsync(false);
+            await VerifyAsync(false)
+                .ConfigureAwait(false);
 
         string[] optimizedChecks =
-            await VerifyAsync(true);
+            await VerifyAsync(true)
+                .ConfigureAwait(false);
 
         if (!baselineChecks.SequenceEqual(optimizedChecks))
         {
-            throw new Exception(
+            throw new InvalidOperationException(
                 "Implementations are not equivalent");
         }
 
@@ -317,8 +359,11 @@ public static class AppointmentExperiment
         // Прогрев
         for (int i = 0; i < Measurement.Warmups; i++)
         {
-            await MeasureAsync(false);
-            await MeasureAsync(true);
+            await MeasureAsync(false)
+                .ConfigureAwait(false);
+
+            await MeasureAsync(true)
+                .ConfigureAwait(false);
         }
 
         var baseline = new List<ExperimentResult>();
@@ -340,7 +385,8 @@ public static class AppointmentExperiment
                     (repeat + offset) % 2 == 1;
 
                 var result =
-                    await MeasureAsync(useOptimized);
+                await MeasureAsync(useOptimized)
+                    .ConfigureAwait(false);
 
                 string name = useOptimized
                     ? "Optimized"
@@ -379,7 +425,7 @@ public static class AppointmentExperiment
             / baselineMedian * 100;
 
         Console.WriteLine();
-        Console.WriteLine("Performance results:");
+        Console.WriteLine(Resources.RacePerformanceResults);
 
         PrintResults("Baseline", baseline);
         PrintResults("Optimized", optimized);
@@ -395,21 +441,25 @@ public static class AppointmentExperiment
                 x.ReadQueries == Operations * 4);
 
         Console.WriteLine(
-            $"Query reduction: {(queriesReduced ? "PASS" : "FAIL")}");
+            queriesReduced
+                ? Resources.AppointmentQueryReductionPass
+                : Resources.AppointmentQueryReductionFail);
 
         bool hypothesisConfirmed =
             improvement >= 10 && queriesReduced;
 
         Console.WriteLine(
-            $"Hypothesis criteria: " +
-            $"{(hypothesisConfirmed ? "PASS" : "FAIL")}");
+            hypothesisConfirmed
+                ? Resources.AppointmentHypothesisPass
+                : Resources.AppointmentHypothesisFail);
 
         Directory.CreateDirectory("results");
 
         string path = Path.GetFullPath(
             "results/appointment-results.csv");
 
-        File.WriteAllLines(path, csv);
+        await File.WriteAllLinesAsync(path, csv)
+            .ConfigureAwait(false);
 
         Console.WriteLine($"CSV saved: {path}");
     }

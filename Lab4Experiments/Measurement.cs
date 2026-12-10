@@ -2,13 +2,14 @@ using System.Diagnostics;
 
 namespace Lab4Experiments;
 
-public static class Measurement
+internal static class Measurement
 {
     public const int Warmups = 2;
     public const int Repeats = 5;
 
     public static double Measure(Action action)
     {
+        ArgumentNullException.ThrowIfNull(action);
         Stopwatch stopwatch = Stopwatch.StartNew();
 
         action();
@@ -20,6 +21,7 @@ public static class Measurement
 
     public static double Median(double[] values)
     {
+        ArgumentNullException.ThrowIfNull(values);
         double[] sorted = values.OrderBy(x => x).ToArray();
 
         int middle = sorted.Length / 2;

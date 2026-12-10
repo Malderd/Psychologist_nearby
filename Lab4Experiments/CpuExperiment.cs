@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace Lab4Experiments;
 
-public static class CpuExperiment
+internal static class CpuExperiment
 {
     private const int Size = 400_000;
 
@@ -65,7 +65,7 @@ public static class CpuExperiment
         CultureInfo.CurrentCulture =
             CultureInfo.InvariantCulture;
 
-        Console.WriteLine("CPU-bound experiment");
+        Console.WriteLine(Resources.CpuExperimentTitle);
         Console.WriteLine($"Runtime: {Environment.Version}");
         Console.WriteLine($"OS: {Environment.OSVersion}");
         Console.WriteLine(
@@ -82,12 +82,12 @@ public static class CpuExperiment
         {
             if (!expected.SequenceEqual(ParallelVersion(degree)))
             {
-                throw new Exception(
-                    $"Incorrect result for p={degree}");
+                throw new InvalidOperationException(
+    $"Incorrect result for p={degree}");
             }
         }
 
-        Console.WriteLine("Correctness check: PASS");
+        Console.WriteLine(Resources.CpuCorrectnessPassed);
 
         var variants = new List<(string Name, int P, Action Work)>
         {
@@ -146,7 +146,7 @@ public static class CpuExperiment
         double baseline = Measurement.Median(times[0]);
 
         Console.WriteLine();
-        Console.WriteLine("Results:");
+        Console.WriteLine(Resources.CpuResults);
 
         for (int i = 0; i < variants.Count; i++)
         {
