@@ -2,7 +2,11 @@
     <div class="nav-container">
         <a class="nav-brand" href="">Психолог рядом</a>
 
-        <button class="nav-toggle" type="button" @onclick="() => isMenuOpen = !isMenuOpen" aria-label="Открыть меню">
+        <button class="nav-toggle"
+                type="button"
+                @onclick="() => isMenuOpen = !isMenuOpen"
+                aria-label="Открыть или закрыть меню"
+                aria-expanded="@(isMenuOpen ? "true" : "false")">
             <span class="toggle-icon"></span>
         </button>
 

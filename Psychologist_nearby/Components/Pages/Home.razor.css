@@ -729,3 +729,374 @@
         font-size: 0.95rem;
     }
 }
+/* Адаптация главной страницы для планшетов */
+@media (max-width: 1024px) {
+
+    .hero-section {
+        min-height: 75vh;
+    }
+
+    .hero-content {
+        max-width: 50%;
+        padding-right: 25px;
+    }
+
+    .hero-title {
+        font-size: 3rem;
+    }
+
+    .hero-subtitle {
+        font-size: 1.8rem;
+    }
+
+    .hero-image-wrapper,
+    .hero-image {
+        height: 75vh;
+    }
+
+    .btn-primary {
+        font-size: 1.3rem;
+    }
+
+    .section-title {
+        font-size: 2rem;
+        text-align: center;
+    }
+
+    .section-container {
+        min-height: auto;
+        padding-bottom: 40px;
+    }
+
+    .default-section,
+    .requests-section {
+        padding-top: 50px;
+    }
+
+    .price-card.featured {
+        transform: none;
+    }
+}
+/* Адаптация главной страницы для телефонов */
+@media (max-width: 768px) {
+
+    /* Приветственный экран */
+
+    .hero-section {
+        flex-direction: column;
+        min-height: auto;
+        padding: 35px 0 0;
+    }
+
+    .hero-content {
+        width: 100%;
+        max-width: 100%;
+        padding: 0 20px;
+        text-align: center;
+    }
+
+    .hero-title {
+        font-size: 2.5rem;
+        line-height: 1.2;
+    }
+
+    .hero-subtitle {
+        font-size: 1.4rem;
+        margin-bottom: 24px;
+    }
+
+    .btn-primary {
+        width: 100%;
+        max-width: 400px;
+        margin: 0 auto;
+        padding: 14px 16px;
+        font-size: 1.15rem;
+    }
+
+    .hero-image-wrapper {
+        flex: none;
+        width: 100%;
+        height: 320px;
+        margin-top: 20px;
+    }
+
+    .hero-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        -webkit-mask-image: linear-gradient( to bottom, transparent 0%, black 35% );
+        mask-image: linear-gradient( to bottom, transparent 0%, black 35% );
+    }
+
+    /* Общие стили разделов */
+
+    .section-container {
+        min-height: auto;
+        padding: 35px 16px;
+        box-sizing: border-box;
+    }
+
+    .section-title {
+        font-size: 1.8rem;
+        text-align: center;
+        margin-bottom: 22px;
+        overflow-wrap: anywhere;
+    }
+
+    .content-box {
+        width: 100%;
+        min-height: auto;
+        padding: 20px;
+        flex-direction: column;
+    }
+
+    .box-text {
+        font-size: 1.4rem;
+        text-align: center;
+    }
+
+    .avatar-image {
+        width: 140px;
+        height: 140px;
+    }
+
+    /* Раздел с запросами */
+
+    .requests-grid {
+        width: 100%;
+        grid-template-columns: minmax(0, 1fr);
+        padding: 14px;
+        gap: 12px;
+        border-radius: 16px;
+    }
+
+    .request-card {
+        padding: 16px 16px 16px 38px;
+    }
+
+        .request-card::before {
+            top: 16px;
+            left: 12px;
+        }
+
+        .request-card h3 {
+            font-size: 1.05rem;
+        }
+
+        .request-card p {
+            font-size: 0.95rem;
+        }
+
+    /* Раздел «Обо мне» */
+
+    .about-card {
+        width: 100%;
+        padding: 25px 20px;
+    }
+
+    .about-text {
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    .about-greeting {
+        font-size: 1.1rem;
+    }
+
+    .about-highlights {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    /* Отзывы */
+
+    .carousel-container {
+        width: 100%;
+        gap: 8px;
+    }
+
+    .review-card {
+        min-width: 0;
+        min-height: 180px;
+        padding: 20px 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .review-text {
+        font-size: 1rem;
+    }
+
+    .review-author {
+        font-size: 1rem;
+    }
+
+    .review-star {
+        font-size: 20px;
+    }
+
+    .carousel-btn {
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        font-size: 1.1rem;
+    }
+
+    .create-review-container {
+        width: 100%;
+        margin-top: 20px;
+    }
+
+    .btn-create-review {
+        width: 100%;
+        max-width: 400px;
+    }
+
+    /* Модальное окно добавления отзыва */
+
+    .review-modal-overlay {
+        padding: 12px;
+    }
+
+    .review-modal {
+        width: 100%;
+        padding: 30px 20px 20px;
+        max-height: 90dvh;
+        overflow-y: auto;
+    }
+
+        .review-modal h2 {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+        }
+
+    .rating-selector {
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .rating-star {
+        font-size: 30px;
+    }
+
+    .review-textarea {
+        font-size: 16px;
+    }
+
+    /* Стоимость услуг */
+
+    .price-cards-grid {
+        width: 100%;
+        flex-direction: column;
+        align-items: center;
+        gap: 30px;
+    }
+
+    .price-card {
+        flex: none;
+        width: 100%;
+        min-width: 0;
+        max-width: 400px;
+        padding: 25px 20px;
+    }
+
+        .price-card.featured {
+            transform: none;
+        }
+
+    .price-value {
+        font-size: 1.8rem;
+    }
+
+    .btn-price {
+        width: 100%;
+        text-align: center;
+    }
+
+    /* Контакты */
+
+    .contacts-wrapper {
+        width: 100%;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .contacts-info,
+    .contacts-form-box {
+        flex: none;
+        width: 100%;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .contacts-info {
+        text-align: center;
+    }
+
+        .contacts-info h3 {
+            font-size: 1.4rem;
+        }
+
+    .contact-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .contacts-form-box {
+        padding: 20px;
+    }
+
+    .form-input {
+        font-size: 16px;
+    }
+
+    .btn-submit {
+        font-size: 1.05rem;
+    }
+}
+/* Компактные мобильные устройства */
+@media (max-width: 480px) {
+
+    .hero-title {
+        font-size: 2rem;
+    }
+
+    .hero-subtitle {
+        font-size: 1.2rem;
+    }
+
+    .hero-image-wrapper {
+        height: 250px;
+    }
+
+    .section-container {
+        padding: 30px 12px;
+    }
+
+    .section-title {
+        font-size: 1.6rem;
+    }
+
+    .about-card {
+        padding: 22px 16px;
+    }
+
+    .review-card {
+        padding: 16px 12px;
+    }
+
+    .carousel-btn {
+        width: 32px;
+        height: 32px;
+    }
+
+    .contacts-form-box {
+        padding: 16px;
+    }
+
+    .contact-link {
+        width: 100%;
+        text-align: center;
+    }
+}
