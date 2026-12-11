@@ -15,6 +15,10 @@ public static class AuthValidator
     public const int ConfirmationCodeMin = 100000;
     public const int ConfirmationCodeMax = 999999;
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Globalization",
+    "CA1308:Normalize strings to uppercase",
+    Justification = "Нижний регистр используется для сохранения единого формата электронной почты.")]
     // П1: Email — trim + lowercase + валидный формат + ≤ 100 символов
     public static bool TryNormalizeEmail(string? raw, out string normalized, out string? error)
     {
@@ -110,13 +114,12 @@ public static class AuthValidator
     }
 
     // П7: Генерация 6-значного кода подтверждения
-    public static string GenerateConfirmationCode(int? seed = null)
+    // П7: Генерация 6-значного кода подтверждения
+    public static string GenerateConfirmationCode()
     {
-        int code = seed.HasValue
-            ? new Random(seed.Value).Next(
-                ConfirmationCodeMin, ConfirmationCodeMax + 1)
-            : RandomNumberGenerator.GetInt32(
-                ConfirmationCodeMin, ConfirmationCodeMax + 1);
+        int code = RandomNumberGenerator.GetInt32(
+            ConfirmationCodeMin,
+            ConfirmationCodeMax + 1);
 
         return code.ToString(CultureInfo.InvariantCulture);
     }

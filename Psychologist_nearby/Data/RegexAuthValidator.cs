@@ -6,14 +6,18 @@ namespace Psychologist_nearby.Data;
 
 public class RegexAuthValidator : IAuthValidator
 {
-    public bool TryNormalizeEmail(string? email, out string normalizedEmail, out string? error)
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Globalization",
+    "CA1308:Normalize strings to uppercase",
+    Justification = "Нижний регистр используется для сохранения единого формата электронной почты.")]
+    public bool TryNormalizeEmail(string? email, out string normalizedEmail, out string? errorMessage)
     {
         normalizedEmail = string.Empty;
-        error = null;
+        errorMessage = null;
 
         if (string.IsNullOrWhiteSpace(email))
         {
-            error = "Введите e-mail.";
+            errorMessage = "Введите e-mail.";
             return false;
         }
 
@@ -21,14 +25,14 @@ public class RegexAuthValidator : IAuthValidator
 
         if (trimmed.Length > 100)
         {
-            error = "E-mail не должен превышать 100 символов.";
+            errorMessage = "E-mail не должен превышать 100 символов.";
             return false;
         }
 
-        // Простая проверка формата
+        // Проверка формата электронной почты
         if (!Regex.IsMatch(trimmed, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
         {
-            error = "Введите корректный адрес электронной почты.";
+            errorMessage = "Введите корректный адрес электронной почты.";
             return false;
         }
 

@@ -8,6 +8,7 @@ public class RangeScoreInterpreter : IScoreInterpreter
     /// <inheritdoc />
     public TestInterpretation Interpret(Test test, int score)
     {
+        ArgumentNullException.ThrowIfNull(test);
         var found = test.Interpretations
             .FirstOrDefault(i => score >= i.MinScore && score <= i.MaxScore);
 

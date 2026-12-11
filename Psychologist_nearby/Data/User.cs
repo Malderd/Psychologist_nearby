@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Data;
 
 namespace Psychologist_nearby.Data;
 
@@ -47,6 +46,7 @@ public class User
     public DateTime TimeCreated { get; set; } = DateTime.Now;
 
     // Навигационные свойства
-    public ICollection<Review> Reviews { get; set; } = new List<Review>();
-    public ICollection<TestResult> TestResults { get; set; } = new List<TestResult>();
+    // Навигационные свойства
+    public ICollection<Review> Reviews { get; } = new List<Review>();
+    public ICollection<TestResult> TestResults { get; } = new List<TestResult>();
 }
