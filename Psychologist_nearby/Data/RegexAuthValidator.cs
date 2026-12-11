@@ -1,4 +1,6 @@
 using System.Text.RegularExpressions;
+using System.Security.Cryptography;
+using System.Globalization;
 
 namespace Psychologist_nearby.Data;
 
@@ -34,9 +36,9 @@ public class RegexAuthValidator : IAuthValidator
         return true;
     }
 
-    public bool IsPasswordValid(string? password, out string? error)
+    public bool IsPasswordValid(string? password, out string? errorMessage)
     {
-        return AuthValidator.IsPasswordValid(password, out error);
+        return AuthValidator.IsPasswordValid(password, out errorMessage);
     }
 
     public bool PasswordsMatch(string? password, string? confirmPassword)
@@ -68,7 +70,8 @@ public class RegexAuthValidator : IAuthValidator
 
     public string GenerateConfirmationCode()
     {
-        var random = new Random();
-        return random.Next(100000, 999999).ToString();
+        return RandomNumberGenerator
+            .GetInt32(100000, 1000000)
+            .ToString(CultureInfo.InvariantCulture);
     }
 }

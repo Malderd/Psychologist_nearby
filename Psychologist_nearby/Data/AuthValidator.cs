@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
+using System.Security.Cryptography;
+using System.Globalization;
 
 namespace Psychologist_nearby.Data;
 
@@ -110,8 +112,13 @@ public static class AuthValidator
     // П7: Генерация 6-значного кода подтверждения
     public static string GenerateConfirmationCode(int? seed = null)
     {
-        var rnd = seed.HasValue ? new Random(seed.Value) : new Random();
-        return rnd.Next(ConfirmationCodeMin, ConfirmationCodeMax + 1).ToString();
+        int code = seed.HasValue
+            ? new Random(seed.Value).Next(
+                ConfirmationCodeMin, ConfirmationCodeMax + 1)
+            : RandomNumberGenerator.GetInt32(
+                ConfirmationCodeMin, ConfirmationCodeMax + 1);
+
+        return code.ToString(CultureInfo.InvariantCulture);
     }
 
     // П8: Пустое → null, иначе trim

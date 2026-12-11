@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.EntityFrameworkCore;
+using MySqlConnector;
 using Psychologist_nearby.Components;
 using Psychologist_nearby.Data;
 using Psychologist_nearby.Services;
@@ -55,11 +55,12 @@ else {
 ServerVersion serverVersion;
 try
 {
-    serverVersion = ServerVersion.AutoDetect(connectionString);
+    serverVersion = await ServerVersion
+        .AutoDetectAsync(connectionString)
+        .ConfigureAwait(false);
 }
-catch (Exception ex)
+catch (MySqlException ex)
 {
-
     Console.ForegroundColor = ConsoleColor.Red;
     Console.WriteLine($"[ОШИБКА БД]: Не удалось подключиться к базе данных при старте: {ex.Message}");
     Console.ResetColor();
@@ -83,17 +84,19 @@ using (var scope = app.Services.CreateScope())
 
     // Проверяем, существует ли тестовый пользователь
     bool userExists = await db.Users
-        .AnyAsync(u => u.Email == "test@test.ru");
+    .AnyAsync(u => u.Email == "test@test.ru")
+    .ConfigureAwait(false);
 
     if (!userExists)
     {
         // Получаем роль Client
         var role = await db.Roles
-            .FirstOrDefaultAsync(r => r.Name == "Client");
+    .FirstOrDefaultAsync(r => r.Name == "Client")
+    .ConfigureAwait(false);
 
         if (role == null)
         {
-            throw new Exception("Роль Client не найдена!");
+            throw new InvalidOperationException("Роль Client не найдена!");
         }
 
         var testUser = new User
@@ -108,14 +111,15 @@ using (var scope = app.Services.CreateScope())
         };
 
         db.Users.Add(testUser);
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync().ConfigureAwait(false);
     }
 }
 
 app.MapPost("/Account/Logout", async (HttpContext context) =>
 {
     await context.SignOutAsync(
-        CookieAuthenticationDefaults.AuthenticationScheme);
+    CookieAuthenticationDefaults.AuthenticationScheme)
+    .ConfigureAwait(false);
 
     return Results.Redirect("/");
 });
@@ -148,15 +152,19 @@ var reglamentPath = Path.Combine(app.Environment.ContentRootPath, "..", "reglame
 if (File.Exists(reglamentPath))
 {
     Console.ForegroundColor = ConsoleColor.Cyan;
-    Console.WriteLine("========================================");
-    Console.WriteLine("         РЕГЛАМЕНТ РАЗРАБОТКИ            ");
-    Console.WriteLine("========================================");
+    Console.WriteLine(Psychologist_nearby.Resources.ConsoleSeparator);
+    Console.WriteLine(Psychologist_nearby.Resources.DevelopmentRegulationsTitle);
+    Console.WriteLine(Psychologist_nearby.Resources.ConsoleSeparator);
     Console.ResetColor();
 
-    Console.WriteLine(File.ReadAllText(reglamentPath));
+    var reglament = await File
+    .ReadAllTextAsync(reglamentPath)
+    .ConfigureAwait(false);
+
+    Console.WriteLine(reglament);
 
     Console.ForegroundColor = ConsoleColor.Cyan;
-    Console.WriteLine("========================================\n");
+    Console.WriteLine(Psychologist_nearby.Resources.ConsoleSeparator);
     Console.ResetColor();
 }
 else
@@ -165,6 +173,6 @@ else
     Console.WriteLine($"[Предупреждение]: Файл регламента не найден по пути: {reglamentPath}\n");
     Console.ResetColor();
 }
-Console.WriteLine("[READY] Application started, listening for requests");
+Console.WriteLine(Psychologist_nearby.Resources.ApplicationReady);
 
-app.Run();
+await app.RunAsync().ConfigureAwait(false);

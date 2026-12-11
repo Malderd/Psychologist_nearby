@@ -6,16 +6,16 @@ namespace Psychologist_nearby.Data;
 /// </summary>
 public class FixedAuthValidator : IAuthValidator
 {
-    public bool TryNormalizeEmail(string? email, out string normalizedEmail, out string? error)
+    public bool TryNormalizeEmail(string? email, out string normalizedEmail, out string? errorMessage)
     {
         normalizedEmail = "test@example.com";
-        error = null;
+        errorMessage = null;
         return true;
     }
 
-    public bool IsPasswordValid(string? password, out string? error)
+    public bool IsPasswordValid(string? password, out string? errorMessage)
     {
-        error = null;
+        errorMessage = null;
         return true;
     }
 

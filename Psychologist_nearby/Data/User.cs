@@ -32,7 +32,7 @@ public class User
     [ForeignKey(nameof(RoleId))]
     public Role Role { get; set; } = null!;
 
-    public bool IsEmailConfirmed { get; set; } = false;
+    public bool IsEmailConfirmed { get; set; }
 
     [MaxLength(6)]
     public string? EmailConfirmationCode { get; set; }
