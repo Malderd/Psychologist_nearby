@@ -11,7 +11,7 @@ public static class AuthValidator
     public const int MaxPasswordLength = 40;
     public const int MaxEmailLength = 100;
     public const int PhoneLength = 12;
-    public const int MaxNameLength = 150;
+    public const int MaxNameLength = 20;
     public const int ConfirmationCodeMin = 100000;
     public const int ConfirmationCodeMax = 999999;
 
@@ -97,7 +97,7 @@ public static class AuthValidator
         return Regex.IsMatch(phone, @"^\+7\d{10}$");
     }
 
-    // П5: Имя — только буквы (рус/англ) или пусто, ≤ 150
+    // П5: Имя — только буквы (рус/англ) или пусто, ≤ 20
     public static bool IsNameValid(string? name)
     {
         if (string.IsNullOrEmpty(name)) return true;
@@ -105,7 +105,7 @@ public static class AuthValidator
         return Regex.IsMatch(name, @"^(?:[ \t]*[А-Яа-яЁёA-Za-z]+[ \t]*|[ \t]*)$");
     }
 
-    // П6: Фамилия — буквы и дефис или пусто, ≤ 150
+    // П6: Фамилия — буквы и дефис или пусто, ≤ 20
     public static bool IsSurnameValid(string? surname)
     {
         if (string.IsNullOrEmpty(surname)) return true;
@@ -113,7 +113,6 @@ public static class AuthValidator
         return Regex.IsMatch(surname, @"^(?:[ \t]*[А-Яа-яЁёA-Za-z]+(?:-[А-Яа-яЁёA-Za-z]+)*[ \t]*|[ \t]*)$");
     }
 
-    // П7: Генерация 6-значного кода подтверждения
     // П7: Генерация 6-значного кода подтверждения
     public static string GenerateConfirmationCode()
     {
