@@ -5,6 +5,7 @@ using MySqlConnector;
 using Psychologist_nearby.Components;
 using Psychologist_nearby.Data;
 using Psychologist_nearby.Services;
+using Microsoft.AspNetCore.HttpOverrides;
 
 
 
@@ -75,7 +76,16 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddAntiforgery();
 
+// Обработка заголовков обратного прокси Nginx
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor |
+        ForwardedHeaders.XForwardedProto;
+});  
+
 var app = builder.Build();
+app.UseForwardedHeaders();
 
 using (var scope = app.Services.CreateScope())
 {
