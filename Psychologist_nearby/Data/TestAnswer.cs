@@ -12,7 +12,7 @@ public class TestAnswer
     [MaxLength(255)]
     public string AnswerText { get; set; } = string.Empty;
 
-    public int Score { get; set; } = 0;
+    public int Score { get; set; }
 
     public Test? Test { get; set; }
 }

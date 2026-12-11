@@ -7,7 +7,7 @@ switch (args.FirstOrDefault())
         break;
 
     case "io":
-        await IoExperiment.RunAsync();
+        await IoExperiment.RunAsync().ConfigureAwait(false);
         break;
 
     case "race":
@@ -15,11 +15,10 @@ switch (args.FirstOrDefault())
         break;
 
     case "appointment":
-        await AppointmentExperiment.RunAsync();
+        await AppointmentExperiment.RunAsync().ConfigureAwait(false);
         break;
 
     default:
-        Console.WriteLine(
-            "Available experiments: cpu, io, race, appointment");
+        Console.WriteLine(Resources.AvailableExperiments);
         break;
 }

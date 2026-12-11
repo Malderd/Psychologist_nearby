@@ -5,7 +5,7 @@ using Psychologist_nearby.Data;
 
 namespace Lab4Experiments;
 
-public class OptimizedAppointmentService(ApplicationDbContext context, ILogger<OptimizedAppointmentService> logger)
+internal sealed partial class OptimizedAppointmentService(ApplicationDbContext context, ILogger<OptimizedAppointmentService> logger)
 {
     private readonly ApplicationDbContext _context = context;
     private readonly ILogger<OptimizedAppointmentService> _logger = logger;
@@ -15,7 +15,7 @@ public class OptimizedAppointmentService(ApplicationDbContext context, ILogger<O
         var users = await _context.Users
             .Include(u => u.Role)
             .Where(u => u.Id == clientId || u.Id == psychologistId)
-            .ToListAsync();
+            .ToListAsync().ConfigureAwait(false);
 
         var client = users.FirstOrDefault(u => u.Id == clientId);
 
@@ -41,7 +41,7 @@ public class OptimizedAppointmentService(ApplicationDbContext context, ILogger<O
 
         if (selectedTime < startTime || selectedTime > endTime)
         {
-            return "Запись возможна только с 10:00 до 20:00.";
+            return "Запись возможна только с 10:00 до 19:00.";
         }
 
         // Запись строго на ровный час (например, 10:00, 11:00 и т.д.)
@@ -59,7 +59,7 @@ public class OptimizedAppointmentService(ApplicationDbContext context, ILogger<O
             .Where(a => a.PsychologistId == psychologistId
                         && a.AppointmentDate.Date == targetDate
                         && a.Status == "Confirmed")
-            .CountAsync();
+            .CountAsync().ConfigureAwait(false);
 
         if (dailyCount >= 5)
         {
@@ -68,9 +68,10 @@ public class OptimizedAppointmentService(ApplicationDbContext context, ILogger<O
 
         // 3. Проверка на дубликаты / занятость точного времени
         bool isSlotTaken = await _context.Appointments
-            .AnyAsync(a => a.PsychologistId == psychologistId
-                        && a.AppointmentDate == selectedDateTime
-                        && a.Status == "Confirmed");
+         .AnyAsync(a => a.PsychologistId == psychologistId
+                     && a.AppointmentDate == selectedDateTime
+                     && a.Status == "Confirmed")
+         .ConfigureAwait(false);
 
         if (isSlotTaken)
         {
@@ -81,7 +82,8 @@ public class OptimizedAppointmentService(ApplicationDbContext context, ILogger<O
         bool clientBusy = await _context.Appointments
             .AnyAsync(a => a.UserId == clientId
                         && a.AppointmentDate == selectedDateTime
-                        && a.Status == "Confirmed");
+                        && a.Status == "Confirmed")
+            .ConfigureAwait(false);
 
         if (clientBusy)
         {
@@ -102,14 +104,13 @@ public class OptimizedAppointmentService(ApplicationDbContext context, ILogger<O
 
         try
         {
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync().ConfigureAwait(false);
         }
         catch (DbUpdateException ex)
         {
             _context.Entry(appointment).State = EntityState.Detached;
 
-            _logger.LogError(ex,
-                "Ошибка сохранения записи к психологу.");
+            LogSaveError(ex);
 
             return "Не удалось сохранить запись. Попробуйте позже.";
         }
@@ -117,14 +118,34 @@ public class OptimizedAppointmentService(ApplicationDbContext context, ILogger<O
         {
             _context.Entry(appointment).State = EntityState.Detached;
 
-            _logger.LogError(ex,
-                "Превышено время ожидания при сохранении записи.");
+            LogSaveTimeout(ex);
 
             return "Превышено время ожидания. Попробуйте позже.";
         }
 
-        _logger.LogInformation("Клиент ID {ClientId} успешно записан к психологу ID {PsychologistId} на {Date}", clientId, psychologistId, selectedDateTime);
+        LogAppointmentCreated(clientId, psychologistId, selectedDateTime);
 
         return null; // Успешно, ошибок нет
     }
+
+    [LoggerMessage(
+        EventId = 1,
+        Level = LogLevel.Error,
+        Message = "Ошибка сохранения записи к психологу.")]
+    private partial void LogSaveError(Exception ex);
+
+    [LoggerMessage(
+        EventId = 2,
+        Level = LogLevel.Error,
+        Message = "Превышено время ожидания при сохранении записи.")]
+    private partial void LogSaveTimeout(Exception ex);
+
+    [LoggerMessage(
+        EventId = 3,
+        Level = LogLevel.Information,
+        Message = "Клиент ID {ClientId} успешно записан к психологу ID {PsychologistId} на {Date}")]
+    private partial void LogAppointmentCreated(
+        int clientId,
+        int psychologistId,
+        DateTime date);
 }

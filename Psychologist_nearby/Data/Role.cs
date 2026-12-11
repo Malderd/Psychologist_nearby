@@ -10,5 +10,5 @@ public class Role
     [MaxLength(50)]
     public string Name { get; set; } = string.Empty; // "Client", "Psychologist"
 
-    public ICollection<User> Users { get; set; } = new List<User>();
+    public ICollection<User> Users { get; } = new List<User>();
 }
