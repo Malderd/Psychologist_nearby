@@ -1,3 +1,4 @@
+@rendermode InteractiveServer
 <header class="top-nav">
     <div class="nav-container">
         <a class="nav-brand" href="">Психолог рядом</a>
@@ -12,12 +13,12 @@
 
         <div class="nav-menu @(isMenuOpen ? "open" : "")">
             <nav class="nav-links">
-                <a class="nav-item" href="#about">Обо мне</a>
-                <a class="nav-item" href="#requests">Запросы</a>
-                <a class="nav-item" href="#reviews">Отзывы</a>
-                <a class="nav-item" href="#price">Стоимость</a>
-                <a class="nav-item" href="testing">Тестирование</a>
-                <a class="nav-item" href="#contacts">Контакты</a>
+                <a class="nav-item" href="/#about" @onclick="CloseMenu">Обо мне</a>
+                <a class="nav-item" href="/#requests" @onclick="CloseMenu">Запросы</a>
+                <a class="nav-item" href="/#reviews" @onclick="CloseMenu">Отзывы</a>
+                <a class="nav-item" href="/#price" @onclick="CloseMenu">Стоимость</a>
+                <a class="nav-item" href="/testing" @onclick="CloseMenu">Тестирование</a>
+                <a class="nav-item" href="/#contacts" @onclick="CloseMenu">Контакты</a>
             </nav>
 
             <div class="auth-links">
@@ -40,4 +41,9 @@
 
 @code {
     private bool isMenuOpen = false;
+
+    private void CloseMenu()
+    {
+        isMenuOpen = false;
+    }
 }

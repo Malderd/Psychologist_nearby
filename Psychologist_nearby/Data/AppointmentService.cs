@@ -16,6 +16,8 @@ public class AppointmentService(ApplicationDbContext context, ILogger<Appointmen
 
         if (client == null)
             return "Пользователь не найден.";
+        if (selectedDateTime.Date > DateTime.Today.AddYears(1))
+            return "Записаться на прием можно не более чем на год вперёд";
 
         if (client.Role?.Name != "Client")
             return "Только клиенты могут записываться на приём.";
