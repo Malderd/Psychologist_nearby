@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace RaceConditionExperiment;
 
-internal class Program
+internal sealed class Program
 {
     // Количество увеличений счётчика одним рабочим потоком
     private const int IterationsPerWorker = 250_000;
@@ -23,8 +23,8 @@ internal class Program
 
     private static void Main()
     {
-        Console.WriteLine("P4: Исследование гонки данных");
-        Console.WriteLine("--------------------------------");
+        Console.WriteLine(Resources.ExperimentTitle);
+        Console.WriteLine(Resources.Separator);
 
         int logicalProcessors = Environment.ProcessorCount;
 
@@ -52,7 +52,7 @@ internal class Program
         }
 
         Console.WriteLine();
-        Console.WriteLine("Эксперимент завершён.");
+        Console.WriteLine(Resources.ExperimentCompleted);
     }
 
     private static void RunExperiment(int p)
@@ -111,7 +111,7 @@ internal class Program
                 stopwatch.Elapsed.TotalMilliseconds);
         }
 
-        Console.WriteLine("P4.1 — Без синхронизации");
+        Console.WriteLine(Resources.WithoutSynchronization);
 
         Console.WriteLine($"Итоговый счётчик: {raceResult}");
 
@@ -133,7 +133,7 @@ internal class Program
         // Проверка корректности lock
         long lockResult = RunWithLock(p);
 
-        Console.WriteLine("P4.2 — С использованием lock");
+        Console.WriteLine(Resources.WithLock);
 
         Console.WriteLine($"Итоговый счётчик: {lockResult}");
 
@@ -147,7 +147,7 @@ internal class Program
         // Проверка корректности Interlocked
         long interlockedResult = RunWithInterlocked(p);
 
-        Console.WriteLine("P4.3 — С использованием Interlocked");
+        Console.WriteLine(Resources.WithInterlocked);
 
         Console.WriteLine(
             $"Итоговый счётчик: {interlockedResult}");
@@ -167,7 +167,7 @@ internal class Program
         double interlockedMedian =
             CalculateMedian(interlockedTimes);
 
-        Console.WriteLine("Стоимость синхронизации:");
+        Console.WriteLine(Resources.SynchronizationCost);
 
         Console.WriteLine(
             $"Lock относительно без синхронизации: " +
@@ -178,7 +178,7 @@ internal class Program
             $"{interlockedMedian - raceMedian:F2} мс");
 
         Console.WriteLine();
-        Console.WriteLine("--------------------------------");
+        Console.WriteLine(Resources.Separator);
         Console.WriteLine();
     }
 

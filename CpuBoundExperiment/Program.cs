@@ -4,11 +4,12 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Resources;
 using System.Threading.Tasks;
 
 namespace CpuBoundExperiment;
 
-internal class Program
+internal sealed class Program
 {
     // Размер тестового файла: 64 МБ
     private const int FileSizeMb = 64;
@@ -27,8 +28,8 @@ internal class Program
 
     private static async Task Main()
     {
-        Console.WriteLine("I/O-bound эксперимент");
-        Console.WriteLine("---------------------");
+        Console.WriteLine(Resources.ExperimentTitle);
+        Console.WriteLine(Resources.TitleSeparator);
 
         int logicalProcessors = Environment.ProcessorCount;
 
@@ -38,7 +39,7 @@ internal class Program
         Console.WriteLine();
 
         // Создаём файл до начала измерений
-        await CreateTestFileAsync();
+        await CreateTestFileAsync().ConfigureAwait(false);
 
         long totalBytes = new FileInfo(TestFilePath).Length;
 
@@ -55,26 +56,26 @@ internal class Program
             .ToArray();
 
         // Проверяем корректность чтения
-        Console.WriteLine("Проверка корректности...");
+        Console.WriteLine(Resources.CorrectnessCheck);
 
         long syncBytes = ReadFileSynchronously();
 
         foreach (int p in processorCounts)
         {
-            long asyncBytes = await ReadFileAsynchronously(p);
+            long asyncBytes = await ReadFileAsynchronously(p).ConfigureAwait(false);
 
             if (syncBytes != asyncBytes)
             {
                 throw new InvalidOperationException(
-                    "Результаты чтения не совпадают.");
+                    Resources.ReadMismatch);
             }
         }
 
-        Console.WriteLine("Проверка пройдена.");
+        Console.WriteLine(Resources.CheckPassed);
         Console.WriteLine();
 
         // Прогревочные запуски
-        Console.WriteLine("Прогрев...");
+        Console.WriteLine(Resources.WarmupStarted);
 
         for (int i = 0; i < WarmupCount; i++)
         {
@@ -82,11 +83,11 @@ internal class Program
 
             foreach (int p in processorCounts)
             {
-                await ReadFileAsynchronously(p);
+                await ReadFileAsynchronously(p).ConfigureAwait(false);
             }
         }
 
-        Console.WriteLine("Прогрев завершён.");
+        Console.WriteLine(Resources.WarmupCompleted);
         Console.WriteLine();
 
         // Сохраняем результаты измерений
@@ -97,7 +98,7 @@ internal class Program
             p => new List<double>());
 
         // Выполняем измерения
-        Console.WriteLine("Начало измерений...");
+        Console.WriteLine(Resources.MeasurementsStarted);
 
         for (int i = 0; i < RepeatCount; i++)
         {
@@ -115,7 +116,7 @@ internal class Program
             {
                 stopwatch.Restart();
 
-                await ReadFileAsynchronously(p);
+                await ReadFileAsynchronously(p).ConfigureAwait(false);
 
                 stopwatch.Stop();
 
@@ -125,8 +126,8 @@ internal class Program
         }
 
         Console.WriteLine();
-        Console.WriteLine("Результаты измерений");
-        Console.WriteLine("--------------------");
+        Console.WriteLine(Resources.MeasurementResults);
+        Console.WriteLine(Resources.ResultsSeparator);
 
         PrintResults(
             "P3 Sync",
@@ -142,13 +143,13 @@ internal class Program
         }
 
         Console.WriteLine();
-        Console.WriteLine("Эксперимент завершён.");
+        Console.WriteLine(Resources.ExperimentCompleted);
     }
 
     // Создание тестового файла
     private static async Task CreateTestFileAsync()
     {
-        Console.WriteLine("Создание тестового файла...");
+        Console.WriteLine(Resources.FileCreationStarted);
 
         byte[] buffer = new byte[BufferSize];
 
@@ -168,19 +169,23 @@ internal class Program
 
         while (writtenBytes < totalBytes)
         {
+            // Генератор используется только для создания тестовых данных.
+            // Фиксированный seed обеспечивает воспроизводимость эксперимента.
+            #pragma warning disable CA5394
             random.NextBytes(buffer);
+            #pragma warning restore CA5394
 
             int bytesToWrite = (int)Math.Min(
                 buffer.Length,
                 totalBytes - writtenBytes);
 
             await stream.WriteAsync(
-                buffer.AsMemory(0, bytesToWrite));
+            buffer.AsMemory(0, bytesToWrite)).ConfigureAwait(false);
 
             writtenBytes += bytesToWrite;
         }
 
-        Console.WriteLine("Файл создан.");
+        Console.WriteLine(Resources.FileCreated);
         Console.WriteLine();
     }
 
@@ -231,7 +236,7 @@ internal class Program
                 length);
         }
 
-        long[] results = await Task.WhenAll(tasks);
+        long[] results = await Task.WhenAll(tasks).ConfigureAwait(false);
 
         return results.Sum();
     }
@@ -262,7 +267,7 @@ internal class Program
                 length - totalBytes);
 
             int bytesRead = await stream.ReadAsync(
-                buffer.AsMemory(0, bytesToRead));
+                buffer.AsMemory(0, bytesToRead)).ConfigureAwait(false);
 
             if (bytesRead == 0)
             {

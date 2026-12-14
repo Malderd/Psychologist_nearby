@@ -1,8 +1,13 @@
 using Microsoft.EntityFrameworkCore;
-using Psychologist_nearby.Data;
+using System.Diagnostics.CodeAnalysis;
+
 namespace Psychologist_nearby.Data;
 
-public class TestingService
+[SuppressMessage(
+    "Performance",
+    "CA1812:Avoid uninstantiated internal classes",
+    Justification = "Экземпляр сервиса создаётся контейнером Dependency Injection.")]
+internal sealed class TestingService
 {
     private readonly IDbContextFactory<ApplicationDbContext> _dbFactory;
 
@@ -14,20 +19,30 @@ public class TestingService
     // Получить все опубликованные тесты со всеми связанными данными
     public async Task<List<Test>> GetActiveTestsAsync()
     {
-        using var context = await _dbFactory.CreateDbContextAsync();
+        using var context = await _dbFactory
+            .CreateDbContextAsync()
+            .ConfigureAwait(false);
 
         return await context.Tests
             .Where(t => t.IsPublished)
             .Include(t => t.Questions.OrderBy(q => q.SortOrder))
             .Include(t => t.Answers)
             .Include(t => t.Interpretations)
-            .ToListAsync();
+            .ToListAsync()
+            .ConfigureAwait(false);
     }
 
     // Сохранить результат прохождения теста в таблицу TestResults
-    public async Task SaveResultAsync(int testId, int totalScore, string interpretation, int? userId = null, string? userContact = null)
+    public async Task SaveResultAsync(
+        int testId,
+        int totalScore,
+        string interpretation,
+        int? userId = null,
+        string? userContact = null)
     {
-        using var context = await _dbFactory.CreateDbContextAsync();
+        using var context = await _dbFactory
+            .CreateDbContextAsync()
+            .ConfigureAwait(false);
 
         var result = new TestResult
         {
@@ -40,6 +55,8 @@ public class TestingService
         };
 
         context.TestResults.Add(result);
-        await context.SaveChangesAsync();
+
+        await context.SaveChangesAsync()
+            .ConfigureAwait(false);
     }
 }

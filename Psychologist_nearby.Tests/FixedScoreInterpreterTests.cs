@@ -13,7 +13,7 @@ public class FixedScoreInterpreterTests
         {
             Id = 1,
             Title = "PHQ-9",
-            Interpretations = new List<TestInterpretation>
+            Interpretations =
             {
                 new() { MinScore = 0, MaxScore = 4, StatusText = "Минимум" },
                 new() { MinScore = 5, MaxScore = 9, StatusText = "Лёгкая" }

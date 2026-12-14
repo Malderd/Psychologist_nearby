@@ -26,6 +26,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "database", "database", "{28
 		..\..\..\Downloads\database.sql = ..\..\..\Downloads\database.sql
 		README.md = README.md
 	EndProjectSection
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Lab_projects", "Lab_projects", "{9FDAD283-3483-4538-9D0C-44B8F11295CD}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -136,6 +137,14 @@ Global
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{8BB36EA4-E86E-4BD3-8792-46A439168676} = {9FDAD283-3483-4538-9D0C-44B8F11295CD}
+		{A2E0A161-1EAC-4CEE-AE32-117F5CE59292} = {9FDAD283-3483-4538-9D0C-44B8F11295CD}
+		{E0B47622-ADA3-46C9-89FD-0F47CD7D94B9} = {9FDAD283-3483-4538-9D0C-44B8F11295CD}
+		{C3C44724-2578-456D-A682-D6C9BECAB917} = {9FDAD283-3483-4538-9D0C-44B8F11295CD}
+		{98BC5E38-3F7A-41C6-9B63-1543622D4DE6} = {9FDAD283-3483-4538-9D0C-44B8F11295CD}
+		{C2DC7476-D87C-4A76-8510-6FB0F902F612} = {9FDAD283-3483-4538-9D0C-44B8F11295CD}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {8F2AEA3A-B8FE-45D8-A9C1-52ADE01E919E}

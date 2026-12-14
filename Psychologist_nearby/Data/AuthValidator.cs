@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
+using System.Security.Cryptography;
+using System.Globalization;
 
 namespace Psychologist_nearby.Data;
 
@@ -9,10 +11,14 @@ public static class AuthValidator
     public const int MaxPasswordLength = 40;
     public const int MaxEmailLength = 100;
     public const int PhoneLength = 12;
-    public const int MaxNameLength = 150;
+    public const int MaxNameLength = 20;
     public const int ConfirmationCodeMin = 100000;
     public const int ConfirmationCodeMax = 999999;
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Globalization",
+    "CA1308:Normalize strings to uppercase",
+    Justification = "Нижний регистр используется для сохранения единого формата электронной почты.")]
     // П1: Email — trim + lowercase + валидный формат + ≤ 100 символов
     public static bool TryNormalizeEmail(string? raw, out string normalized, out string? error)
     {
@@ -91,7 +97,7 @@ public static class AuthValidator
         return Regex.IsMatch(phone, @"^\+7\d{10}$");
     }
 
-    // П5: Имя — только буквы (рус/англ) или пусто, ≤ 150
+    // П5: Имя — только буквы (рус/англ) или пусто, ≤ 20
     public static bool IsNameValid(string? name)
     {
         if (string.IsNullOrEmpty(name)) return true;
@@ -99,7 +105,7 @@ public static class AuthValidator
         return Regex.IsMatch(name, @"^(?:[ \t]*[А-Яа-яЁёA-Za-z]+[ \t]*|[ \t]*)$");
     }
 
-    // П6: Фамилия — буквы и дефис или пусто, ≤ 150
+    // П6: Фамилия — буквы и дефис или пусто, ≤ 20
     public static bool IsSurnameValid(string? surname)
     {
         if (string.IsNullOrEmpty(surname)) return true;
@@ -108,10 +114,13 @@ public static class AuthValidator
     }
 
     // П7: Генерация 6-значного кода подтверждения
-    public static string GenerateConfirmationCode(int? seed = null)
+    public static string GenerateConfirmationCode()
     {
-        var rnd = seed.HasValue ? new Random(seed.Value) : new Random();
-        return rnd.Next(ConfirmationCodeMin, ConfirmationCodeMax + 1).ToString();
+        int code = RandomNumberGenerator.GetInt32(
+            ConfirmationCodeMin,
+            ConfirmationCodeMax + 1);
+
+        return code.ToString(CultureInfo.InvariantCulture);
     }
 
     // П8: Пустое → null, иначе trim

@@ -11,7 +11,7 @@ public class TestQuestion
     [Required]
     public string QuestionText { get; set; } = string.Empty;
 
-    public int SortOrder { get; set; } = 0;
+    public int SortOrder { get; set; }
 
     public Test? Test { get; set; }
 }

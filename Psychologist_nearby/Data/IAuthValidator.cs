@@ -10,16 +10,16 @@ public interface IAuthValidator
     /// </summary>
     /// <param name="email">Входная строка email.</param>
     /// <param name="normalizedEmail">Нормализованный email при успехе, иначе пустая строка.</param>
-    /// <param name="error">Текст ошибки при неудаче, иначе null.</param>
+    /// <param name="errorMessage">Текст ошибки при неудаче, иначе null.</param>
     /// <returns>True, если email валиден.</returns>
-    bool TryNormalizeEmail(string? email, out string normalizedEmail, out string? error);
+    bool TryNormalizeEmail(string? email, out string normalizedEmail, out string? errorMessage);
 
     /// <summary>
     /// Проверяет пароль: длина от 8 до 40 символов,
     /// наличие хотя бы одной заглавной буквы
     /// и хотя бы одной цифры.
     /// </summary>
-    bool IsPasswordValid(string? password, out string? error);
+    bool IsPasswordValid(string? password, out string? errorMessage);
 
     /// <summary>
     /// Проверяет совпадение паролей.
