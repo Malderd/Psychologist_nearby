@@ -53,6 +53,7 @@ else {
 
 }
 
+bool databaseAvailable = true;
 ServerVersion serverVersion;
 try
 {
@@ -65,6 +66,13 @@ catch (MySqlException ex)
     Console.ForegroundColor = ConsoleColor.Red;
     Console.WriteLine($"[ОШИБКА БД]: Не удалось подключиться к базе данных при старте: {ex.Message}");
     Console.ResetColor();
+
+    databaseAvailable = false;
+    var settings = new MySqlConnectionStringBuilder(connectionString);
+    if (settings.Server == "127.0.0.1" && settings.Port == 3307)
+    {
+        Console.Error.WriteLine("Запустите connect-db.bat, дождитесь сообщения «ПОДКЛЮЧЕНИЕ УСТАНОВЛЕНО» и перезапустите приложение.");
+    }
 
     serverVersion = new MySqlServerVersion(new Version(8, 0, 30));
 }
@@ -87,8 +95,9 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 var app = builder.Build();
 app.UseForwardedHeaders();
 
-using (var scope = app.Services.CreateScope())
+if (databaseAvailable)
 {
+    using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider
         .GetRequiredService<ApplicationDbContext>();
 
