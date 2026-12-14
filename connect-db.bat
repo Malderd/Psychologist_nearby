@@ -32,20 +32,13 @@ if errorlevel 1 (
 
 echo [OK] SSH-клиент найден.
 
-REM Проверка наличия ключа
-if not exist "%SSH_KEY%" (
-    color 0C
-    echo [ОШИБКА] SSH-ключ не найден.
-    echo.
-    echo Ожидаемый путь:
-    echo %SSH_KEY%
-    echo.
-    echo Обратитесь к администратору проекта.
-    pause
-    exit /b 1
+REM Автоматический выбор входа. Аргумент password позволяет проверить вход без ключа.
+set "DB_AUTH=password"
+set "SSH_SERVER=student_access@46.173.25.213"
+if exist "%SSH_KEY%" if /I not "%~1"=="password" (
+    set "DB_AUTH=key"
+    set "SSH_SERVER=student_db@46.173.25.213"
 )
-
-echo [OK] SSH-ключ найден.
 
 REM Проверка занятости порта
 powershell -NoProfile -Command "if (Get-NetTCPConnection -LocalPort 3307 -State Listen -ErrorAction SilentlyContinue) { exit 1 }"
@@ -66,13 +59,19 @@ echo.
 echo ----------------------------------------------------
 echo.
 echo Устанавливается соединение с сервером...
-echo Введите пароль от SSH-ключа.
+if "%DB_AUTH%"=="key" (
+    echo [student_db] Введите пароль вашего SSH-ключа, если потребуется.
+) else (
+    echo [student_access] Введите общий пароль SSH для студентов.
+    echo Пароль MySQL здесь не используется.
+)
 echo При вводе символы не отображаются.
 echo.
 
 powershell -NoProfile -Command ^
  "$key = $env:SSH_KEY;" ^
- "$arguments = '-i \"' + $key + '\" -N -o IdentitiesOnly=yes -o ExitOnForwardFailure=yes -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -L 127.0.0.1:3307:127.0.0.1:3306 ' + $env:SSH_SERVER;" ^
+ "if ($env:DB_AUTH -eq 'key') { $auth = '-o PreferredAuthentications=publickey -i ' + [char]34 + $key + [char]34 } else { $auth = '-o PreferredAuthentications=password -o PubkeyAuthentication=no' };" ^
+ "$arguments = $auth + ' -N -o IdentitiesOnly=yes -o ExitOnForwardFailure=yes -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -L 127.0.0.1:3307:127.0.0.1:3306 ' + $env:SSH_SERVER;" ^
  "$process = Start-Process ssh.exe -ArgumentList $arguments -NoNewWindow -PassThru;" ^
  "try {" ^
  "  $connected = $false;" ^
@@ -114,7 +113,7 @@ powershell -NoProfile -Command ^
  "    Write-Host 'Соединение завершено.' -ForegroundColor Yellow;" ^
  "  } else {" ^
  "    Write-Host '[ОШИБКА] Не удалось подключиться к MySQL.' -ForegroundColor Red;" ^
- "    Write-Host 'Проверьте интернет, SSH-ключ и доступ к серверу.';" ^
+ "    Write-Host 'Проверьте сообщение SSH выше, пароль и доступ к серверу.';" ^
  "    exit 1;" ^
  "  };" ^
  "} finally {" ^
