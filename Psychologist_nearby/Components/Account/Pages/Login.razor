@@ -116,7 +116,7 @@
                 return;
             }
 
-            if (user.Email == "test@test.ru")
+            if (user.Email == "test@test.ru" || (user.Email == "test1@test.ru" && user.RoleId == 1))
             {
                 var claims = new List<Claim>
                 {

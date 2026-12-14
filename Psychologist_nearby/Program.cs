@@ -82,37 +82,30 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider
         .GetRequiredService<ApplicationDbContext>();
 
-    // Проверяем, существует ли тестовый пользователь
-    bool userExists = await db.Users
-    .AnyAsync(u => u.Email == "test@test.ru")
-    .ConfigureAwait(false);
-
-    if (!userExists)
+    var testAccounts = new (string Email, string Name, string Surname, int RoleId)[]
     {
-        // Получаем роль Client
-        var role = await db.Roles
-    .FirstOrDefaultAsync(r => r.Name == "Client")
-    .ConfigureAwait(false);
+        ("test@test.ru", "Наталия", "Паэглис", 2),
+        ("test1@test.ru", "Тестовый", "Пользователь", 1)
+    };
 
-        if (role == null)
+    foreach (var account in testAccounts)
+    {
+        if (await db.Users.AnyAsync(u => u.Email == account.Email).ConfigureAwait(false))
         {
-            throw new InvalidOperationException("Роль Client не найдена!");
+            continue;
         }
 
-        var testUser = new User
+        db.Users.Add(new User
         {
-            Name = "Костя",
-            Email = "test@test.ru",
-
-            // Хешируем пароль через BCrypt
+            Name = account.Name,
+            Surname = account.Surname,
+            Email = account.Email,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("1"),
-
-            RoleId = role.Id
-        };
-
-        db.Users.Add(testUser);
-        await db.SaveChangesAsync().ConfigureAwait(false);
+            RoleId = account.RoleId
+        });
     }
+
+    await db.SaveChangesAsync().ConfigureAwait(false);
 }
 
 app.MapPost("/Account/Logout", async (HttpContext context) =>
