@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Lab4Experiments;
 
-public class SqlCommandCounter : DbCommandInterceptor
+internal sealed class SqlCommandCounter : DbCommandInterceptor
 {
     public int ReadCount { get; private set; }
 
@@ -19,6 +19,7 @@ public class SqlCommandCounter : DbCommandInterceptor
             InterceptionResult<DbDataReader> result,
             CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(command);
         if (command.CommandText.TrimStart().StartsWith(
             "SELECT", StringComparison.OrdinalIgnoreCase))
         {

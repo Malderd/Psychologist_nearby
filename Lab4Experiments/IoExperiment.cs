@@ -3,7 +3,7 @@ using System.Globalization;
 
 namespace Lab4Experiments;
 
-public static class IoExperiment
+internal static class IoExperiment
 {
     private const int FileSize = 32 * 1024 * 1024;
     private const int BufferSize = 64 * 1024;
@@ -20,7 +20,9 @@ public static class IoExperiment
 
         byte[] data = new byte[FileSize];
 
+        #pragma warning disable CA5394 // Генерация воспроизводимых тестовых данных
         new Random(42).NextBytes(data);
+        #pragma warning restore CA5394
 
         File.WriteAllBytes(FilePath, data);
     }
@@ -44,9 +46,9 @@ public static class IoExperiment
 
     // Асинхронное чтение отдельной части
     private static async Task ReadPartAsync(
-        byte[] result, int start, int length)
+    byte[] result, int start, int length)
     {
-        await using var stream = new FileStream(
+        var stream = new FileStream(
             FilePath,
             FileMode.Open,
             FileAccess.Read,
@@ -54,10 +56,14 @@ public static class IoExperiment
             BufferSize,
             FileOptions.Asynchronous);
 
-        stream.Seek(start, SeekOrigin.Begin);
+        await using (stream.ConfigureAwait(false))
+        {
+            stream.Seek(start, SeekOrigin.Begin);
 
-        await stream.ReadExactlyAsync(
-            result.AsMemory(start, length));
+            await stream.ReadExactlyAsync(
+                result.AsMemory(start, length))
+                .ConfigureAwait(false);
+        }
     }
 
     // Конкурентное чтение
@@ -77,7 +83,7 @@ public static class IoExperiment
                 result, start, end - start);
         }
 
-        await Task.WhenAll(tasks);
+        await Task.WhenAll(tasks).ConfigureAwait(false);
 
         return result;
     }
@@ -89,14 +95,14 @@ public static class IoExperiment
 
         PrepareFile();
 
-        Console.WriteLine("I/O-bound experiment");
+        Console.WriteLine(Resources.IoExperimentTitle);
         Console.WriteLine($"Runtime: {Environment.Version}");
         Console.WriteLine(
             $"Logical processors: {Environment.ProcessorCount}");
 
-        Console.WriteLine("File size: 32 MiB");
-        Console.WriteLine("Buffer size: 64 KiB");
-        Console.WriteLine("Cache state: warm");
+        Console.WriteLine(Resources.IoFileSize);
+        Console.WriteLine(Resources.IoBufferSize);
+        Console.WriteLine(Resources.IoCacheState);
         Console.WriteLine($"Warmups: {Measurement.Warmups}");
         Console.WriteLine($"Repeats: {Measurement.Repeats}");
 
@@ -105,16 +111,17 @@ public static class IoExperiment
 
         foreach (int degree in Degrees)
         {
-            byte[] actual = await Concurrent(degree);
+            byte[] actual = await Concurrent(degree)
+                .ConfigureAwait(false);
 
             if (!expected.SequenceEqual(actual))
             {
-                throw new Exception(
+                throw new InvalidOperationException(
                     $"Incorrect data for c={degree}");
             }
         }
 
-        Console.WriteLine("I/O verification: PASS");
+        Console.WriteLine(Resources.IoVerificationPassed);
 
         var variants =
             new List<(string Name, int C, Func<Task> Work)>
@@ -132,7 +139,7 @@ public static class IoExperiment
 
             variants.Add(("Concurrent", c, async () =>
             {
-                await Concurrent(c);
+                await Concurrent(c).ConfigureAwait(false);
             }
             ));
         }
@@ -142,7 +149,7 @@ public static class IoExperiment
         {
             foreach (var variant in variants)
             {
-                await variant.Work();
+                await variant.Work().ConfigureAwait(false);
             }
         }
 
@@ -170,7 +177,7 @@ public static class IoExperiment
 
                 var stopwatch = Stopwatch.StartNew();
 
-                await variant.Work();
+                await variant.Work().ConfigureAwait(false);
 
                 stopwatch.Stop();
 
@@ -188,7 +195,7 @@ public static class IoExperiment
         double baseline = Measurement.Median(times[0]);
 
         Console.WriteLine();
-        Console.WriteLine("Results:");
+        Console.WriteLine(Resources.IoResults);
 
         for (int i = 0; i < variants.Count; i++)
         {
@@ -214,7 +221,8 @@ public static class IoExperiment
         string path = Path.GetFullPath(
             "results/io-results.csv");
 
-        File.WriteAllLines(path, csv);
+        await File.WriteAllLinesAsync(path, csv)
+    .ConfigureAwait(false);
 
         File.Delete(FilePath);
 

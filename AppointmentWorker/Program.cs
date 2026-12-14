@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using System.Diagnostics;
 using System.IO.Pipes;
 using System.Text;
+using AppointmentWorker;
 
 const string PipeName = "appointment_pz03";
 const int MaxMessageLength = 1024;
@@ -10,12 +11,11 @@ const int MaxMessageLength = 1024;
 bool closeAfterFirst =
     args.Contains("--close-after-first");
 
-Console.WriteLine("AppointmentWorker запущен.");
-Console.WriteLine($"PID: {Process.GetCurrentProcess().Id}");
-Console.WriteLine($"Именованный канал: {PipeName}");
+Console.WriteLine(Resources.WorkerStarted);
+Console.WriteLine($"PID: {Environment.ProcessId}");
+Console.WriteLine(Resources.PipeNameMessage);
 
-Console.WriteLine(
-    "Ожидание подключения AppointmentClient...");
+Console.WriteLine(Resources.WaitingForClient);
 
 using var server = new NamedPipeServerStream(
     PipeName,
@@ -28,7 +28,7 @@ try
 {
     server.WaitForConnection();
 
-    Console.WriteLine("AppointmentClient подключился.");
+    Console.WriteLine(Resources.ClientConnected);
 
     int messageNumber = 0;
 
@@ -40,8 +40,7 @@ try
 
         if (data is null)
         {
-            Console.WriteLine(
-                "Отправитель завершил передачу.");
+            Console.WriteLine(Resources.TransmissionCompleted);
 
             break;
         }
@@ -56,8 +55,7 @@ try
 
         if (closeAfterFirst && messageNumber == 1)
         {
-            Console.WriteLine(
-                "Тестовый режим: закрытие канала после первого сообщения.");
+            Console.WriteLine(Resources.TestModeClosing);
 
             break;
         }
@@ -69,7 +67,7 @@ catch (IOException ex)
         $"Ошибка чтения канала: {ex.Message}");
 }
 
-Console.WriteLine("AppointmentWorker завершён.");
+Console.WriteLine(Resources.WorkerCompleted);
 
 static byte[]? ReadMessage(
     Stream stream,

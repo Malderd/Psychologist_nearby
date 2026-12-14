@@ -16,71 +16,73 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<TestResult> TestResults { get; set; }
     public DbSet<Appointment> Appointments { get; set; }
 
-    protected override void OnModelCreating(ModelBuilder builder)
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        base.OnModelCreating(builder);
+        ArgumentNullException.ThrowIfNull(modelBuilder);
+
+        base.OnModelCreating(modelBuilder);
 
         // --- Уникальный индекс на Email ---
-        builder.Entity<User>()
+        modelBuilder.Entity<User>()
             .HasIndex(u => u.Email)
             .IsUnique();
 
         // --- Внешний ключ: User -> Role (Restrict) ---
-        builder.Entity<User>()
+        modelBuilder.Entity<User>()
             .HasOne(u => u.Role)
             .WithMany(r => r.Users)
             .HasForeignKey(u => u.RoleId)
             .OnDelete(DeleteBehavior.Restrict);
 
         // --- Внешний ключ: Review -> User (SetNull) ---
-        builder.Entity<Review>()
+        modelBuilder.Entity<Review>()
             .HasOne(r => r.User)
             .WithMany(u => u.Reviews)
             .HasForeignKey(r => r.UserId)
             .OnDelete(DeleteBehavior.SetNull);
 
         // --- Структуры теста, вопросов и общих ответов (Cascade) ---
-        builder.Entity<TestQuestion>()
+        modelBuilder.Entity<TestQuestion>()
             .HasOne(q => q.Test)
             .WithMany(t => t.Questions)
             .HasForeignKey(q => q.TestId)
             .OnDelete(DeleteBehavior.Cascade);
 
         // Варианты ответов привязаны к TestId (общие для всего теста)
-        builder.Entity<TestAnswer>()
+        modelBuilder.Entity<TestAnswer>()
             .HasOne(a => a.Test)
             .WithMany(t => t.Answers)
             .HasForeignKey(a => a.TestId)
             .OnDelete(DeleteBehavior.Cascade);
 
         // Правила интерпретации результатов привязаны к TestId
-        builder.Entity<TestInterpretation>()
+        modelBuilder.Entity<TestInterpretation>()
             .HasOne(i => i.Test)
             .WithMany(t => t.Interpretations)
             .HasForeignKey(i => i.TestId)
             .OnDelete(DeleteBehavior.Cascade);
 
         // --- Результаты тестов ---
-        builder.Entity<TestResult>()
+        modelBuilder.Entity<TestResult>()
             .HasOne(tr => tr.User)
             .WithMany(u => u.TestResults)
             .HasForeignKey(tr => tr.UserId)
             .OnDelete(DeleteBehavior.SetNull); // Чтобы при удалении юзера результаты не калечили базу
 
-        builder.Entity<TestResult>()
+        modelBuilder.Entity<TestResult>()
             .HasOne(tr => tr.Test)
             .WithMany(t => t.TestResults)
             .HasForeignKey(tr => tr.TestId)
             .OnDelete(DeleteBehavior.Cascade);
 
         // --- Связи для записей на прием ---
-        builder.Entity<Appointment>()
+        modelBuilder.Entity<Appointment>()
             .HasOne(a => a.User)
             .WithMany() 
             .HasForeignKey(a => a.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.Entity<Appointment>()
+        modelBuilder.Entity<Appointment>()
             .HasOne(a => a.Psychologist)
             .WithMany()
             .HasForeignKey(a => a.PsychologistId)

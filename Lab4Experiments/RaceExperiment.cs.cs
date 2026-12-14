@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace Lab4Experiments;
 
-public static class RaceExperiment
+internal static class RaceExperiment
 {
     private const int Workers = 8;
     private const int Iterations = 100_000;
@@ -97,7 +97,7 @@ public static class RaceExperiment
         CultureInfo.CurrentCulture =
             CultureInfo.InvariantCulture;
 
-        Console.WriteLine("Race condition experiment");
+        Console.WriteLine(Resources.RaceExperimentTitle);
         Console.WriteLine($"Workers: {Workers}");
         Console.WriteLine($"Iterations: {Iterations}");
         Console.WriteLine($"Expected result: {Expected}");
@@ -112,7 +112,7 @@ public static class RaceExperiment
         int failures = 0;
 
         Console.WriteLine();
-        Console.WriteLine("Unsafe counter:");
+        Console.WriteLine(Resources.RaceUnsafeCounter);
 
         // Воспроизведение гонки данных
         for (int i = 0; i < RaceRepeats; i++)
@@ -144,11 +144,11 @@ public static class RaceExperiment
         if (LockedCounter() != Expected ||
             LocalCounters() != Expected)
         {
-            throw new Exception("Correctness check failed");
+            throw new InvalidOperationException("Correctness check failed");
         }
 
         Console.WriteLine();
-        Console.WriteLine("Correct variants: PASS");
+        Console.WriteLine(Resources.RaceCorrectVariants);
 
         var variants =
             new (string Name, Func<int> Work)[]
@@ -195,7 +195,7 @@ public static class RaceExperiment
 
                 if (result != Expected)
                 {
-                    throw new Exception("Incorrect result");
+                    throw new InvalidOperationException("Incorrect result");
                 }
 
                 times[i][repeat] = time;
@@ -207,7 +207,7 @@ public static class RaceExperiment
         }
 
         Console.WriteLine();
-        Console.WriteLine("Performance results:");
+        Console.WriteLine(Resources.RacePerformanceResults);
 
         for (int i = 0; i < variants.Length; i++)
         {
@@ -231,6 +231,6 @@ public static class RaceExperiment
         File.WriteAllLines(
             "results/race-results.csv", csv);
 
-        Console.WriteLine("CSV files saved");
+        Console.WriteLine(Resources.RaceCsvSaved);
     }
 }

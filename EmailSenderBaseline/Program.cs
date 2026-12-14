@@ -1,4 +1,4 @@
-
+using System.Globalization;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -10,7 +10,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace EmailSenderBaseline;
 
-internal class Program
+internal sealed class Program
 {
     // Прогревочные отправки
     private const int WarmupCount = 2;
@@ -26,8 +26,8 @@ internal class Program
 
     private static async Task Main()
     {
-        Console.WriteLine("P6: EmailSender — альтернативный вариант");
-        Console.WriteLine("----------------------------------------");
+        Console.WriteLine(Resources.ExperimentTitle);
+        Console.WriteLine(Resources.Separator);
 
         // Загружаем настройки из User Secrets
         IConfiguration configuration = new ConfigurationBuilder()
@@ -36,7 +36,7 @@ internal class Program
 
         string host = GetRequiredSetting(configuration, "Smtp:Server");
         int port = int.Parse(
-            GetRequiredSetting(configuration, "Smtp:Port"));
+            GetRequiredSetting(configuration, "Smtp:Port"), CultureInfo.InvariantCulture);
 
         string user = GetRequiredSetting(configuration, "Smtp:User");
         string password = GetRequiredSetting(configuration, "Smtp:Password");
@@ -49,7 +49,7 @@ internal class Program
         Console.WriteLine($"SMTP сервер: {host}");
         Console.WriteLine($"SMTP порт: {port}");
         Console.WriteLine($"SSL: {enableSsl}");
-        Console.WriteLine("Альтернатива: повторное использование SmtpClient");
+        Console.WriteLine(Resources.AlternativeDescription);
         Console.WriteLine($"Прогревочных отправок: {WarmupCount}");
         Console.WriteLine($"Измерений: {RepeatCount}");
         Console.WriteLine();
@@ -66,25 +66,25 @@ internal class Program
         };
 
         // Прогрев
-        Console.WriteLine("Прогрев...");
+        Console.WriteLine(Resources.WarmupStarted);
 
         for (int i = 0; i < WarmupCount; i++)
         {
-            await SendTestEmailAsync(client, user, to);
+            await SendTestEmailAsync(client, user, to).ConfigureAwait(false);
 
             Console.WriteLine(
                 $"Прогрев {i + 1}/{WarmupCount} завершён");
         }
 
         Console.WriteLine();
-        Console.WriteLine("Измерения...");
+        Console.WriteLine(Resources.MeasurementsStarted);
 
         // Повторные отправки через один SmtpClient
         for (int i = 0; i < RepeatCount; i++)
         {
             Stopwatch stopwatch = Stopwatch.StartNew();
 
-            await SendTestEmailAsync(client, user, to);
+            await SendTestEmailAsync(client, user, to).ConfigureAwait(false);
 
             stopwatch.Stop();
 
@@ -108,13 +108,11 @@ internal class Program
         // Сравнение P5 и P6
         double difference = P5Median - median;
 
-        double improvement = P5Median == 0
-            ? 0
-            : difference / P5Median * 100;
+        double improvement = difference / P5Median * 100;
 
         Console.WriteLine();
-        Console.WriteLine("Результаты P6");
-        Console.WriteLine("----------------------------------------");
+        Console.WriteLine(Resources.MeasurementResults);
+        Console.WriteLine(Resources.Separator);
 
         Console.WriteLine($"Min: {min:F2} мс");
         Console.WriteLine($"Median: {median:F2} мс");
@@ -122,8 +120,8 @@ internal class Program
         Console.WriteLine($"Разброс: {spread:F2}%");
 
         Console.WriteLine();
-        Console.WriteLine("Сравнение с P5");
-        Console.WriteLine("----------------------------------------");
+        Console.WriteLine(Resources.ComparisonTitle);
+        Console.WriteLine(Resources.Separator);
 
         Console.WriteLine($"P5 Median: {P5Median:F2} мс");
         Console.WriteLine($"P6 Median: {median:F2} мс");
@@ -135,13 +133,13 @@ internal class Program
             $"Изменение времени: {improvement:F2}%");
 
         Console.WriteLine();
-        Console.WriteLine("Базовая линия P5:");
+        Console.WriteLine(Resources.BaselineTitle);
         Console.WriteLine($"Min: {P5Min:F2} мс");
         Console.WriteLine($"Max: {P5Max:F2} мс");
         Console.WriteLine($"Разброс: {P5Spread:F2}%");
 
         Console.WriteLine();
-        Console.WriteLine("Эксперимент P6 завершён.");
+        Console.WriteLine(Resources.ExperimentCompleted);
     }
 
     // Отправка тестового письма через переданный SMTP-клиент
@@ -160,7 +158,7 @@ internal class Program
 
         message.To.Add(new MailAddress(to));
 
-        await client.SendMailAsync(message);
+        await client.SendMailAsync(message).ConfigureAwait(false);
     }
 
     // Получение настройки из User Secrets
