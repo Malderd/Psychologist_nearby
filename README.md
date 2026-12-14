@@ -269,7 +269,9 @@ SSH-туннель сочетанием клавиш Ctrl+C.
 
 ## 3. Тестовые учётные записи
 
-### Психолог в общей учебной базе
+### Психолог 
+
+В базе данных данных создан тестовый пользователь с ролью психолога
 
 | Параметр | Значение |
 |---|---|
@@ -283,16 +285,20 @@ SSH-туннель сочетанием клавиш Ctrl+C.
 
 ### Клиент
 
-Для проверки прохождения тестов и записи на консультацию используйте отдельную учётную запись с ролью `Client`. Зарегистрируйте её с тестовым почтовым ящиком после настройки SMTP или запросите учебную запись у ответственного за БД.
+В базе данных данных создан тестовый пользователь с ролью психолога
 
-### Почему при новом развёртывании роль отличается
-
-В общей БД роль психолога уже назначена. В [Program.cs](Psychologist_nearby/Program.cs) при отсутствии `test@test.ru` приложение создаёт **клиента**. У существующей записи роль при запуске не меняется. Файл `database.sql` не содержит пользователей. Для новой базы см. [раздел 9.4](#94-независимый-запуск-без-beget).
+| Параметр | Значение |
+|---|---|
+| База данных | `psychologist_dev` на Beget |
+| Email | `test1@test.ru` |
+| Пароль | `1` |
+| Роль | Психолог (`Client`, `RoleId = 1`) |
+| Код из письма | Не требуется |
 
 ### Проверка регистрации и восстановления пароля
 
 Для полноценной проверки регистрации, подтверждения входа
-и восстановления пароля требуется настроить SMTP.
+и восстановления пароля требуется войти не под тестовыми пользователями и настроить SMTP в проекте (в user secrets).
 
 Инструкция приведена в разделе 10.
 
@@ -601,61 +607,6 @@ Psychologist_nearby/
 правах доступа и возможных ошибках
 
 [Документация базы данных](Psychologist_nearby/database/README.md)
-
-### 9.4. Независимый запуск без Beget
-
-Если доступ к VPS не передан, можно работать со своей MySQL. В этом варианте пропустите настройку SSH и запуск `connect-db.bat`. Выполняйте команды только на локальном сервере. Пример рассчитан на MySQL 8.0 и порт 3306.
-
-1. Установите MySQL Server и MySQL Workbench. Подключитесь к локальному серверу под администратором.
-2. Создайте отдельную базу. Если имя уже занято, остановитесь и выберите новое имя для всех следующих шагов.
-
-```sql
-CREATE DATABASE psychologist_local
-  CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-```
-
-3. В Workbench откройте **Server → Data Import → Import from Self-Contained File**. Выберите [database.sql](Psychologist_nearby/database/database.sql). В поле **Default Target Schema** укажите `psychologist_local` и нажмите **Start Import**.
-4. Проверьте импорт. Ожидаются девять таблиц, две роли, два теста и 15 вопросов.
-
-```sql
-USE psychologist_local;
-SHOW TABLES;
-SELECT Id, Name FROM Roles;
-SELECT t.Title, COUNT(q.Id) AS QuestionsCount
-FROM Tests AS t
-LEFT JOIN TestQuestions AS q ON q.TestId = t.Id
-GROUP BY t.Id, t.Title;
-```
-
-5. Создайте локального пользователя приложения. Замените `YOUR_PASSWORD` на собственный пароль.
-
-```sql
-CREATE USER 'psych_local'@'localhost' IDENTIFIED BY 'YOUR_PASSWORD';
-GRANT SELECT, INSERT, UPDATE, DELETE
-ON `psychologist\_local`.* TO 'psych_local'@'localhost';
-```
-
-6. В User Secrets из раздела 2.4 замените только значение `ConnectionStrings:DefaultConnection`. Если добавляете SMTP из раздела 10, сохраните эту локальную строку.
-
-```text
-Server=127.0.0.1;Port=3306;Database=psychologist_local;User=psych_local;Password=YOUR_PASSWORD;
-```
-
-7. Запустите веб-приложение один раз, чтобы оно создало пользователя. Для воспроизведения роли психолога выполните в Workbench следующий запрос **только в новой локальной базе**.
-
-```sql
-UPDATE psychologist_local.Users AS u
-JOIN psychologist_local.Roles AS r ON r.Name = 'Psychologist'
-SET u.RoleId = r.Id
-WHERE u.Email = 'test@test.ru';
-
-SELECT u.Email, r.Name AS RoleName
-FROM psychologist_local.Users AS u
-JOIN psychologist_local.Roles AS r ON r.Id = u.RoleId
-WHERE u.Email = 'test@test.ru';
-```
-
-8. Убедитесь, что запрос вернул `Psychologist`. Если уже вошли в приложение, выйдите и войдите снова, чтобы обновить роль в сеансе.
 
 ---
 
