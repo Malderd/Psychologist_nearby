@@ -53,6 +53,7 @@ else {
 
 }
 
+bool databaseAvailable = true;
 ServerVersion serverVersion;
 try
 {
@@ -65,6 +66,13 @@ catch (MySqlException ex)
     Console.ForegroundColor = ConsoleColor.Red;
     Console.WriteLine($"[ОШИБКА БД]: Не удалось подключиться к базе данных при старте: {ex.Message}");
     Console.ResetColor();
+
+    databaseAvailable = false;
+    var settings = new MySqlConnectionStringBuilder(connectionString);
+    if (settings.Server == "127.0.0.1" && settings.Port == 3307)
+    {
+        Console.Error.WriteLine("Запустите connect-db.bat, дождитесь сообщения «ПОДКЛЮЧЕНИЕ УСТАНОВЛЕНО» и перезапустите приложение.");
+    }
 
     serverVersion = new MySqlServerVersion(new Version(8, 0, 30));
 }
@@ -87,42 +95,36 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 var app = builder.Build();
 app.UseForwardedHeaders();
 
-using (var scope = app.Services.CreateScope())
+if (databaseAvailable)
 {
+    using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider
         .GetRequiredService<ApplicationDbContext>();
 
-    // Проверяем, существует ли тестовый пользователь
-    bool userExists = await db.Users
-    .AnyAsync(u => u.Email == "test@test.ru")
-    .ConfigureAwait(false);
-
-    if (!userExists)
+    var testAccounts = new (string Email, string Name, string Surname, int RoleId)[]
     {
-        // Получаем роль Client
-        var role = await db.Roles
-    .FirstOrDefaultAsync(r => r.Name == "Client")
-    .ConfigureAwait(false);
+        ("test@test.ru", "Наталия", "Паэглис", 2),
+        ("test1@test.ru", "Тестовый", "Пользователь", 1)
+    };
 
-        if (role == null)
+    foreach (var account in testAccounts)
+    {
+        if (await db.Users.AnyAsync(u => u.Email == account.Email).ConfigureAwait(false))
         {
-            throw new InvalidOperationException("Роль Client не найдена!");
+            continue;
         }
 
-        var testUser = new User
+        db.Users.Add(new User
         {
-            Name = "Костя",
-            Email = "test@test.ru",
-
-            // Хешируем пароль через BCrypt
+            Name = account.Name,
+            Surname = account.Surname,
+            Email = account.Email,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("1"),
-
-            RoleId = role.Id
-        };
-
-        db.Users.Add(testUser);
-        await db.SaveChangesAsync().ConfigureAwait(false);
+            RoleId = account.RoleId
+        });
     }
+
+    await db.SaveChangesAsync().ConfigureAwait(false);
 }
 
 app.MapPost("/Account/Logout", async (HttpContext context) =>
