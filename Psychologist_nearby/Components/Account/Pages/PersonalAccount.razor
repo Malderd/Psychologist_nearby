@@ -527,14 +527,12 @@
         if (isSaving) return;
         if (!AuthValidator.IsNameValid(Input.Name))
         {
-            errorMessage = "Имя должно содержать только русские, английские буквы или быть пустым (до 20 символов)";
-            return;
+            errorMessage = "Имя может содержать только русские и английские буквы, пробелы и дефис. Максимальная длина — 150 символов."; return;
         }
 
         if (!AuthValidator.IsSurnameValid(Input.Surname))
         {
-            errorMessage = "Фамилия должна содержать только русские, английские буквы или быть пустым (до 200 символов)";
-            return;
+            errorMessage = "Фамилия может содержать только русские и английские буквы и дефис. Максимальная длина — 150 символов."; return;
         }
 
         if (!AuthValidator.IsPhoneValid(Input.Phone))
