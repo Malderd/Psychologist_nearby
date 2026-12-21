@@ -28,7 +28,15 @@ CREATE TABLE `Appointments` (
   `AppointmentDate` datetime NOT NULL,
   `Status` varchar(50) NOT NULL DEFAULT 'Confirmed',
   `TimeCreated` datetime DEFAULT CURRENT_TIMESTAMP,
+    `ActiveAppointmentDate` datetime GENERATED ALWAYS AS (
+    CASE
+      WHEN `Status` = 'Confirmed' THEN `AppointmentDate`
+      ELSE NULL
+    END
+  ) STORED,
   PRIMARY KEY (`Id`),
+  UNIQUE KEY `UX_Appointments_Psychologist_Time` (`PsychologistId`, `ActiveAppointmentDate`),
+  UNIQUE KEY `UX_Appointments_Client_Time` (`UserId`, `ActiveAppointmentDate`),
   KEY `FK_Appointments_User` (`UserId`),
   KEY `FK_Appointments_Psychologist` (`PsychologistId`),
   CONSTRAINT `FK_Appointments_Psychologist` FOREIGN KEY (`PsychologistId`) REFERENCES `Users` (`Id`) ON DELETE RESTRICT,
