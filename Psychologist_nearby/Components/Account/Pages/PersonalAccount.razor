@@ -324,7 +324,7 @@
                                                 — @AppointmentPerson(a)
                                                 (@StatusText(a.Status))
                                             </span>
-                                            @if (a.Status == "Confirmed" && a.AppointmentDate > DateTime.Now)
+                                            @if (CanShowCancelButton(a))
                                             {
                                                 <button type="button" class="btn-cancel" @onclick="() => CancelAppointment(a.Id)">Отменить</button>
                                             }
@@ -345,8 +345,7 @@
                                             📅 @a.AppointmentDate.ToString("dd.MM.yyyy HH:mm")
                                             — @AppointmentPerson(a)
                                         </span>
-                                        @if (a.Status == "Confirmed" &&
-                                            a.AppointmentDate > DateTime.Now)
+                                        @if (CanShowCancelButton(a))
                                         {
                                             <button type="button"
                                                     class="btn-cancel"
@@ -396,6 +395,7 @@
     private string? psychologistName;
     private string? bookingMessage;
     private bool isBookingSuccess;
+    private const int ClientCancellationLimitMinutes = 90;
 
     private static readonly System.Globalization.CultureInfo Ru = new("ru-RU");
     private List<Appointment> myAppointments = new();
@@ -725,6 +725,15 @@
         _ => status
     };
 
+    private bool CanShowCancelButton(Appointment appointment)
+    {
+        var now = DateTime.Now;
+        return appointment.Status == "Confirmed"
+            && appointment.AppointmentDate > now
+            && (isPsychologist || (isClient
+                && appointment.AppointmentDate >= now.AddMinutes(ClientCancellationLimitMinutes)));
+    }
+
     private async Task CancelAppointment(int appointmentId)
     {
         if (!isClient && !isPsychologist)
@@ -733,19 +742,27 @@
         {
             await using var db = await DbFactory.CreateDbContextAsync();
 
+            var now = DateTime.Now;
             var appt = await db.Appointments
                 .Include(a => a.User)
                 .Include(a => a.Psychologist)
                 .FirstOrDefaultAsync(a =>
                     a.Id == appointmentId &&
                     a.Status == "Confirmed" &&
-                    a.AppointmentDate > DateTime.Now &&
+                    a.AppointmentDate > now &&
                     (isClient ? a.UserId == currentUserId
                         : a.PsychologistId == currentUserId));
 
             if (appt is null)
             {
                 bookingMessage = "Не удалось отменить запись.";
+                return;
+            }
+
+            if (isClient && appt.AppointmentDate < now.AddMinutes(ClientCancellationLimitMinutes))
+            {
+                bookingMessage = "Отменить запись можно не позднее чем за 90 минут до начала.";
+                isBookingSuccess = false;
                 return;
             }
 
