@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Psychologist_nearby.Data;
+using System.Data;
+using Microsoft.EntityFrameworkCore.Storage;
+using MySqlConnector;
 
 namespace Psychologist_nearby.Services;
 
@@ -48,6 +51,29 @@ public class AppointmentService(ApplicationDbContext context, ILogger<Appointmen
             return "Нельзя записаться на прошедшее время.";
 
         var targetDate = selectedDateTime.Date;
+
+        await using var transaction = _context.Database.IsRelational()
+    ? await _context.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted)
+    : null;
+
+        if (transaction is not null)
+        {
+            await using var command = _context.Database.GetDbConnection().CreateCommand();
+            
+            command.Transaction = transaction.GetDbTransaction();
+            command.CommandText =
+                "SELECT `Id` FROM `Users` WHERE `Id` = @psychologistId FOR UPDATE";
+
+            var parameter = command.CreateParameter();
+            parameter.ParameterName = "@psychologistId";
+            parameter.Value = psychologistId;
+            command.Parameters.Add(parameter);
+
+            if (await command.ExecuteScalarAsync() is null)
+            {
+                return "Выбранный психолог не найден.";
+            }
+        }
 
         // 2. Проверка: не больше 5 записей у психолога в этот день
         int dailyCount = await _context.Appointments
@@ -98,6 +124,38 @@ public class AppointmentService(ApplicationDbContext context, ILogger<Appointmen
         try
         {
             await _context.SaveChangesAsync();
+
+            if (transaction is not null)
+            {
+                await transaction.CommitAsync();
+            }
+        }
+        catch (DbUpdateException ex)
+        when (ex.InnerException is MySqlException { Number: 1062 } mysqlException)
+        {
+            _context.Entry(appointment).State = EntityState.Detached;
+
+            var message = mysqlException.Message.TrimEnd();
+
+            if (message.EndsWith(
+                "UX_Appointments_Psychologist_Time'",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return "Это время уже занято. Выберите другое время.";
+            }
+
+            if (message.EndsWith(
+                "UX_Appointments_Client_Time'",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return "У вас уже есть консультация на это время.";
+            }
+
+            _logger.LogWarning(
+                "MySQL отклонила запись по уникальному ограничению. Код {ErrorNumber}.",
+                mysqlException.Number);
+
+            return "Не удалось сохранить запись. Попробуйте позже.";
         }
         catch (DbUpdateException ex)
         {
