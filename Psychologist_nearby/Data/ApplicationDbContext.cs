@@ -22,6 +22,26 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
         base.OnModelCreating(modelBuilder);
 
+        var appointment = modelBuilder.Entity<Appointment>();
+
+        appointment.Property<DateTime?>("ActiveAppointmentDate")
+            .HasColumnType("datetime")
+            .HasComputedColumnSql(
+                "CASE WHEN `Status` = 'Confirmed' THEN `AppointmentDate` ELSE NULL END",
+                stored: true);
+
+        appointment.HasIndex(
+                nameof(Appointment.PsychologistId),
+                "ActiveAppointmentDate")
+            .IsUnique()
+            .HasDatabaseName("UX_Appointments_Psychologist_Time");
+
+        appointment.HasIndex(
+                nameof(Appointment.UserId),
+                "ActiveAppointmentDate")
+            .IsUnique()
+            .HasDatabaseName("UX_Appointments_Client_Time");
+
         // --- Уникальный индекс на Email ---
         modelBuilder.Entity<User>()
             .HasIndex(u => u.Email)
