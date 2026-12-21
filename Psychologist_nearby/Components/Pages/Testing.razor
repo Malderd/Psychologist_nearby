@@ -31,6 +31,19 @@
                 <h2 class="testing-description">
                     Расширенная диагностика по всем уровням треугольника нейроинтеграции
                 </h2>
+                <div class="testing-stages">
+                    <div class="testing-stages-title">
+                        Количество этапов диагностики — @tests.Count
+                    </div>
+
+                    @for (int i = 0; i < tests.Count; i++)
+                    {
+                        <div class="testing-stage-item">
+                            <span>Этап @(i + 1)</span>
+                            <span>Вопросов — @tests[i].Questions.Count</span>
+                        </div>
+                    }
+                </div>
                 <div class="testing-info-row">
                     <div class="testing-info-block text-left">
                         <div class="testing-info-label">на прохождение</div>
@@ -48,8 +61,24 @@
     {
         <!-- Экран прохождения вопросов -->
         <div class="quiz-card">
-            <div class="quiz-progress-bar">
-                <div class="quiz-progress-fill" style="width: @(ProgressPercentage)%"></div>
+            <div class="quiz-progress-info">
+                <span>
+                    Этап @(currentTestIndex + 1) из @tests.Count
+                </span>
+                <span>
+                    Пройдено @Math.Round(ProgressPercentage)%
+                </span>
+            </div>
+
+            <div class="quiz-progress-bar"
+                 role="progressbar"
+                 aria-label="Общий прогресс диагностики"
+                 aria-valuenow="@Math.Round(ProgressPercentage)"
+                 aria-valuemin="0"
+                 aria-valuemax="100">
+                <div class="quiz-progress-fill"
+                     style="width: @(ProgressPercentage.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%">
+                </div>
             </div>
 
             <div class="quiz-header">

@@ -32,7 +32,37 @@
     padding: 0;
     box-sizing: border-box;
 }
+.testing-stages {
+    margin-top: 30px;
+    padding: 20px 24px;
+    background-color: rgba(255, 255, 255, 0.25);
+    border-radius: 20px;
+    color: #4A4238;
+}
 
+.testing-stages-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+}
+
+.testing-stage-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 0;
+    font-size: 1rem;
+}
+
+    .testing-stage-item + .testing-stage-item {
+        border-top: 1px solid rgba(74, 66, 56, 0.2);
+    }
+
+.testing-stages + .testing-info-row {
+    margin-top: 30px;
+}
 .testing-left-col {
     flex: 1;
     min-width: 340px;
@@ -166,6 +196,17 @@
     border-radius: 999px;
     background-color: #665A4C;
     transition: width 0.3s ease;
+}
+.quiz-progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #4A4238;
 }
 
 /* Название теста и инструкция */
@@ -571,5 +612,40 @@
 
     .result-box {
         padding: 16px;
+    }
+}
+@media (max-width: 768px) {
+    .testing-stages {
+        margin-top: 20px;
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .testing-stages-title {
+        font-size: 1rem;
+    }
+
+    .testing-stage-item {
+        font-size: 0.95rem;
+    }
+
+    .quiz-progress-info {
+        font-size: 0.95rem;
+        margin-bottom: 10px;
+    }
+
+    .testing-stages + .testing-info-row {
+        margin-top: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .testing-stages {
+        padding: 14px;
+    }
+
+    .testing-stage-item,
+    .quiz-progress-info {
+        font-size: 0.9rem;
     }
 }
