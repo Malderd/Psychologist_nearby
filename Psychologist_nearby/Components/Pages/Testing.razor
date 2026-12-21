@@ -90,7 +90,9 @@
                     var interpretation = ScoreInterpreter.Interpret(res.Key, res.Value);
                     <div class="result-box">
                         <h3>@res.Key.Title</h3>
-                        <div class="score-badge">Набрано баллов: <strong>@res.Value</strong> из 24</div>
+                        <div class="score-badge">
+                            Набрано баллов: <strong>@res.Value</strong> из @GetMaxScore(res.Key)
+                        </div>
                         <p class="status-text"><strong>Состояние:</strong> @interpretation.StatusText</p>
                         @if (!string.IsNullOrEmpty(interpretation.RecommendationText))
                         {
@@ -118,6 +120,15 @@
 
     private Test CurrentTest => tests![currentTestIndex];
     private int TotalQuestionsCount => tests?.Sum(t => t.Questions.Count) ?? 0;
+    private int GetMaxScore(Test test)
+    {
+        if (test.Questions.Count == 0 || test.Answers.Count == 0)
+        {
+            return 0;
+        }
+
+        return test.Questions.Count * test.Answers.Max(a => a.Score);
+    }
 
     private double ProgressPercentage
     {
