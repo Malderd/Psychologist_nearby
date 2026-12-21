@@ -1,10 +1,12 @@
 @page "/testing"
 @using Psychologist_nearby.Data
 @using System.Security.Claims
+@using Microsoft.Extensions.Logging
 @using Microsoft.AspNetCore.Components.Authorization
 
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject TestingService TestService
+@inject Microsoft.Extensions.Logging.ILogger<Testing> Logger
 @inject IScoreInterpreter ScoreInterpreter
 
 <PageTitle>Тестирование</PageTitle>
@@ -13,6 +15,14 @@
     @if (tests == null)
     {
         <div class="loading">Загрузка тестов из базы данных...</div>
+    }
+    else if (tests.Count == 0 ||
+    tests.Any(t => t.Questions.Count == 0 ||
+    t.Answers.Count == 0))
+    {
+        <div class="loading">
+            Тестирование временно недоступно.
+        </div>
     }
     else if (!isStarted)
     {
@@ -97,14 +107,48 @@
                 }
             </div>
 
-            <div class="quiz-options">
+            @{
+                var position = (currentTestIndex, currentQuestionIndex);
+            }
+
+            <div class="quiz-options" @key="position">
                 @foreach (var answer in CurrentTest.Answers)
                 {
-                    <button class="option-btn" @onclick="() => SelectAnswer(answer.Score)">
+                    var selected = choices.TryGetValue(position, out var saved)
+                    && saved.Id == answer.Id;
+
+                    <button type="button"
+                            class="option-btn @(selected ? "chosen" : "")"
+                            aria-pressed="@(selected ? "true" : "false")"
+                            disabled="@saving"
+                            @onclick="() => SelectAnswer(answer, position)">
                         @answer.AnswerText
                     </button>
                 }
             </div>
+
+            @if (currentTestIndex > 0 || currentQuestionIndex > 0)
+            {
+                <button type="button"
+                        class="quiz-back"
+                        disabled="@saving"
+                        @onclick="GoBack">
+                    ← Назад
+                </button>
+            }
+
+            @if (saving)
+            {
+                <p role="status">Сохраняем результаты…</p>
+            }
+
+            @if (saveFailed)
+            {
+                <p role="alert">
+                    Не удалось подтвердить сохранение.
+                    Выберите ответ ещё раз, чтобы повторить попытку.
+                </p>
+            }
         </div>
     }
     else
@@ -143,7 +187,13 @@
 
     private int currentTestIndex = 0;
     private int currentQuestionIndex = 0;
-    private int currentScore = 0;
+    // Выбранные ответы для каждого этапа и вопроса
+    private readonly Dictionary<(int Stage, int Question), TestAnswer>
+        choices = new();
+
+    // Состояние сохранения результатов
+    private bool saving;
+    private bool saveFailed;
 
     private Dictionary<Test, int> testScores = new();
 
@@ -180,33 +230,102 @@
         isCompleted = false;
         currentTestIndex = 0;
         currentQuestionIndex = 0;
-        currentScore = 0;
+
+        choices.Clear();
         testScores.Clear();
+        saveFailed = false;
     }
 
-    private async Task SelectAnswer(int score)
+    // Возврат к предыдущему вопросу
+    private void GoBack()
     {
-        currentScore += score;
-        currentQuestionIndex++;
+        if (saving || isCompleted)
+            return;
 
-        if (TestScoreInterpreter.IsTestFinished(currentQuestionIndex, CurrentTest.Questions.Count))
+        saveFailed = false;
+
+        if (currentQuestionIndex > 0)
         {
-            testScores[CurrentTest] = currentScore;
+            currentQuestionIndex--;
+        }
+        else if (currentTestIndex > 0)
+        {
+            currentTestIndex--;
+            currentQuestionIndex = CurrentTest.Questions.Count - 1;
+        }
+    }
+    // Выбор ответа и переход к следующему вопросу
+    private async Task SelectAnswer(
+        TestAnswer answer,
+        (int Stage, int Question) position)
+    {
+        if (saving || isCompleted ||
+            position != (currentTestIndex, currentQuestionIndex))
+            return;
 
-            var interp = ScoreInterpreter.Interpret(CurrentTest, currentScore);
+        saveFailed = false;
 
-            int? userId = await GetCurrentUserIdAsync();
+        // Сохраняем или заменяем выбранный ответ
+        choices[position] = answer;
 
-            await TestService.SaveResultAsync(CurrentTest.Id, currentScore, interp.StatusText, userId);
+        // Переходим к следующему вопросу
+        if (currentQuestionIndex + 1 < CurrentTest.Questions.Count)
+        {
+            currentQuestionIndex++;
+            return;
+        }
 
+        // Переходим к следующему этапу
+        if (currentTestIndex + 1 < tests!.Count)
+        {
             currentTestIndex++;
             currentQuestionIndex = 0;
-            currentScore = 0;
+            return;
+        }
 
-            if (currentTestIndex >= tests!.Count)
+        // Все этапы диагностики пройдены
+        saving = true;
+
+        try
+        {
+            testScores.Clear();
+
+            var results = new List<(int TestId, int Score, string Status)>();
+
+            // Подсчитываем баллы каждого этапа
+            for (int i = 0; i < tests.Count; i++)
             {
-                isCompleted = true;
+                var test = tests[i];
+
+                int score = Enumerable.Range(0, test.Questions.Count)
+                    .Sum(q => choices[(i, q)].Score);
+
+                testScores[test] = score;
+
+                var interpretation = ScoreInterpreter.Interpret(test, score);
+
+                results.Add((
+                    test.Id,
+                    score,
+                    interpretation.StatusText
+                ));
             }
+
+            // Сохраняем результаты всей диагностики
+            int? userId = await GetCurrentUserIdAsync();
+
+            await TestService.SaveDiagnosisAsync(results, userId);
+
+            isCompleted = true;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Ошибка сохранения диагностики");
+            saveFailed = true;
+        }
+        finally
+        {
+            saving = false;
         }
     }
 

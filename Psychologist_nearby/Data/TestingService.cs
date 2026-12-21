@@ -59,4 +59,30 @@ internal sealed class TestingService
         await context.SaveChangesAsync()
             .ConfigureAwait(false);
     }
+    // Сохранение результатов всех этапов диагностики
+    public async Task SaveDiagnosisAsync(
+        IEnumerable<(int TestId, int Score, string Status)> results,
+        int? userId)
+    {
+        using var context = await _dbFactory
+            .CreateDbContextAsync()
+            .ConfigureAwait(false);
+
+        var created = DateTime.Now;
+
+        foreach (var result in results)
+        {
+            context.TestResults.Add(new TestResult
+            {
+                TestId = result.TestId,
+                UserId = userId,
+                TotalScore = result.Score,
+                Interpretation = result.Status,
+                TimeCreated = created
+            });
+        }
+
+        await context.SaveChangesAsync()
+            .ConfigureAwait(false);
+    }
 }
