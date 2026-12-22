@@ -232,17 +232,40 @@
                                            @onchange="OnDateChanged"
                                            class="form-control"
                                            min="@DateTime.Today.ToString("yyyy-MM-dd")"
-                                           max=" @DateTime.Today.AddYears(1).ToString("yyyy-MM-dd")" />
+                                           max="@DateTime.Today.AddYears(1).ToString("yyyy-MM-dd")"
+                                           disabled="@(isLoadingHours || isBooking)" />
                                 </div>
 
                                 <div class="form-group col-md-6 mb-3">
                                     <label class="form-label">Выберите доступный час:</label>
-                                    <select @bind="selectedHour" class="form-select">
-                                        @for (int h = 10; h <= 19; h++)
+                                    <select @bind="selectedHour"
+                                            class="form-select"
+                                            disabled="@(isLoadingHours || isBooking || availableHours.Count == 0)">
+                                        @if (isLoadingHours)
                                         {
-                                            <option value="@h">@($"{h}:00")</option>
+                                            <option value="0">Загрузка часов…</option>
+                                        }
+                                        else if (availableHours.Count == 0)
+                                        {
+                                            <option value="0">Нет доступных часов</option>
+                                        }
+                                        else
+                                        {
+                                            @foreach (var hour in availableHours)
+                                            {
+                                                <option value="@hour">@($"{hour:00}:00")</option>
+                                            }
                                         }
                                     </select>
+
+                                    @if (availableHoursError is not null)
+                                    {
+                                        <p class="text-danger">@availableHoursError</p>
+                                    }
+                                    else if (targetPsychologistId != 0 && !isLoadingHours && availableHours.Count == 0)
+                                    {
+                                        <p class="text-muted">На выбранную дату нет свободного времени.</p>
+                                    }
                                 </div>
                             </div>
 
@@ -255,7 +278,8 @@
                                 <p class="mb-3 text-muted">Специалист не найден. Запись временно недоступна.</p>
                             }
 
-                            <button type="button" class="btn-save" @onclick="BookAppointmentSlot" disabled="@(targetPsychologistId == 0)">
+                            <button type="button" class="btn-save" @onclick="BookAppointmentSlot" disabled="@(targetPsychologistId == 0 || isLoadingHours || isBooking ||
+                                                                                                              !availableHours.Contains(selectedHour))">
                                 Записаться на сеанс
                             </button>
                         }
@@ -389,6 +413,10 @@
 
     private DateTime selectedDateOnly = DateTime.Today;
     private int selectedHour = 10;
+    private IReadOnlyList<int> availableHours = Array.Empty<int>();
+    private bool isLoadingHours;
+    private bool isBooking;
+    private string? availableHoursError;
     private DateTime selectedAppointmentDate => selectedDateOnly.Date.AddHours(selectedHour);
     private int targetPsychologistId;
     private const int PsychologistUserId = 1;
@@ -471,6 +499,8 @@
                     {
                         psychologistName = "Психолог";
                     }
+
+                    await RefreshAvailableHoursAsync();
                 }
             }
 
@@ -495,11 +525,15 @@
         }
     }
 
-    private void OnDateChanged(ChangeEventArgs e)
+    private async Task OnDateChanged(ChangeEventArgs e)
     {
+        if (isLoadingHours || isBooking)
+            return;
+
         if (DateTime.TryParse(e.Value?.ToString(), out var date))
         {
-            selectedDateOnly = date;
+            selectedDateOnly = date.Date;
+            await RefreshAvailableHoursAsync();
         }
     }
 
@@ -574,10 +608,13 @@
     private async Task BookAppointmentSlot()
     {
 
-        if (!isClient) return;
+        if (!isClient || isBooking || isLoadingHours ||
+            targetPsychologistId == 0 || !availableHours.Contains(selectedHour))
+        {
+            return;
+        }
 
-        bookingMessage = null;
-        isBookingSuccess = false;
+        isBooking = true;
 
         try
         {
@@ -628,6 +665,11 @@
             Logger.LogError(ex, "Ошибка создания записи пользователем {UserId}", currentUserId);
             bookingMessage = "Не удалось создать запись. Попробуйте позже.";
             isBookingSuccess = false;
+        }
+        finally
+        {
+            await RefreshAvailableHoursAsync();
+            isBooking = false;
         }
     }
 
@@ -779,6 +821,7 @@
             appt.Status = "Canceled";
 
             await db.SaveChangesAsync();
+            await RefreshAvailableHoursAsync();
 
             if (isClient)
             {
@@ -831,6 +874,34 @@
             isBookingSuccess = false;
 
             await LoadAppointments();
+        }
+    }
+
+    private async Task RefreshAvailableHoursAsync()
+    {
+        if (!isClient || targetPsychologistId == 0)
+            return;
+
+        isLoadingHours = true;
+        availableHoursError = null;
+
+        try
+        {
+            availableHours = await AppointmentService.GetAvailableHoursAsync(
+                currentUserId, targetPsychologistId, selectedDateOnly);
+
+            if (!availableHours.Contains(selectedHour))
+                selectedHour = availableHours.FirstOrDefault();
+        }
+        catch (Exception ex)
+        {
+            availableHours = Array.Empty<int>();
+            availableHoursError = "Не удалось загрузить свободные часы.";
+            Logger.LogError(ex, "Ошибка загрузки свободных часов");
+        }
+        finally
+        {
+            isLoadingHours = false;
         }
     }
 

@@ -180,4 +180,44 @@ public class AppointmentService(ApplicationDbContext context, ILogger<Appointmen
 
         return null; // Успешно, ошибок нет
     }
+
+    public async Task<IReadOnlyList<int>> GetAvailableHoursAsync(int clientId, int psychologistId, DateTime selectedDate)
+    {
+        var dayStart = selectedDate.Date;
+        var now = DateTime.Now;
+
+        if (psychologistId <= 0 ||
+            dayStart < now.Date ||
+            dayStart > now.Date.AddYears(1))
+        {
+            return Array.Empty<int>();
+        }
+
+        var dayEnd = dayStart.AddDays(1);
+
+        var appointments = await _context.Appointments
+            .Where(a => a.Status == "Confirmed" &&
+                        a.AppointmentDate >= dayStart &&
+                        a.AppointmentDate < dayEnd &&
+                        (a.PsychologistId == psychologistId || a.UserId == clientId))
+            .Select(a => new { a.PsychologistId, a.AppointmentDate })
+            .ToListAsync();
+
+        if (appointments.Count(a => a.PsychologistId == psychologistId) >= 5)
+        {
+            return Array.Empty<int>();
+        }
+
+        var occupiedTimes = appointments
+            .Select(a => a.AppointmentDate)
+            .ToHashSet();
+
+        return Enumerable.Range(10, 10)
+            .Where(hour =>
+            {
+                var slot = dayStart.AddHours(hour);
+                return slot > now && !occupiedTimes.Contains(slot);
+            })
+            .ToArray();
+    }
 }
