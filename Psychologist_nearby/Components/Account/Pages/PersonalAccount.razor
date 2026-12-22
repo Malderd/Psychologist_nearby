@@ -220,7 +220,39 @@
                             </div>
                         }
 
-                        @if (isClient)
+                        @if (isPsychologist)
+                        {
+                            <div class="form-group mb-3">
+                                <label for="clientSelect" class="form-label">
+                                    Выберите клиента:
+                                </label>
+
+                                <select id="clientSelect"
+                                        @bind="selectedClientId"
+                                        @bind:after="RefreshAvailableHoursAsync"
+                                        class="form-select"
+                                        disabled="@(isBooking || isLoadingHours || clients.Count == 0)">
+
+                                    <option value="">Выберите клиента</option>
+
+                                    @foreach (var client in clients)
+                                    {
+                                        <option value="@client.Id">
+                                            @client.Surname @client.Name — @client.Email
+                                        </option>
+                                    }
+                                </select>
+
+                                @if (clients.Count == 0)
+                                {
+                                    <p class="text-muted">
+                                        Нет зарегистрированных клиентов.
+                                    </p>
+                                }
+                            </div>
+                        }
+
+                        @if (isClient || (isPsychologist && selectedClientId.HasValue))
                         {
                             <p class="text-muted">Правила записи: с 10:00 до 19:00, строго на ровный час, не более 5 записей в день.</p>
 
@@ -269,20 +301,34 @@
                                 </div>
                             </div>
 
-                            @if (psychologistName is not null)
+                            @if (isClient)
                             {
-                                <p class="mb-3"><strong>Специалист:</strong> @psychologistName</p>
-                            }
-                            else
-                            {
-                                <p class="mb-3 text-muted">Специалист не найден. Запись временно недоступна.</p>
-                            }
+                                @if (psychologistName is not null)
+                                {
+                                    <p class="mb-3"><strong>Специалист:</strong> @psychologistName</p>
+                                }
+                                else
+                                {
+                                    <p class="mb-3 text-muted">Специалист не найден. Запись временно недоступна.</p>
+                                }
 
-                            <button type="button" class="btn-save" @onclick="BookAppointmentSlot" disabled="@(targetPsychologistId == 0 || isLoadingHours || isBooking ||
-                                                                                                              !availableHours.Contains(selectedHour))">
-                                Записаться на сеанс
-                            </button>
+                                <button type="button" class="btn-save" @onclick="BookAppointmentSlot" disabled="@(targetPsychologistId == 0 || isLoadingHours || isBooking ||
+                                                                                                                  !availableHours.Contains(selectedHour))">
+                                    Записаться на сеанс
+                                </button>
+                            }
                         }
+
+                        @if (isPsychologist && selectedClientId.HasValue)
+                        {
+                            <button type="button"
+                                    class="btn-save"
+                                    @onclick="AssignAppointmentSlot"
+                                    disabled="@(isLoadingHours || isBooking ||
+                                                            !availableHours.Contains(selectedHour))">
+                                @(isBooking ? "Назначение..." : "Назначить консультацию")
+                            </button>
+                         }
 
                         <hr class="my-4" />
 
@@ -411,6 +457,15 @@
 
     private List<TestResult> testResults = new();
 
+    private List<ClientOption> clients = new();
+    private int? selectedClientId;
+
+    private record ClientOption(
+        int Id,
+        string? Name,
+        string? Surname,
+        string Email);
+
     private DateTime selectedDateOnly = DateTime.Today;
     private int selectedHour = 10;
     private IReadOnlyList<int> availableHours = Array.Empty<int>();
@@ -458,6 +513,24 @@
             }
 
             currentUserRole = user.Role?.Name ?? string.Empty;
+
+            if (isPsychologist)
+            {
+                targetPsychologistId = currentUserId;
+
+                clients = await db.Users
+                    .AsNoTracking()
+                    .Where(u => u.Role.Name == "Client")
+                    .OrderBy(u => u.Surname)
+                    .ThenBy(u => u.Name)
+                    .ThenBy(u => u.Email)
+                    .Select(u => new ClientOption(
+                        u.Id,
+                        u.Name,
+                        u.Surname,
+                        u.Email))
+                    .ToListAsync();
+            }
 
             IQueryable<TestResult> testQuery = db.TestResults
                 .AsNoTracking()
@@ -673,6 +746,70 @@
         }
     }
 
+    private async Task AssignAppointmentSlot()
+    {
+        if (!isPsychologist || !selectedClientId.HasValue ||
+            isBooking || isLoadingHours ||
+            !availableHours.Contains(selectedHour))
+        {
+            return;
+        }
+
+        isBooking = true;
+        bookingMessage = null;
+        isBookingSuccess = false;
+
+        try
+        {
+            var authState = await AuthenticationStateProvider
+                .GetAuthenticationStateAsync();
+
+            string? error = await AppointmentService.AssignAppointmentAsync(
+                authState.User,
+                selectedClientId.Value,
+                selectedAppointmentDate);
+
+            if (error != null)
+            {
+                bookingMessage = error;
+                return;
+            }
+
+            bookingMessage =
+                $"Консультация успешно назначена на {selectedAppointmentDate:dd.MM.yyyy HH:mm}!";
+
+            isBookingSuccess = true;
+
+            calendarMonth = new DateTime(
+                selectedAppointmentDate.Year,
+                selectedAppointmentDate.Month,
+                1);
+
+            selectedCalendarDay = selectedAppointmentDate.Date;
+
+            selectedClientId = null;
+            selectedHour = 0;
+
+            await LoadAppointments();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(
+                ex,
+                "Ошибка назначения консультации психологом {PsychologistId}",
+                currentUserId);
+
+            bookingMessage = isBookingSuccess
+                ? "Консультация назначена, но не удалось обновить календарь. Обновите страницу."
+                : "Не удалось назначить консультацию. Проверьте расписание и попробуйте ещё раз.";
+        }
+        finally
+        {
+            await RefreshAvailableHoursAsync();
+            isBooking = false;
+        }
+    }
+
 
     private async Task LoadAppointments()
     {
@@ -879,8 +1016,17 @@
 
     private async Task RefreshAvailableHoursAsync()
     {
-        if (!isClient || targetPsychologistId == 0)
+        int? clientId = isClient
+            ? currentUserId
+            : isPsychologist ? selectedClientId : null;
+
+        if (clientId == null || targetPsychologistId == 0)
+        {
+            availableHours = Array.Empty<int>();
+            selectedHour = 0;
+            availableHoursError = null;
             return;
+        }
 
         isLoadingHours = true;
         availableHoursError = null;
@@ -888,7 +1034,9 @@
         try
         {
             availableHours = await AppointmentService.GetAvailableHoursAsync(
-                currentUserId, targetPsychologistId, selectedDateOnly);
+                clientId.Value,
+                targetPsychologistId,
+                selectedDateOnly);
 
             if (!availableHours.Contains(selectedHour))
                 selectedHour = availableHours.FirstOrDefault();
@@ -896,7 +1044,9 @@
         catch (Exception ex)
         {
             availableHours = Array.Empty<int>();
+            selectedHour = 0;
             availableHoursError = "Не удалось загрузить свободные часы.";
+
             Logger.LogError(ex, "Ошибка загрузки свободных часов");
         }
         finally

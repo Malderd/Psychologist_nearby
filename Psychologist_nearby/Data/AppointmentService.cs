@@ -3,6 +3,7 @@ using Psychologist_nearby.Data;
 using System.Data;
 using Microsoft.EntityFrameworkCore.Storage;
 using MySqlConnector;
+using System.Security.Claims;
 
 namespace Psychologist_nearby.Services;
 
@@ -10,6 +11,24 @@ public class AppointmentService(ApplicationDbContext context, ILogger<Appointmen
 {
     private readonly ApplicationDbContext _context = context;
     private readonly ILogger<AppointmentService> _logger = logger;
+    
+    public async Task<string?> AssignAppointmentAsync(
+        ClaimsPrincipal principal,
+        int clientId,
+        DateTime selectedDateTime)
+    {
+        if (principal.Identity?.IsAuthenticated != true ||
+            !int.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier),
+                out int psychologistId))
+        {
+            return "Необходимо авторизоваться.";
+        }
+
+        return await CreateAppointmentAsync(
+            clientId,
+            psychologistId,
+            selectedDateTime);
+    }
 
     public async Task<string?> CreateAppointmentAsync(int clientId, int psychologistId, DateTime selectedDateTime)
     {
