@@ -229,7 +229,11 @@
                 <h3>Диагностическая сессия</h3>
                 <div class="price-value">Бесплатно</div>
                 <p class="price-desc">Знакомство, разбор вашего запроса и определение плана работы (20-30 минут).</p>
-                <a href="#contacts" class="btn-price">Записаться</a>
+                <a href="#contacts"
+                   class="btn-price"
+                   @onclick="() => SelectService(Diagnostic)">
+                    Записаться
+                </a>
             </div>
 
             <div class="price-card featured">
@@ -237,14 +241,22 @@
                 <h3>Индивидуальная консультация</h3>
                 <div class="price-value">2 700 ₽</div>
                 <p class="price-desc">Глубокая часовая онлайн-сессия (50-60 минут). Разбор вашей ситуации и техники самопомощи.</p>
-                <a href="#contacts" class="btn-price">Записаться</a>
+                <a href="#contacts"
+                   class="btn-price"
+                   @onclick="() => SelectService(Individual)">
+                    Записаться
+                </a>
             </div>
 
             <div class="price-card">
                 <h3>Пакет из 10 сессий</h3>
                 <div class="price-value">27 000 ₽</div>
                 <p class="price-desc">Комплексная динамическая работа.</p>
-                <a href="#contacts" class="btn-price">Записаться</a>
+                <a href="#contacts"
+                   class="btn-price"
+                   @onclick="() => SelectService(Package)">
+                    Записаться
+                </a>
             </div>
         </div>
     </div>
@@ -298,12 +310,41 @@
     <input id="contactInfo"
            type="text"
            @bind="contactForm.Contact"
-           placeholder="Введите номер телефона или @username"
+           placeholder="Введите номер телефона или @@username"
            class="form-input"
            maxlength="100" />
 
     <ValidationMessage For="@(() => contactForm.Contact)" />
 </div>
+                        <!-- Выбор услуги -->
+                        <div class="form-group">
+                            <label for="contactService" class="contact-label">
+                                Услуга
+                            </label>
+
+                            <select id="contactService"
+                                    class="form-input"
+                                    @bind="contactForm.Service"
+                                    disabled="@isSubmittingForm">
+
+                                <option value="">
+                                    Пока не определился с выбором
+                                </option>
+
+                                <option value="@Diagnostic">
+                                    @Diagnostic
+                                </option>
+
+                                <option value="@Individual">
+                                    @Individual
+                                </option>
+
+                                <option value="@Package">
+                                    @Package
+                                </option>
+
+                            </select>
+                        </div>
 
 <!-- Сообщение пользователя -->
 <div class="form-group">
@@ -421,6 +462,22 @@
     private ReviewInput reviewInput = new();
 
     private ContactFormModel contactForm = new();
+    // Названия доступных услуг
+    private const string Diagnostic = "Диагностическая сессия";
+    private const string Individual = "Индивидуальная консультация";
+    private const string Package = "Пакет из 10 сессий";
+
+    // Выбор услуги при нажатии кнопки «Записаться»
+    private void SelectService(string service)
+    {
+        if (isSubmittingForm)
+            return;
+
+        isFormSuccess = false;
+        formError = string.Empty;
+
+        contactForm.Service = service;
+    }
     private bool isSubmittingForm = false;
     private bool isFormSuccess = false;
     private string formError = string.Empty;
@@ -646,15 +703,20 @@
                     "Не настроен адрес получателя заявок.");
 
             string subject = "Новая заявка с сайта (Психолог)";
+            string serviceName =
+    string.IsNullOrWhiteSpace(contactForm.Service)
+        ? "Не выбрана"
+        : contactForm.Service;
 
             string body = $@"
-                Новая заявка с сайта!
+    Новая заявка с сайта!
 
-                Имя: {contactForm.Name}
-                Контакт (тел/тг): {contactForm.Contact}
-                Сообщение: {contactForm.Message}
+    Имя: {contactForm.Name}
+    Контакт (тел/тг): {contactForm.Contact}
+    Услуга: {serviceName}
+    Сообщение: {contactForm.Message}
 
-                Время отправки: {DateTime.Now:dd.MM.yyyy HH:mm}
+    Время отправки: {DateTime.Now:dd.MM.yyyy HH:mm}
 ";
 
             await EmailSender.SendEmailAsync(targetEmail, subject, body);
@@ -700,6 +762,8 @@
             @"^(?:\+?[0-9](?:[ ()-]*[0-9]){9,14}|@[a-zA-Z][a-zA-Z0-9_]{4,31})$",
             ErrorMessage = "Введите корректный номер телефона или Telegram в формате @username.")]
         public string Contact { get; set; } = string.Empty;
+        // Выбранная услуга
+        public string Service { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Пожалуйста, введите сообщение.")]
         [StringLength(1000, MinimumLength = 10,
