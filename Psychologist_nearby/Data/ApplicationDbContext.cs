@@ -1,9 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using System.Data;
+using Psychologist_nearby.Services;
+using System.Globalization;
 
 namespace Psychologist_nearby.Data;
 
-public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+public class ApplicationDbContext(
+    DbContextOptions<ApplicationDbContext> options,
+    EncryptionService? encryptionService = null)
     : DbContext(options)
 {
     public DbSet<Role> Roles { get; set; }
@@ -22,6 +26,55 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         ArgumentNullException.ThrowIfNull(modelBuilder);
 
         base.OnModelCreating(modelBuilder);
+        var crypto = encryptionService;
+
+        if (crypto is null &&
+            Database.ProviderName != "Microsoft.EntityFrameworkCore.InMemory")
+        {
+            throw new InvalidOperationException(
+                "Сервис шифрования не подключён.");
+        }
+
+        if (crypto is not null)
+        {
+            modelBuilder.Entity<User>()
+                .Property(u => u.Phone)
+                .HasColumnName("PhoneEncrypted")
+                .HasColumnType("text")
+                .HasConversion<string>(
+                    v => crypto.Encrypt(v!, "Users.Phone"),
+                    v => crypto.Decrypt(v, "Users.Phone"))
+                .Metadata.SetMaxLength(null);
+
+            modelBuilder.Entity<TestResult>()
+                .Property(r => r.TotalScore)
+                .HasColumnName("TotalScoreEncrypted")
+                .HasColumnType("text")
+                .HasConversion<string>(
+                    v => crypto.Encrypt(
+                        v.ToString(CultureInfo.InvariantCulture),
+                        "TestResults.TotalScore"),
+                    v => int.Parse(
+                        crypto.Decrypt(v, "TestResults.TotalScore"),
+                        CultureInfo.InvariantCulture));
+
+            modelBuilder.Entity<TestResult>()
+                .Property(r => r.Interpretation)
+                .HasColumnName("InterpretationEncrypted")
+                .HasColumnType("longtext")
+                .HasConversion<string>(
+                    v => crypto.Encrypt(v!, "TestResults.Interpretation"),
+                    v => crypto.Decrypt(v, "TestResults.Interpretation"));
+
+            modelBuilder.Entity<TestResult>()
+                .Property(r => r.UserContact)
+                .HasColumnName("UserContactEncrypted")
+                .HasColumnType("text")
+                .HasConversion<string>(
+                    v => crypto.Encrypt(v!, "TestResults.UserContact"),
+                    v => crypto.Decrypt(v, "TestResults.UserContact"))
+                .Metadata.SetMaxLength(null);
+        }
         // --- Незавершённое тестирование ---
 
         modelBuilder.Entity<TestProgress>(entity =>
@@ -41,9 +94,22 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
                 .OnDelete(DeleteBehavior.Cascade);
 
             // Хранение выбранных ответов
-            entity.Property(p => p.AnswersJson)
-                .HasColumnType("json")
-                .IsRequired();
+            if (crypto is not null)
+            {
+                entity.Property(p => p.AnswersJson)
+                    .HasColumnName("AnswersJsonEncrypted")
+                    .HasColumnType("longtext")
+                    .HasConversion<string>(
+                        v => crypto.Encrypt(v, "TestProgress.AnswersJson"),
+                        v => crypto.Decrypt(v, "TestProgress.AnswersJson"))
+                    .IsRequired();
+            }
+            else
+            {
+                entity.Property(p => p.AnswersJson)
+                    .HasColumnType("json")
+                    .IsRequired();
+            }
 
             // Автоматическая дата создания
             entity.Property(p => p.TimeCreated)

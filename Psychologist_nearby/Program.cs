@@ -8,6 +8,7 @@ using MySqlConnector;
 using Psychologist_nearby.Components;
 using Psychologist_nearby.Data;
 using Psychologist_nearby.Services;
+using System.Security.Cryptography;
 using System;
 using System.Security.Claims;
 
@@ -27,6 +28,7 @@ builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddOptions();
 builder.Services.AddAuthorizationCore();
 builder.Services.AddScoped<TestingService>();
+builder.Services.AddSingleton<EncryptionService>();
 builder.Services.AddScoped<AccountDeletionService>();
 builder.Services.AddScoped<AuthenticationStateProvider, AccountStateProvider>();
 builder.Services.AddScoped<AppointmentService>();
@@ -79,6 +81,27 @@ try
     serverVersion = await ServerVersion
         .AutoDetectAsync(connectionString)
         .ConfigureAwait(false);
+    // Проверка подключения к базе данных
+    await using var checkConnection =
+        new MySqlConnection(connectionString);
+
+    await checkConnection.OpenAsync();
+
+    await using var command = new MySqlCommand(
+        "SELECT DATABASE(), CURRENT_USER();",
+        checkConnection);
+
+    await using var reader = await command.ExecuteReaderAsync();
+
+    if (await reader.ReadAsync())
+    {
+        Console.ForegroundColor = ConsoleColor.Green;
+
+        Console.WriteLine($"[БД] База данных: {reader.GetString(0)}");
+        Console.WriteLine($"[БД] Пользователь: {reader.GetString(1)}");
+
+        Console.ResetColor();
+    }
 }
 catch (MySqlException ex)
 {
