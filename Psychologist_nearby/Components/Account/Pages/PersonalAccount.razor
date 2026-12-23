@@ -152,9 +152,66 @@
                             @(isPsychologist
                                 ? "Статистика всех тестирований"
                                 : "Моя статистика тестирования")
-                        </h2> 
+                        </h2>
+                @if (isClient && unfinishedTest != null)
+                        {
+                            var progress = unfinishedTest.TotalQuestions > 0
+                            ? (int)Math.Round(
+                            (double)unfinishedTest.AnsweredQuestions
+                            / unfinishedTest.TotalQuestions * 100)
+                            : 0;
 
-                        @if (testResults.Count == 0)
+                            <article class="unfinished-test-card">
+
+                                <div class="unfinished-test-header">
+                                    <h3>Диагностика не завершена</h3>
+
+                                    <span class="unfinished-status">
+                                        В процессе
+                                    </span>
+                                </div>
+
+                                <p class="unfinished-date">
+                                    Дата начала:
+                                    @unfinishedTest.TimeCreated.ToString("dd.MM.yyyy")
+                                </p>
+
+                                <div class="unfinished-progress-info">
+                                    <span>
+                                        Пройдено вопросов:
+                                        @unfinishedTest.AnsweredQuestions
+                                        из @unfinishedTest.TotalQuestions
+                                    </span>
+
+                                    <strong>@progress%</strong>
+                                </div>
+
+                                <div class="unfinished-progress-bar"
+                                     role="progressbar"
+                                     aria-label="Прогресс диагностики"
+                                     aria-valuenow="@progress"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100">
+
+                                    <div class="unfinished-progress-fill"
+                                         style="width: @(progress)%">
+                                    </div>
+
+                                </div>
+
+                                <p class="unfinished-description">
+                                    Ваши ответы сохранены. Вы можете продолжить
+                                    тестирование с того места, на котором остановились.
+                                </p>
+
+                                <a href="/testing?resume=true"
+                                   class="continue-test-btn">
+                                    Продолжить тестирование
+                                </a>
+
+                            </article>
+                        }
+                        @if (testResults.Count == 0 && unfinishedTest == null)
                         {
                             <div class="statistics-empty">
                                 <p>
@@ -378,7 +435,9 @@
 
     private bool isClient =>
         currentUserRole == "Client";
-
+   
+    // Незавершённое тестирование пользователя
+    private TestProgress? unfinishedTest;
     private UserInput Input { get; set; } = new();
 
     private bool isLoading = true;
@@ -455,6 +514,21 @@
             testResults = await testQuery
                  .OrderByDescending(r => r.TimeCreated)
                  .ToListAsync();
+            // Получение незавершённой диагностики клиента
+            if (isClient)
+            {
+                unfinishedTest = await db.TestProgress
+                    .AsNoTracking()
+                    .Where(p => p.UserId == currentUserId)
+                    .Select(p => new TestProgress
+                    {
+                        AnsweredQuestions = p.AnsweredQuestions,
+                        TotalQuestions = p.TotalQuestions,
+                        TimeCreated = p.TimeCreated,
+                        TimeUpdated = p.TimeUpdated
+                    })
+                    .FirstOrDefaultAsync();
+            }
 
             await LoadAppointments();
 
