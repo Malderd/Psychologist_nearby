@@ -272,20 +272,53 @@
                     <EditForm Model="contactForm" OnValidSubmit="HandleSubmit">
                         <DataAnnotationsValidator />
 
-                        <div class="form-group">
-                            <input type="text" @bind="contactForm.Name" placeholder="Ваше имя" class="form-input" maxlength="100" />
-                            <ValidationMessage For="@(() => contactForm.Name)" />
-                        </div>
+                        <!-- Имя пользователя -->
+<div class="form-group">
+    <label for="contactName" class="contact-label">
+        Ваше имя
+    </label>
 
-                        <div class="form-group">
-                            <input type="text" @bind="contactForm.Contact" placeholder="Телефон или Telegram" class="form-input" maxlength="100" />
-                            <ValidationMessage For="@(() => contactForm.Contact)"/>
-                        </div>
+    <input id="contactName"
+           type="text"
+           @bind="contactForm.Name"
+           placeholder="Введите ваше имя"
+           class="form-input"
+           autocomplete="name"
+           maxlength="100" />
 
-                        <div class="form-group">
-                            <textarea @bind="contactForm.Message" placeholder="Ваш вопрос или удобное время для связи" class="form-input textarea" maxlength="1000"></textarea>
-                            <ValidationMessage For="@(() => contactForm.Message)" />
-                        </div>
+    <ValidationMessage For="@(() => contactForm.Name)" />
+</div>
+
+<!-- Контактные данные -->
+<div class="form-group">
+    <label for="contactInfo" class="contact-label">
+        Телефон или Telegram
+    </label>
+
+    <input id="contactInfo"
+           type="text"
+           @bind="contactForm.Contact"
+           placeholder="Введите номер телефона или @username"
+           class="form-input"
+           maxlength="100" />
+
+    <ValidationMessage For="@(() => contactForm.Contact)" />
+</div>
+
+<!-- Сообщение пользователя -->
+<div class="form-group">
+    <label for="contactMessage" class="contact-label">
+        Сообщение
+    </label>
+
+    <textarea id="contactMessage"
+              @bind="contactForm.Message"
+              placeholder="Ваш вопрос или удобное время для связи"
+              class="form-input textarea"
+              maxlength="1000"></textarea>
+
+    <ValidationMessage For="@(() => contactForm.Message)" />
+</div>
 
                         <button type="submit" class="btn-submit" disabled="@isSubmittingForm">
                             @(isSubmittingForm ? "Отправка..." : "Отправить заявку")

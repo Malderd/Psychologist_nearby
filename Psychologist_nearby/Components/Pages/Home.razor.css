@@ -656,6 +656,34 @@
     display: flex;
     flex-direction: column;
 }
+/* UI-17. Постоянные подписи полей обратной связи */
+
+.contact-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #3D352D;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* Выделение активного поля при навигации с клавиатуры */
+
+.contacts-form-box .form-input:focus-visible {
+    outline: 3px solid #4A4238;
+    outline-offset: 3px;
+}
+
+/* Адаптация для мобильных устройств */
+
+@media (max-width: 768px) {
+    .contact-label {
+        font-size: 1rem;
+        margin-bottom: 6px;
+    }
+}
 
 .form-input {
     width: 100%;
