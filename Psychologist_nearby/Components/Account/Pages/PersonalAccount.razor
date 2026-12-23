@@ -230,6 +230,46 @@
                             </div>
                         }
 
+                        @if (isClient && emailSendFailed)
+                        {
+                            <div class="alert alert-warning">
+
+                                <p>
+                                    Не удалось отправить уведомление психологу.
+                                    Ваша запись сохранена.
+                                    Повторно записываться не требуется.
+                                </p>
+
+                                @if (emailRetryCount < MaxEmailRetries)
+                                {
+                                    <button type="button"
+                                            class="btn-cancel btn-reschedule"
+                                            disabled="@(isRetryingEmail || isBooking)"
+                                            @onclick="RetryAppointmentEmail">
+
+                                        @(DateTime.Now < nextEmailRetry
+                                            ? "Повторить через 10 секунд"
+                                            : isRetryingEmail
+                                                ? "Отправка..."
+                                                : "Повторить отправку")
+
+                                    </button>
+
+                                    <small class="d-block mt-2">
+                                        Осталось попыток: @(MaxEmailRetries - emailRetryCount)
+                                    </small>
+                                }
+                                else if (!isRetryingEmail)
+                                {
+                                    <p class="mb-0">
+                                        Попытки отправки исчерпаны.
+                                        Запись доступна психологу в расписании.
+                                    </p>
+                                }
+
+                            </div>
+                        }
+
                         @if (isPsychologist && appointmentToReschedule is not null)
                         {
                             <div class="mb-3">
@@ -735,6 +775,15 @@
     private const int PsychologistUserId = 1;
     private string? psychologistName;
     private string? bookingMessage;
+    private bool emailSendFailed;
+
+    private int emailAppointmentId;
+    private DateTime emailAppointmentDate;
+    private int emailRetryCount;
+    private bool isRetryingEmail;
+    private DateTime nextEmailRetry;
+    private const int MaxEmailRetries = 3;
+
     private bool isBookingSuccess;
     private const int ClientCancellationLimitMinutes = 90;
 
@@ -963,6 +1012,7 @@
         errorMessage = null;
         successMessage = null;
         bookingMessage = null;
+        emailSendFailed = false;
 
         if (tabName == "requests")
         {
@@ -1178,6 +1228,88 @@
         }
     }
 
+    private async Task SendAppointmentEmail(int psychologistId, DateTime appointmentDate)
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        var email = await db.Users
+            .Where(u => u.Id == psychologistId && u.Role.Name == "Psychologist")
+            .Select(u => u.Email)
+            .FirstOrDefaultAsync();
+
+        if (string.IsNullOrWhiteSpace(email))
+            throw new InvalidOperationException("Почта психолога не найдена.");
+
+        string subject = "Новая запись на приём";
+
+        string message =
+            "Здравствуйте!\n\n" +
+            "К вам поступила новая запись на приём.\n\n" +
+            $"Дата приёма: {appointmentDate:dd.MM.yyyy}\n" +
+            $"Время приёма: {appointmentDate:HH:mm}\n\n" +
+            "Подробную информацию о записи можно " +
+            "посмотреть в личном кабинете.";
+
+        await EmailSender.SendEmailAsync(email, subject, message);
+    }
+
+    // Повторная отправка уведомления
+    private async Task RetryAppointmentEmail()
+    {
+        if (!isClient || !emailSendFailed || isRetryingEmail ||
+            isBooking || emailRetryCount >= MaxEmailRetries ||
+            DateTime.Now < nextEmailRetry)
+            return;
+
+        isRetryingEmail = true;
+        emailRetryCount++;
+
+        try
+        {
+            await using var db = await DbFactory.CreateDbContextAsync();
+
+            bool exists = await db.Appointments.AnyAsync(a =>
+                a.Id == emailAppointmentId &&
+                a.UserId == currentUserId &&
+                a.PsychologistId == targetPsychologistId &&
+                a.AppointmentDate == emailAppointmentDate &&
+                a.AppointmentDate > DateTime.Now &&
+                a.Status == "Confirmed");
+
+            if (!exists)
+            {
+                emailSendFailed = false;
+                isBookingSuccess = false;
+                bookingMessage = "Запись изменена или отменена.";
+                return;
+            }
+
+            await SendAppointmentEmail(
+                targetPsychologistId, emailAppointmentDate);
+
+            emailSendFailed = false;
+            isBookingSuccess = true;
+            bookingMessage = "Уведомление успешно отправлено психологу.";
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex,
+                "Ошибка повторной отправки письма по записи {Id}",
+                emailAppointmentId);
+
+            if (emailRetryCount < MaxEmailRetries)
+            {
+                nextEmailRetry = DateTime.Now.AddSeconds(10);
+                StateHasChanged();
+                await Task.Delay(10000);
+            }
+        }
+        finally
+        {
+            isRetryingEmail = false;
+        }
+    }
+
     private async Task BookAppointmentSlot()
     {
 
@@ -1188,11 +1320,19 @@
         }
 
         isBooking = true;
+        isBookingSuccess = false;
+        emailSendFailed = false;
+
+        emailRetryCount = 0;
+        emailAppointmentId = 0;
+        emailAppointmentDate = selectedAppointmentDate;
+        nextEmailRetry = DateTime.MinValue;
 
         try
         {
 
-            string? error = await AppointmentService.CreateAppointmentAsync(currentUserId, targetPsychologistId, selectedAppointmentDate);
+            string? error = await AppointmentService.CreateAppointmentAsync(currentUserId, targetPsychologistId, emailAppointmentDate,
+    id => emailAppointmentId = id);
             if (error != null)
             {
                 bookingMessage = error;
@@ -1205,25 +1345,13 @@
 
                 try
                 {
-                    string subject = "Новая запись на приём";
-
-                    string message =
-                        "Здравствуйте!\n\n" +
-                        "К вам поступила новая запись на приём.\n\n" +
-                        $"Дата приёма: {selectedAppointmentDate:dd.MM.yyyy}\n" +
-                        $"Время приёма: {selectedAppointmentDate:HH:mm}\n\n" +
-                        "Подробную информацию о записи можно " +
-                        "посмотреть в личном кабинете.";
-
-                    await EmailSender.SendEmailAsync(
-                        "Kosty-k1980@list.ru",
-                        subject,
-                        message);
+                    await SendAppointmentEmail(targetPsychologistId, emailAppointmentDate);
                 }
                 catch (Exception ex)
                 {
-                    Logger.LogError(
-                        ex,
+                    emailSendFailed = true;
+
+                    Logger.LogError(ex,
                         "Ошибка отправки уведомления психологу {PsychologistId}",
                         targetPsychologistId);
                 }
@@ -1235,9 +1363,11 @@
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Ошибка создания записи пользователем {UserId}", currentUserId);
-            bookingMessage = "Не удалось создать запись. Попробуйте позже.";
-            isBookingSuccess = false;
+            Logger.LogError(ex, "Ошибка при записи пользователя {UserId}", currentUserId);
+
+            bookingMessage = isBookingSuccess
+                ? "Запись создана, но календарь не обновился. Обновите страницу."
+                : "Не удалось подтвердить создание записи. Проверьте расписание.";
         }
         finally
         {

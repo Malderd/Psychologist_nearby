@@ -30,7 +30,7 @@ public class AppointmentService(ApplicationDbContext context, ILogger<Appointmen
             selectedDateTime);
     }
 
-    public async Task<string?> CreateAppointmentAsync(int clientId, int psychologistId, DateTime selectedDateTime)
+    public async Task<string?> CreateAppointmentAsync(int clientId, int psychologistId, DateTime selectedDateTime, Action<int>? onCreated = null)
     {
         var client = await _context.Users
             .Include(u => u.Role)
@@ -196,6 +196,8 @@ public class AppointmentService(ApplicationDbContext context, ILogger<Appointmen
         }
 
         _logger.LogInformation("Клиент ID {ClientId} успешно записан к психологу ID {PsychologistId} на {Date}", clientId, psychologistId, selectedDateTime);
+
+        onCreated?.Invoke(appointment.Id);
 
         return null; // Успешно, ошибок нет
     }
