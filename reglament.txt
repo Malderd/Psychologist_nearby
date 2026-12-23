@@ -43,8 +43,8 @@
 5. CI
 На каждый push и Pull Request запускается GitHub Actions.
 Workflow: .github/workflows/ci.yml
-Этапы: restore → build
-Красный CI = merge запрещён.
+Этапы: restore → buildЭтапы: restore → build Release → статический анализ →
+автоматические тесты с покрытием → проверка конфигурации.Красный CI = merge запрещён.
 Зелёный CI = PR готов к merge (при наличии approve).
 
 6. СТРУКТУРА ПРОЕКТА
