@@ -17,13 +17,28 @@
 
     <div class="hero-section">
         <div class="hero-content">
+
             <h1 class="hero-title">Наталья Паэглис</h1>
-            <p class="hero-subtitle">Психолог</p>
-            <p>
-                <a href="#contacts" class="btn-primary">
-                    запись на бесплатную диагностическую сессию
-                </a>
+
+            <p class="hero-subtitle">
+                Психолог и нейротренер для женщин 40+
             </p>
+
+            <p class="hero-description">
+                Помогаю женщинам справиться с тревожностью,
+                эмоциональным выгоранием и ощущением потери себя.
+            </p>
+
+            <p class="hero-session-info">
+                Бесплатная диагностическая сессия · 60 минут
+            </p>
+
+            <a href="#contacts"
+               class="btn-primary"
+               @onclick="() => SelectService(Diagnostic)">
+                Записаться на сессию
+            </a>
+
         </div>
         <div class="hero-image-wrapper">
             <img src="Images/first.jpg" alt="Наталья Паэглис" class="hero-image">
