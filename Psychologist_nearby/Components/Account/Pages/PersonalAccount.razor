@@ -1,4 +1,5 @@
 @page "/Account/PersonalAccount"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @rendermode InteractiveServer
 
 @using System.Security.Claims
@@ -142,6 +143,49 @@
                                 </button>
                             }
                         </EditForm>
+                        @if (isClient)
+                        {
+                            <div class="remove-account">
+                                <h3>Удаление аккаунта</h3>
+                                <p>Вы потеряете доступ к кабинету. Восстановить данные будет невозможно.</p>
+                                @if (DeleteError is not null)
+                                {
+                                    <p class="alert alert-danger" role="alert">
+                                        @(DeleteError == "password"
+                                                                ? "Не удалось подтвердить пароль. Проверьте его и повторите попытку."
+                                                                : "Не удалось подтвердить удаление. Обновите страницу и проверьте состояние аккаунта.")
+                    </p>
+                                        }
+                                <button type="button" class="remove-btn"
+                                        onclick="document.getElementById('deleteDialog').showModal()">
+                                    Удалить аккаунт
+                                </button>
+                                <dialog id="deleteDialog" aria-labelledby="deleteHeading">
+                                    <h3 id="deleteHeading">Удалить аккаунт навсегда?</h3>
+                                    <p>
+                                        Будут удалены профиль, отзывы, результаты и прогресс тестов,
+                                        а также все записи на консультации, включая будущие.
+                                    </p>
+                                    <form method="post" action="/Account/Delete">
+                                        <AntiforgeryToken />
+                                        <label for="deletePassword">Текущий пароль</label>
+                                        <input id="deletePassword" type="password" name="password"
+                                               autocomplete="current-password" required maxlength="1024" />
+                                        <label>
+                                            <input type="checkbox" name="confirm" value="yes" required />
+                                            Я понимаю, что восстановить данные невозможно
+                                        </label>
+                                        <div class="remove-actions">
+                                            <button type="button" autofocus
+                                                    onclick="this.form.reset(); this.closest('dialog').close()">
+                                                Отмена
+                                            </button>
+                                            <button type="submit" class="remove-btn">Удалить навсегда</button>
+                                        </div>
+                                    </form>
+                                </dialog>
+                            </div>
+                        }
                     </section>
                 }
 
@@ -424,6 +468,8 @@
 
 @code {
     private string activeTab = "profile";
+    [SupplyParameterFromQuery(Name = "deleteError")]
+    private string? DeleteError { get; set; }
     [SupplyParameterFromQuery(Name = "tab")]
     private string? RequestedTab { get; set; }
 

@@ -1,11 +1,15 @@
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using MySqlConnector;
 using Psychologist_nearby.Components;
 using Psychologist_nearby.Data;
 using Psychologist_nearby.Services;
-using Microsoft.AspNetCore.HttpOverrides;
+using System;
+using System.Security.Claims;
 
 
 
@@ -23,6 +27,8 @@ builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddOptions();
 builder.Services.AddAuthorizationCore();
 builder.Services.AddScoped<TestingService>();
+builder.Services.AddScoped<AccountDeletionService>();
+builder.Services.AddScoped<AuthenticationStateProvider, AccountStateProvider>();
 builder.Services.AddScoped<AppointmentService>();
 builder.Services.AddScoped<IScoreInterpreter, RangeScoreInterpreter>();
 builder.Services.AddScoped<IAuthValidator, RegexAuthValidator>();
@@ -37,6 +43,19 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.LoginPath = "/Account/Login";
         options.AccessDeniedPath = "/Account/AccessDenied";
         options.ExpireTimeSpan = TimeSpan.FromDays(7);
+        options.Events.OnValidatePrincipal = async ctx =>
+        {
+            var value = ctx.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (int.TryParse(value, out int id))
+            {
+                var factory = ctx.HttpContext.RequestServices
+                    .GetRequiredService<IDbContextFactory<ApplicationDbContext>>();
+                await using var db = await factory.CreateDbContextAsync();
+                if (await db.Users.AnyAsync(u => u.Id == id)) return;
+            }
+            ctx.RejectPrincipal();
+            await ctx.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        };
     });
 
 // 4. Подключаем DbContext для MySQL (Pomelo)
@@ -95,7 +114,8 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 var app = builder.Build();
 app.UseForwardedHeaders();
 
-if (databaseAvailable)
+if (databaseAvailable && app.Environment.IsDevelopment()
+    && app.Configuration.GetValue<bool>("SeedDemoAccounts"))
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider
@@ -155,6 +175,33 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.UseAntiforgery();
+app.MapPost("/Account/Delete", async (HttpContext http, IAntiforgery antiforgery,
+    AccountDeletionService deletion, ILogger<AccountDeletionService> log) =>
+{
+    if (!http.Request.HasFormContentType || !await antiforgery.IsRequestValidAsync(http))
+        return Results.BadRequest("Обновите страницу и повторите попытку.");
+
+    if (!int.TryParse(http.User.FindFirstValue(ClaimTypes.NameIdentifier), out int id))
+        return Results.Forbid();
+
+    var form = await http.Request.ReadFormAsync();
+    if (form["confirm"] != "yes")
+        return Results.BadRequest("Подтвердите удаление.");
+
+    try
+    {
+        if (!await deletion.DeleteAsync(id, form["password"].ToString()))
+            return Results.LocalRedirect("/Account/PersonalAccount?deleteError=password");
+    }
+    catch (Exception ex)
+    {
+        log.LogError(ex, "Ошибка при удалении аккаунта клиента");
+        return Results.LocalRedirect("/Account/PersonalAccount?deleteError=failed");
+    }
+
+    await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+    return Results.LocalRedirect("/?accountDeleted=true");
+}).RequireAuthorization(policy => policy.RequireAuthenticatedUser().RequireRole("Client"));
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

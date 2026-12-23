@@ -17,6 +17,10 @@
 
     <div class="hero-section">
         <div class="hero-content">
+            @if (AccountDeleted == "true")
+            {
+                <p class="alert alert-success" role="status">Аккаунт удалён.</p>
+            }
 
             <h1 class="hero-title">Наталья Паэглис</h1>
 
@@ -484,6 +488,8 @@
 }
 
 @code {
+    [SupplyParameterFromQuery(Name = "accountDeleted")]
+    private string? AccountDeleted { get; set; }
     private List<Review> reviews = new();
 
     private int currentReviewIndex = 0;
