@@ -5,11 +5,14 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.EntityFrameworkCore
 @using Psychologist_nearby.Data
+@using System.Data
+@using MySqlConnector
 
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject EmailSender EmailSender
 @inject IConfiguration Configuration
+@inject ILogger<Home> Logger
 
 <PageTitle>Наталья Паэглис — Психолог</PageTitle>
 
@@ -732,6 +735,24 @@
         }
     }
 
+    private static string NormalizeContact(string contact)
+    {
+        contact = contact.Trim();
+
+        if (contact.StartsWith('@'))
+            return contact.ToLowerInvariant();
+
+        string phone = new string(contact.Where(char.IsDigit).ToArray());
+
+        if (phone.Length == 11 && phone.StartsWith('8') &&
+            !contact.StartsWith('+'))
+        {
+            phone = "7" + phone[1..];
+        }
+
+        return phone;
+    }
+
     private async Task HandleSubmit()
     {
         if (isSubmittingForm) return;
@@ -741,37 +762,108 @@
 
         try
         {
-            string targetEmail =
-                Configuration["ContactForm:RecipientEmail"]
-                ?? throw new InvalidOperationException(
-                    "Не настроен адрес получателя заявок.");
+            // Подготовка данных заявки
+            string contact = contactForm.Contact.Trim();
+            string normalizedContact = NormalizeContact(contact);
 
-            string subject = "Новая заявка с сайта (Психолог)";
-            string serviceName =
-    string.IsNullOrWhiteSpace(contactForm.Service)
-        ? "Не выбрана"
-        : contactForm.Service;
+            var request = new ContactRequest
+            {
+                Name = contactForm.Name.Trim(),
+                Contact = contact,
+                NormalizedContact = normalizedContact,
+                Service = string.IsNullOrWhiteSpace(contactForm.Service)
+                    ? null
+                    : contactForm.Service.Trim(),
+                Message = contactForm.Message.Trim(),
+                TimeCreated = DateTime.Now
+            };
 
-            string body = $@"
-    Новая заявка с сайта!
+            var searchFrom = request.TimeCreated.AddHours(-24);
 
-    Имя: {contactForm.Name}
-    Контакт (тел/тг): {contactForm.Contact}
-    Услуга: {serviceName}
-    Сообщение: {contactForm.Message}
+            // Поиск дублей и сохранение заявки
+            for (int attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    await using var db = await DbFactory.CreateDbContextAsync();
 
-    Время отправки: {DateTime.Now:dd.MM.yyyy HH:mm}
-";
+                    await using var transaction = await db.Database
+                        .BeginTransactionAsync(IsolationLevel.Serializable);
 
-            await EmailSender.SendEmailAsync(targetEmail, subject, body);
+                    var originalRequestId = await db.ContactRequests
+                        .Where(r => r.NormalizedContact == normalizedContact &&
+                                    r.TimeCreated >= searchFrom &&
+                                    r.TimeCreated <= request.TimeCreated &&
+                                    (r.Status == "New" ||
+                                     r.Status == "PossibleDuplicate"))
+                        .OrderBy(r => r.TimeCreated)
+                        .ThenBy(r => r.Id)
+                        .Select(r => (int?)r.Id)
+                        .FirstOrDefaultAsync();
+
+                    request.Status = originalRequestId.HasValue
+                        ? "PossibleDuplicate"
+                        : "New";
+
+                    request.DuplicateOfId = originalRequestId;
+
+                    db.ContactRequests.Add(request);
+                    await db.SaveChangesAsync();
+                    await transaction.CommitAsync();
+
+                    break;
+                }
+                catch (Exception ex) when (
+                    attempt < 3 &&
+                    ex.GetBaseException() is MySqlException { Number: 1213 })
+                {
+                    // Повтор при взаимной блокировке транзакций
+                    request.Id = 0;
+                }
+            }
 
             isFormSuccess = true;
             contactForm = new ContactFormModel();
+
+            // Отправка письма психологу
+            try
+            {
+                string targetEmail =
+                    Configuration["ContactForm:RecipientEmail"]
+                    ?? throw new InvalidOperationException(
+                        "Не настроен адрес получателя заявок.");
+
+                string subject = "Новая заявка с сайта (Психолог)";
+
+                string serviceName =
+                    request.Service ?? "Пока не определился с выбором";
+
+                string body = $@"
+                    Новая заявка с сайта!
+
+                    Имя: {request.Name}
+                    Контакт (тел/тг): {request.Contact}
+                    Услуга: {serviceName}
+                    Сообщение: {request.Message}
+
+                    Время отправки: {request.TimeCreated:dd.MM.yyyy HH:mm}
+                    ";
+
+                await EmailSender.SendEmailAsync(targetEmail, subject, body);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex,
+                    "Ошибка отправки письма по заявке {RequestId}",
+                    request.Id);
+            }
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Ошибка отправки формы: {ex.Message}");
-            formError = "Не удалось отправить заявку. Пожалуйста, свяжитесь со мной напрямую в Telegram.";
+            Logger.LogError(ex, "Ошибка сохранения заявки");
+
+            formError = "Не удалось сохранить заявку. " +
+                        "Пожалуйста, попробуйте позже или свяжитесь со мной в Telegram.";
         }
         finally
         {
@@ -807,6 +899,8 @@
             ErrorMessage = "Введите корректный номер телефона или Telegram в формате @username.")]
         public string Contact { get; set; } = string.Empty;
         // Выбранная услуга
+        public string Service { get; set; } = string.Empty;
+
         public string Service { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Пожалуйста, введите сообщение.")]

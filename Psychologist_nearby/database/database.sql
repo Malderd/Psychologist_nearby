@@ -28,13 +28,45 @@ CREATE TABLE `Appointments` (
   `AppointmentDate` datetime NOT NULL,
   `Status` varchar(50) NOT NULL DEFAULT 'Confirmed',
   `TimeCreated` datetime DEFAULT CURRENT_TIMESTAMP,
+    `ActiveAppointmentDate` datetime GENERATED ALWAYS AS (
+    CASE
+      WHEN `Status` = 'Confirmed' THEN `AppointmentDate`
+      ELSE NULL
+    END
+  ) STORED,
   PRIMARY KEY (`Id`),
+  UNIQUE KEY `UX_Appointments_Psychologist_Time` (`PsychologistId`, `ActiveAppointmentDate`),
+  UNIQUE KEY `UX_Appointments_Client_Time` (`UserId`, `ActiveAppointmentDate`),
   KEY `FK_Appointments_User` (`UserId`),
   KEY `FK_Appointments_Psychologist` (`PsychologistId`),
   CONSTRAINT `FK_Appointments_Psychologist` FOREIGN KEY (`PsychologistId`) REFERENCES `Users` (`Id`) ON DELETE RESTRICT,
   CONSTRAINT `FK_Appointments_User` FOREIGN KEY (`UserId`) REFERENCES `Users` (`Id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB AUTO_INCREMENT=30 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `ContactRequests`
+--
+
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `ContactRequests` (
+  `Id` int NOT NULL AUTO_INCREMENT,
+  `Name` varchar(100) NOT NULL,
+  `Contact` varchar(100) NOT NULL,
+  `NormalizedContact` varchar(100) NOT NULL,
+  `Service` varchar(100) DEFAULT NULL,
+  `Message` varchar(1000) NOT NULL,
+  `Status` varchar(30) NOT NULL DEFAULT 'New',
+  `DuplicateOfId` int DEFAULT NULL,
+  `TimeCreated` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`Id`),
+  KEY `IX_ContactRequests_Contact_Time` (`NormalizedContact`,`TimeCreated`),
+  KEY `FK_ContactRequests_Duplicate` (`DuplicateOfId`),
+  CONSTRAINT `FK_ContactRequests_Duplicate` FOREIGN KEY (`DuplicateOfId`) REFERENCES `ContactRequests` (`Id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
 
 --
 -- Table structure for table `Reviews`

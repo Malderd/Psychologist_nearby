@@ -19,6 +19,7 @@ public class ApplicationDbContext(
     public DbSet<TestInterpretation> TestInterpretations { get; set; } // Добавили таблицу интерпретаций
     public DbSet<TestResult> TestResults { get; set; }
     public DbSet<TestProgress> TestProgress { get; set; }
+    public DbSet<ContactRequest> ContactRequests { get; set; }
     public DbSet<Appointment> Appointments { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -121,6 +122,51 @@ public class ApplicationDbContext(
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .ValueGeneratedOnAddOrUpdate();
         });
+
+        var appointment = modelBuilder.Entity<Appointment>();
+
+        appointment.Property<DateTime?>("ActiveAppointmentDate")
+            .HasColumnType("datetime")
+            .HasComputedColumnSql(
+                "CASE WHEN `Status` = 'Confirmed' THEN `AppointmentDate` ELSE NULL END",
+                stored: true);
+
+        appointment.HasIndex(
+                nameof(Appointment.PsychologistId),
+                "ActiveAppointmentDate")
+            .IsUnique()
+            .HasDatabaseName("UX_Appointments_Psychologist_Time");
+
+        appointment.HasIndex(
+                nameof(Appointment.UserId),
+                "ActiveAppointmentDate")
+            .IsUnique()
+            .HasDatabaseName("UX_Appointments_Client_Time");
+
+        var contactRequest = modelBuilder.Entity<ContactRequest>();
+
+        contactRequest.HasIndex(r => new
+        {
+            r.NormalizedContact,
+            r.TimeCreated
+        })
+        .HasDatabaseName("IX_ContactRequests_Contact_Time");
+
+        contactRequest.HasOne(r => r.DuplicateOf)
+            .WithMany()
+            .HasForeignKey(r => r.DuplicateOfId)
+            .OnDelete(DeleteBehavior.SetNull)
+            .HasConstraintName("FK_ContactRequests_Duplicate");
+
+        contactRequest.HasIndex(r => r.DuplicateOfId)
+            .HasDatabaseName("FK_ContactRequests_Duplicate");
+
+        contactRequest.Property(r => r.Status)
+            .HasDefaultValue("New");
+
+        contactRequest.Property(r => r.TimeCreated)
+            .HasColumnType("datetime")
+            .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
         // --- Уникальный индекс на Email ---
         modelBuilder.Entity<User>()
