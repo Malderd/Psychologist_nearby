@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Psychologist_nearby.Data;
@@ -24,6 +24,8 @@ public class Appointment
     // Статус (например: "Confirmed", "Canceled", "Completed")
     [MaxLength(50)]
     public string Status { get; set; } = "Confirmed";
+    // Признак пробной консультации
+    public bool IsTrial { get; set; } = false;
 
     public DateTime TimeCreated { get; set; } = DateTime.Now;
 }

@@ -27,7 +27,9 @@ public class User
 
     // Внешний ключ на таблицу Roles
     public int RoleId { get; set; } = 1; // 1 = Client по умолчанию
-
+                                         // Текущий этап работы с клиентом
+    [MaxLength(30)]
+    public string ClientStatus { get; set; } = "Registered";
     [ForeignKey(nameof(RoleId))]
     public Role Role { get; set; } = null!;
 

@@ -11,11 +11,12 @@ public class AppointmentService(ApplicationDbContext context, ILogger<Appointmen
 {
     private readonly ApplicationDbContext _context = context;
     private readonly ILogger<AppointmentService> _logger = logger;
-    
+
     public async Task<string?> AssignAppointmentAsync(
-        ClaimsPrincipal principal,
-        int clientId,
-        DateTime selectedDateTime)
+    ClaimsPrincipal principal,
+    int clientId,
+    DateTime selectedDateTime,
+    bool isTrial = false)
     {
         if (principal.Identity?.IsAuthenticated != true ||
             !int.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier),
@@ -25,12 +26,18 @@ public class AppointmentService(ApplicationDbContext context, ILogger<Appointmen
         }
 
         return await CreateAppointmentAsync(
-            clientId,
-            psychologistId,
-            selectedDateTime);
+    clientId,
+    psychologistId,
+    selectedDateTime,
+    isTrial: isTrial);
     }
 
-    public async Task<string?> CreateAppointmentAsync(int clientId, int psychologistId, DateTime selectedDateTime, Action<int>? onCreated = null)
+    public async Task<string?> CreateAppointmentAsync(
+        int clientId,
+        int psychologistId,
+        DateTime selectedDateTime,
+        Action<int>? onCreated = null,
+        bool isTrial = false)
     {
         var client = await _context.Users
             .Include(u => u.Role)
@@ -135,13 +142,39 @@ public class AppointmentService(ApplicationDbContext context, ILogger<Appointmen
             PsychologistId = psychologistId,
             AppointmentDate = selectedDateTime,
             Status = "Confirmed",
+            IsTrial = isTrial,
             TimeCreated = DateTime.Now
         };
 
         _context.Appointments.Add(appointment);
 
+        _context.Appointments.Add(appointment);
+
         try
         {
+            // B08. Назначение пробной консультации
+            if (isTrial)
+            {
+                int updated = await _context.Users
+                    .Where(u => u.Id == clientId
+                        && u.Role.Name == "Client"
+                        && (u.ClientStatus == "Registered"
+                            || u.ClientStatus == "TestCompleted"))
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(
+                            u => u.ClientStatus,
+                            "TrialScheduled"));
+
+                if (updated == 0)
+                {
+                    _context.Entry(appointment).State =
+                        EntityState.Detached;
+
+                    return "Пробная консультация уже назначена " +
+                           "или клиент прошёл этот этап.";
+                }
+            }
+
             await _context.SaveChangesAsync();
 
             if (transaction is not null)

@@ -27,6 +27,18 @@ public class ApplicationDbContext(
         ArgumentNullException.ThrowIfNull(modelBuilder);
 
         base.OnModelCreating(modelBuilder);
+        // B08. Статус клиента
+        modelBuilder.Entity<User>()
+            .Property(u => u.ClientStatus)
+            .HasMaxLength(30)
+            .HasDefaultValue("Registered")
+            .IsRequired();
+
+        // B08. Признак пробной консультации
+        modelBuilder.Entity<Appointment>()
+            .Property(a => a.IsTrial)
+            .HasDefaultValue(false)
+            .IsRequired();
         var crypto = encryptionService;
 
         if (crypto is null &&
