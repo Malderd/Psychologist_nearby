@@ -1151,3 +1151,50 @@
         text-align: center;
     }
 }
+/* UI-13. Визуальное структурирование раздела «Обо мне» */
+
+.about-biography {
+    margin-top: 24px;
+}
+
+    .about-biography .about-text {
+        margin-bottom: 20px;
+        line-height: 1.75;
+    }
+
+        .about-biography .about-text:last-child {
+            margin-bottom: 0;
+        }
+
+/* Выравнивание основного текста */
+
+.about-block .about-text:not(.about-greeting):not(.about-subheading) {
+    text-align: left;
+    overflow-wrap: break-word;
+}
+
+/* Адаптация для планшетов */
+
+@media (max-width: 768px) {
+    .about-biography {
+        margin-top: 20px;
+    }
+
+        .about-biography .about-text {
+            margin-bottom: 16px;
+            line-height: 1.65;
+        }
+}
+
+/* Адаптация для телефонов */
+
+@media (max-width: 480px) {
+    .about-biography {
+        margin-top: 16px;
+    }
+
+        .about-biography .about-text {
+            margin-bottom: 14px;
+            line-height: 1.6;
+        }
+}
