@@ -367,6 +367,8 @@
 
 @code {
     private string activeTab = "profile";
+    [SupplyParameterFromQuery(Name = "tab")]
+    private string? RequestedTab { get; set; }
 
     private int currentUserId;
     private string currentUserRole = string.Empty;
@@ -430,6 +432,11 @@
             }
 
             currentUserRole = user.Role?.Name ?? string.Empty;
+            // Переход к форме записи после тестирования
+            if (RequestedTab == "schedule" && isClient)
+            {
+                activeTab = "schedule";
+            }
 
             IQueryable<TestResult> testQuery = db.TestResults
                 .AsNoTracking()

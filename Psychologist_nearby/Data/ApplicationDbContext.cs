@@ -14,6 +14,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<TestAnswer> TestAnswers { get; set; }
     public DbSet<TestInterpretation> TestInterpretations { get; set; } // Добавили таблицу интерпретаций
     public DbSet<TestResult> TestResults { get; set; }
+    public DbSet<TestProgress> TestProgress { get; set; }
     public DbSet<Appointment> Appointments { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -21,6 +22,39 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         ArgumentNullException.ThrowIfNull(modelBuilder);
 
         base.OnModelCreating(modelBuilder);
+        // --- Незавершённое тестирование ---
+
+        modelBuilder.Entity<TestProgress>(entity =>
+        {
+            entity.ToTable("TestProgress");
+
+            entity.HasKey(p => p.Id);
+
+            // Один незавершённый тест на пользователя
+            entity.HasIndex(p => p.UserId)
+                .IsUnique();
+
+            // Связь с таблицей пользователей
+            entity.HasOne(p => p.User)
+                .WithOne()
+                .HasForeignKey<TestProgress>(p => p.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Хранение выбранных ответов
+            entity.Property(p => p.AnswersJson)
+                .HasColumnType("json")
+                .IsRequired();
+
+            // Автоматическая дата создания
+            entity.Property(p => p.TimeCreated)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                .ValueGeneratedOnAdd();
+
+            // Автоматическая дата обновления
+            entity.Property(p => p.TimeUpdated)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                .ValueGeneratedOnAddOrUpdate();
+        });
 
         // --- Уникальный индекс на Email ---
         modelBuilder.Entity<User>()

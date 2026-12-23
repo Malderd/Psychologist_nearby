@@ -1,4 +1,5 @@
 @page "/testing"
+@using System.Text.Json
 @using Psychologist_nearby.Data
 @using System.Security.Claims
 @using Microsoft.Extensions.Logging
@@ -33,9 +34,30 @@
                 <div class="testing-image-wrapper">
                     <img src="Images/hands.jpg" alt="Иллюстрация" class="testing-image" />
                 </div>
-                <button @onclick="StartTesting" class="btn-start-test">
-                    начать тестирование
-                </button>
+                @if (loadFailed)
+                {
+                    <p role="alert">Не удалось загрузить прогресс. Обновите страницу.</p>
+                }
+                else if (pending is not null && !invalidProgress)
+                {
+                    <p>Вы ответили на @pending.AnsweredQuestions из @TotalQuestionsCount вопросов.</p>
+                    <button class="btn-start-test" @onclick="Resume">
+                        Продолжить тестирование
+                    </button>
+                }
+                else
+                {
+                    @if (invalidProgress)
+                    {
+                        <p role="alert">
+                            Сохранённые ответы не подходят к текущим вопросам.
+                            Первый новый ответ заменит прежний прогресс.
+                        </p>
+                    }
+                    <button class="btn-start-test" @onclick="StartTesting">
+                        Начать тестирование
+                    </button>
+                }
             </div>
             <div class="testing-right-col">
                 <h2 class="testing-description">
@@ -139,7 +161,7 @@
 
             @if (saving)
             {
-                <p role="status">Сохраняем результаты…</p>
+                <p role="status">Сохраняем...</p>
             }
 
             @if (saveFailed)
@@ -166,22 +188,75 @@
                         <div class="score-badge">
                             Набрано баллов: <strong>@res.Value</strong> из @GetMaxScore(res.Key)
                         </div>
-                        <p class="status-text"><strong>Состояние:</strong> @interpretation.StatusText</p>
-                        @if (!string.IsNullOrEmpty(interpretation.RecommendationText))
+                        <div class="result-details">
+                            <strong>Результат тестирования</strong>
+                            <p class="status-text">
+                                @interpretation.StatusText
+                            </p>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(interpretation.RecommendationText)
+                                        && interpretation.RecommendationText != "-")
                         {
-                            <p class="recommendation-text"><strong>Рекомендация:</strong> @interpretation.RecommendationText</p>
+                            <div class="result-recommendation">
+                                <strong>Рекомендации</strong>
+                                <p class="recommendation-text">
+                                    @interpretation.RecommendationText
+                                </p>
+                            </div>
                         }
                     </div>
                 }
             </div>
+            <div class="diagnostic-notice">
+    <strong>Обратите внимание</strong>
 
-            <button class="btn-start-test restart-btn" @onclick="Restart">Пройти заново</button>
+    <p>
+        Результаты тестирования носят информационный характер,
+        не являются медицинским диагнозом и не заменяют
+        консультацию специалиста.
+    </p>
+</div>
+
+<div class="results-actions">
+    <AuthorizeView>
+        <Authorized Context="auth">
+            @if (auth.User.IsInRole("Client"))
+            {
+                <a href="/Account/PersonalAccount?tab=schedule"
+                   class="btn-consultation">
+                    Записаться на консультацию
+                </a>
+            }
+        </Authorized>
+
+        <NotAuthorized>
+            <a href="/Account/Login?ReturnUrl=%2FAccount%2FPersonalAccount%3Ftab%3Dschedule"
+               class="btn-consultation"
+               data-enhance-nav="false">
+                Записаться на консультацию
+            </a>
+        </NotAuthorized>
+    </AuthorizeView>
+
+    <button type="button"
+            class="btn-repeat-test"
+            @onclick="Restart">
+        Пройти заново
+    </button>
+</div>
         </div>
     }
 </div>
 
 @code {
     private List<Test>? tests;
+    private int? ownerId;
+    private TestProgress? pending;
+    private bool invalidProgress;
+    private bool loadFailed;
+    [SupplyParameterFromQuery(Name = "resume")]
+    private bool? ResumeRequested { get; set; }  
     private bool isStarted = false;
     private bool isCompleted = false;
 
@@ -221,7 +296,81 @@
 
     protected override async Task OnInitializedAsync()
     {
+        try
+        {
+            ownerId = await GetCurrentUserIdAsync();
+            if (ownerId is int id)
+                pending = await TestService.GetProgressAsync(id);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Ошибка загрузки прогресса");
+            loadFailed = true;
+        }
+
         tests = await TestService.GetActiveTestsAsync();
+        if (pending is null) return;
+
+        invalidProgress = !RestoreChoices(pending);
+        if (!invalidProgress && ResumeRequested == true)
+            Resume();
+    }
+
+    private bool RestoreChoices(TestProgress progress)
+    {
+        if (tests is null || progress.TotalQuestions != TotalQuestionsCount ||
+            progress.CurrentTestIndex < 0 || progress.CurrentTestIndex >= tests.Count)
+            return false;
+
+        int stage = progress.CurrentTestIndex;
+        int question = progress.CurrentQuestionIndex;
+        if (question < 0 || question >= tests[stage].Questions.Count)
+            return false;
+
+        Dictionary<int, int>? ids;
+        try
+        {
+            ids = JsonSerializer.Deserialize<Dictionary<int, int>>(progress.AnswersJson);
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+
+        if (ids is null || ids.Count != progress.AnsweredQuestions ||
+            ids.Count >= TotalQuestionsCount) return false;
+
+        var restored = new Dictionary<(int, int), TestAnswer>();
+        for (int i = 0; i < tests.Count; i++)
+        {
+            var test = tests[i];
+            int j = 0;
+            foreach (var item in test.Questions)
+            {
+                if (ids.TryGetValue(item.Id, out int answerId))
+                {
+                    var answer = test.Answers.FirstOrDefault(a => a.Id == answerId);
+                    if (answer is null) return false;
+                    restored[(i, j)] = answer;
+                }
+                else if (i < stage || (i == stage && j < question))
+                    return false;
+                j++;
+            }
+        }
+
+        if (restored.Count != ids.Count) return false;
+        foreach (var entry in restored)
+            choices[entry.Key] = entry.Value;
+        return true;
+    }
+
+    private void Resume()
+    {
+        if (pending is null || invalidProgress) return;
+        currentTestIndex = pending.CurrentTestIndex;
+        currentQuestionIndex = pending.CurrentQuestionIndex;
+        isStarted = true;
     }
 
     private void StartTesting()
@@ -237,57 +386,72 @@
     }
 
     // Возврат к предыдущему вопросу
-    private void GoBack()
+    
+    private async Task SavePositionAsync(int stage, int question)
     {
-        if (saving || isCompleted)
-            return;
+        if (await GetCurrentUserIdAsync() != ownerId)
+            throw new InvalidOperationException("Учётная запись изменилась.");
 
-        saveFailed = false;
-
-        if (currentQuestionIndex > 0)
+        if (ownerId is int id)
         {
-            currentQuestionIndex--;
+            var ids = choices.ToDictionary(
+                e => tests![e.Key.Stage].Questions.ElementAt(e.Key.Question).Id,
+                e => e.Value.Id);
+            await TestService.SaveProgressAsync(id, stage, question, TotalQuestionsCount, ids);
         }
-        else if (currentTestIndex > 0)
-        {
-            currentTestIndex--;
-            currentQuestionIndex = CurrentTest.Questions.Count - 1;
-        }
+        currentTestIndex = stage;
+        currentQuestionIndex = question;
     }
-    // Выбор ответа и переход к следующему вопросу
-    private async Task SelectAnswer(
-        TestAnswer answer,
-        (int Stage, int Question) position)
+
+    private async Task GoBack()
     {
-        if (saving || isCompleted ||
-            position != (currentTestIndex, currentQuestionIndex))
+        if (saving || isCompleted || (currentTestIndex == 0 && currentQuestionIndex == 0))
             return;
 
-        saveFailed = false;
-
-        // Сохраняем или заменяем выбранный ответ
-        choices[position] = answer;
-
-        // Переходим к следующему вопросу
-        if (currentQuestionIndex + 1 < CurrentTest.Questions.Count)
-        {
-            currentQuestionIndex++;
-            return;
-        }
-
-        // Переходим к следующему этапу
-        if (currentTestIndex + 1 < tests!.Count)
-        {
-            currentTestIndex++;
-            currentQuestionIndex = 0;
-            return;
-        }
-
-        // Все этапы диагностики пройдены
         saving = true;
-
+        saveFailed = false;
         try
         {
+            int stage = currentTestIndex;
+            int question = currentQuestionIndex - 1;
+            if (question < 0)
+                question = tests![--stage].Questions.Count - 1;
+            await SavePositionAsync(stage, question);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Ошибка сохранения позиции");
+            saveFailed = true;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task SelectAnswer(
+        TestAnswer answer, (int Stage, int Question) position)
+    {
+        if (saving || isCompleted ||
+            position != (currentTestIndex, currentQuestionIndex)) return;
+
+        saving = true;
+        saveFailed = false;
+        choices.TryGetValue(position, out var previous);
+        choices[position] = answer;
+        try
+        {
+            if (currentQuestionIndex + 1 < CurrentTest.Questions.Count)
+            {
+                await SavePositionAsync(currentTestIndex, currentQuestionIndex + 1);
+                return;
+            }
+            if (currentTestIndex + 1 < tests!.Count)
+            {
+                await SavePositionAsync(currentTestIndex + 1, 0);
+                return;
+            }
+
             testScores.Clear();
 
             var results = new List<(int TestId, int Score, string Status)>();
@@ -312,15 +476,19 @@
             }
 
             // Сохраняем результаты всей диагностики
-            int? userId = await GetCurrentUserIdAsync();
+            if (await GetCurrentUserIdAsync() != ownerId)
+                throw new InvalidOperationException("Учётная запись изменилась.");
 
-            await TestService.SaveDiagnosisAsync(results, userId);
-
+            await TestService.SaveDiagnosisAsync(results, ownerId);
+            pending = null;
+            invalidProgress = false;
             isCompleted = true;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Ошибка сохранения диагностики");
+            if (previous is null) choices.Remove(position);
+            else choices[position] = previous;
+            Logger.LogError(ex, "Ошибка сохранения ответа или результата");
             saveFailed = true;
         }
         finally
@@ -328,6 +496,7 @@
             saving = false;
         }
     }
+
 
     private void Restart()
     {

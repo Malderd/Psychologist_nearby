@@ -684,3 +684,159 @@
     .option-btn:disabled {
         cursor: wait;
     }
+
+/* UI-24. Оформление результатов тестирования */
+
+.result-details {
+    margin-top: 20px;
+    color: #4A4238;
+}
+
+    .result-details strong,
+    .result-recommendation strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+
+    .result-details .status-text,
+    .result-recommendation .recommendation-text {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.6;
+        color: #4A4238;
+    }
+
+/* Блок рекомендаций */
+
+.result-recommendation {
+    margin-top: 18px;
+    padding: 18px 20px;
+    background-color: rgba(255, 255, 255, 0.35);
+    border-radius: 16px;
+    color: #4A4238;
+}
+
+/* Информационное предупреждение */
+
+.diagnostic-notice {
+    margin-top: 30px;
+    padding: 20px 24px;
+    background-color: rgba(255, 255, 255, 0.25);
+    border-left: 5px solid #6D7466;
+    border-radius: 16px;
+    text-align: left;
+    color: #4A4238;
+}
+
+    .diagnostic-notice strong {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 1.1rem;
+    }
+
+    .diagnostic-notice p {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+/* Кнопки под результатами */
+
+.results-actions {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 32px;
+}
+
+.btn-consultation,
+.btn-repeat-test {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 32px;
+    border-radius: 22px;
+    font-size: 1.15rem;
+    font-weight: 600;
+    font-family: inherit;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+/* Основная кнопка записи */
+
+.btn-consultation {
+    background-color: #665A4C;
+    border: 2px solid #665A4C;
+    color: #FFFFFF;
+}
+
+    .btn-consultation:hover {
+        background-color: #584C3F;
+        border-color: #584C3F;
+        color: #FFFFFF;
+    }
+
+/* Второстепенная кнопка повторного прохождения */
+
+.btn-repeat-test {
+    background-color: transparent;
+    border: 2px solid #665A4C;
+    color: #4A4238;
+}
+
+    .btn-repeat-test:hover {
+        background-color: rgba(255, 255, 255, 0.35);
+    }
+
+/* Адаптация под мобильные устройства */
+
+@media (max-width: 768px) {
+    .result-recommendation {
+        padding: 14px 16px;
+        margin-top: 14px;
+    }
+
+    .diagnostic-notice {
+        padding: 16px;
+        margin-top: 22px;
+    }
+
+        .diagnostic-notice p {
+            font-size: 0.95rem;
+        }
+
+    .results-actions {
+        flex-direction: column;
+        gap: 14px;
+        margin-top: 24px;
+    }
+
+    .btn-consultation,
+    .btn-repeat-test {
+        width: 100%;
+        padding: 16px 20px;
+        border-radius: 18px;
+        font-size: 1.05rem;
+        box-sizing: border-box;
+    }
+}
+
+@media (max-width: 480px) {
+    .result-details strong,
+    .result-recommendation strong {
+        font-size: 1rem;
+    }
+
+    .btn-consultation,
+    .btn-repeat-test {
+        font-size: 1rem;
+        padding: 14px;
+    }
+}
