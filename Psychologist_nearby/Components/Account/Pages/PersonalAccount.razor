@@ -41,6 +41,16 @@
                         Расписание / Запись
                     </button>
                 </li>
+                @if (isPsychologist)
+                {
+                    <li>
+                        <button type="button"
+                                class="@(activeTab == "requests" ? "sidebar-link active" : "sidebar-link")"
+                                @onclick='() => ChangeTab("requests")'>
+                            Заявки
+                        </button>
+                    </li>
+                }
             </ul>
 
             <div class="sidebar-footer mt-auto pt-4">
@@ -220,45 +230,155 @@
                             </div>
                         }
 
-                        @if (isClient)
+                        @if (isPsychologist && appointmentToReschedule is not null)
+                        {
+                            <div class="mb-3">
+                                <h4>Перенос консультации</h4>
+
+                                <p>
+                                    <strong>Клиент:</strong>
+                                    @AppointmentPerson(appointmentToReschedule)
+                                </p>
+
+                                <p>
+                                    <strong>Текущая дата и время:</strong>
+                                    @appointmentToReschedule.AppointmentDate.ToString("dd.MM.yyyy HH:mm")
+                                </p>
+                            </div>
+                        }
+                        else if (isPsychologist)
+                        {
+                            <div class="form-group mb-3">
+                                <label for="clientSelect" class="form-label">
+                                    Выберите клиента:
+                                </label>
+
+                                <select id="clientSelect"
+                                        @bind="selectedClientId"
+                                        @bind:after="RefreshAvailableHoursAsync"
+                                        class="form-select"
+                                        disabled="@(isBooking || isLoadingHours || clients.Count == 0)">
+
+                                    <option value="">Выберите клиента</option>
+
+                                    @foreach (var client in clients)
+                                    {
+                                        <option value="@client.Id">
+                                            @client.Surname @client.Name — @client.Email
+                                        </option>
+                                    }
+                                </select>
+
+                                @if (clients.Count == 0)
+                                {
+                                    <p class="text-muted">
+                                        Нет зарегистрированных клиентов.
+                                    </p>
+                                }
+                            </div>
+                        }
+
+                        @if (isClient || (isPsychologist && selectedClientId.HasValue))
                         {
                             <p class="text-muted">Правила записи: с 10:00 до 19:00, строго на ровный час, не более 5 записей в день.</p>
 
                             <div class="row">
                                 <div class="form-group col-md-6 mb-3">
-                                    <label class="form-label">Выберите дату сеанса:</label>
+                                    <label class="form-label">
+                                        @(isRescheduling ? "Выберите новую дату:" : "Выберите дату сеанса:")
+                                    </label>
                                     <input type="date"
                                            value="@selectedDateOnly.ToString("yyyy-MM-dd")"
                                            @onchange="OnDateChanged"
                                            class="form-control"
                                            min="@DateTime.Today.ToString("yyyy-MM-dd")"
-                                           max=" @DateTime.Today.AddYears(1).ToString("yyyy-MM-dd")" />
+                                           max="@DateTime.Today.AddYears(1).ToString("yyyy-MM-dd")"
+                                           disabled="@(isLoadingHours || isBooking)" />
                                 </div>
 
                                 <div class="form-group col-md-6 mb-3">
-                                    <label class="form-label">Выберите доступный час:</label>
-                                    <select @bind="selectedHour" class="form-select">
-                                        @for (int h = 10; h <= 19; h++)
+                                    <label class="form-label">
+                                        @(isRescheduling ? "Выберите новое время:" : "Выберите доступный час:")
+                                    </label>
+                                    <select @bind="selectedHour"
+                                            class="form-select"
+                                            disabled="@(isLoadingHours || isBooking || availableHours.Count == 0)">
+                                        @if (isLoadingHours)
                                         {
-                                            <option value="@h">@($"{h}:00")</option>
+                                            <option value="0">Загрузка часов…</option>
+                                        }
+                                        else if (availableHours.Count == 0)
+                                        {
+                                            <option value="0">Нет доступных часов</option>
+                                        }
+                                        else
+                                        {
+                                            @foreach (var hour in availableHours)
+                                            {
+                                                <option value="@hour">@($"{hour:00}:00")</option>
+                                            }
                                         }
                                     </select>
+
+                                    @if (availableHoursError is not null)
+                                    {
+                                        <p class="text-danger">@availableHoursError</p>
+                                    }
+                                    else if (targetPsychologistId != 0 && !isLoadingHours && availableHours.Count == 0)
+                                    {
+                                        <p class="text-muted">На выбранную дату нет свободного времени.</p>
+                                    }
                                 </div>
                             </div>
 
-                            @if (psychologistName is not null)
+                            @if (isClient)
                             {
-                                <p class="mb-3"><strong>Специалист:</strong> @psychologistName</p>
-                            }
-                            else
-                            {
-                                <p class="mb-3 text-muted">Специалист не найден. Запись временно недоступна.</p>
-                            }
+                                @if (psychologistName is not null)
+                                {
+                                    <p class="mb-3"><strong>Специалист:</strong> @psychologistName</p>
+                                }
+                                else
+                                {
+                                    <p class="mb-3 text-muted">Специалист не найден. Запись временно недоступна.</p>
+                                }
 
-                            <button type="button" class="btn-save" @onclick="BookAppointmentSlot" disabled="@(targetPsychologistId == 0)">
-                                Записаться на сеанс
-                            </button>
+                                <button type="button" class="btn-save" @onclick="BookAppointmentSlot" disabled="@(targetPsychologistId == 0 || isLoadingHours || isBooking ||
+                                                                                                                  !availableHours.Contains(selectedHour))">
+                                    Записаться на сеанс
+                                </button>
+                            }
                         }
+
+                        @if (isPsychologist && selectedClientId.HasValue && !isRescheduling)
+                        {
+                            <button type="button"
+                                    class="btn-save"
+                                    @onclick="AssignAppointmentSlot"
+                                    disabled="@(isLoadingHours || isBooking ||
+                                                            !availableHours.Contains(selectedHour))">
+                                @(isBooking ? "Назначение..." : "Назначить консультацию")
+                            </button>
+                         }
+
+                        @if (isPsychologist && isRescheduling)
+                        {
+                            <div class="d-flex gap-2">
+                                <button type="button"
+                                        class="btn-save"
+                                        @onclick="ConfirmReschedule"
+                                        disabled="@(isBooking || isLoadingHours ||
+                                                                    !availableHours.Contains(selectedHour))">
+                        @(isBooking ? "Сохранение..." : "Подтвердить перенос")
+                            </button>
+
+                                <button type="button"
+                                        class="btn-cancel align-self-center"
+                                        @onclick="CancelReschedule"
+                                        disabled="@(isBooking || isLoadingHours)">
+                                    Вернуться
+                                </button>
+                            </div>
+                                }
 
                         <hr class="my-4" />
 
@@ -324,7 +444,16 @@
                                                 — @AppointmentPerson(a)
                                                 (@StatusText(a.Status))
                                             </span>
-                                            @if (a.Status == "Confirmed" && a.AppointmentDate > DateTime.Now)
+                                            @if (CanReschedule(a))
+                                            {
+                                                <button type="button"
+                                                        class="btn-cancel btn-reschedule"
+                                                        @onclick="() => StartReschedule(a)"
+                                                        disabled="@(isBooking || isLoadingHours)">
+                                                    Перенести
+                                                </button>
+                                            }
+                                            @if (CanShowCancelButton(a))
                                             {
                                                 <button type="button" class="btn-cancel" @onclick="() => CancelAppointment(a.Id)">Отменить</button>
                                             }
@@ -345,8 +474,16 @@
                                             📅 @a.AppointmentDate.ToString("dd.MM.yyyy HH:mm")
                                             — @AppointmentPerson(a)
                                         </span>
-                                        @if (a.Status == "Confirmed" &&
-                                            a.AppointmentDate > DateTime.Now)
+                                        @if (CanReschedule(a))
+                                        {
+                                            <button type="button"
+                                                    class="btn-cancel btn-reschedule"
+                                                    @onclick="() => StartReschedule(a)"
+                                                    disabled="@(isBooking || isLoadingHours)">
+                                                Перенести
+                                            </button>
+                                        }
+                                        @if (CanShowCancelButton(a))
                                         {
                                             <button type="button"
                                                     class="btn-cancel"
@@ -358,6 +495,169 @@
                                 }
                             </div>
                         }
+                    </section>
+                }
+                @if (activeTab == "requests" && isPsychologist)
+                {
+                    <section class="account-card">
+
+                        <h2 class="account-title">Заявки клиентов</h2>
+
+                        @if (isLoadingRequests)
+                        {
+                            <p class="requests-info">Загрузка заявок...</p>
+                        }
+                        else if (requestsError is not null)
+                        {
+                            <p class="requests-error">@requestsError</p>
+                        }
+                        else
+                        {
+                            @if (!string.IsNullOrWhiteSpace(requestActionError))
+                            {
+                                <p class="requests-error">
+                                    @requestActionError
+                                </p>
+                            }
+
+                            <div class="requests-filters">
+
+                                <button type="button"
+                                        class="request-filter"
+                                        aria-pressed="@(requestFilter == "New" ? "true" : "false")"
+                                        @onclick='() => ChangeRequestFilter("New")'>
+                                    Новые (@newRequestsCount)
+                                </button>
+
+                                <button type="button"
+                                        class="request-filter"
+                                        aria-pressed="@(requestFilter == "Processed" ? "true" : "false")"
+                                        @onclick='() => ChangeRequestFilter("Processed")'>
+                                    Обработанные
+                                </button>
+
+                                <button type="button"
+                                        class="request-filter"
+                                        aria-pressed="@(requestFilter == "All" ? "true" : "false")"
+                                        @onclick='() => ChangeRequestFilter("All")'>
+                                    Все
+                                </button>
+
+                            </div>
+
+                            @if (!filteredRequests.Any())
+                            {
+                                <p class="requests-info">
+                                    Нет заявок для отображения.
+                                </p>
+                            }
+                            else
+                            {
+                                @foreach (var request in filteredRequests)
+                                {
+                                    <div class="request-card" @key="request.Id">
+
+                                        <div class="request-header">
+
+                                            <h4 class="request-name">
+                                                @request.Name
+                                            </h4>
+
+                                            <span class="request-status"
+                                                  data-status="@request.Status">
+                                                @RequestStatusText(request.Status)
+                                            </span>
+
+                                        </div>
+
+                                        <p class="request-service">
+                                            @(request.Service ?? "Пока не определился с выбором")
+                                        </p>
+
+                                        <p class="request-contact">
+                                            <strong>Контакт:</strong> @request.Contact
+                                        </p>
+
+                                        <p class="request-date">
+                                            <strong>Дата:</strong>
+                                            @request.TimeCreated.ToString("dd.MM.yyyy HH:mm")
+                                        </p>
+
+                                        <p class="request-message">@request.Message</p>
+
+                                        @if (request.Status == "PossibleDuplicate"
+                                                            && request.DuplicateOfId.HasValue)
+                                        {
+                                            <p class="request-duplicate">
+                                                Возможный дубль заявки №@request.DuplicateOfId
+                                            </p>
+                                        }
+
+                                        <small class="request-number">
+                                            Заявка №@request.Id
+                                        </small>
+
+                                        <div class="request-actions">
+
+                                            @if (request.Status == "New")
+                                            {
+                                                <button type="button"
+                                                        class="request-action request-process"
+                                                        disabled="@isUpdatingRequest"
+                                                        @onclick='() => UpdateRequestStatus(request.Id, "Processed")'>
+                                                    Отметить обработанной
+                                                </button>
+                                            }
+
+                                            @if (request.Status == "PossibleDuplicate")
+                                            {
+                                                @if (requestToDeleteId == request.Id)
+                                                {
+                                                    <div class="request-confirm">
+
+                                                        <p>Вы действительно хотите удалить эту заявку?</p>
+
+                                                        <button type="button"
+                                                                class="request-action request-delete"
+                                                                disabled="@isUpdatingRequest"
+                                                                @onclick='() => UpdateRequestStatus(request.Id, "Deleted")'>
+                                                            Удалить
+                                                        </button>
+
+                                                        <button type="button"
+                                                                class="request-action request-keep"
+                                                                disabled="@isUpdatingRequest"
+                                                                @onclick="() => requestToDeleteId = null">
+                                                            Отмена
+                                                        </button>
+
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <button type="button"
+                                                            class="request-action request-delete"
+                                                            disabled="@isUpdatingRequest"
+                                                            @onclick="() => requestToDeleteId = request.Id">
+                                                        Удалить дубль
+                                                    </button>
+
+                                                    <button type="button"
+                                                            class="request-action request-keep"
+                                                            disabled="@isUpdatingRequest"
+                                                            @onclick='() => UpdateRequestStatus(request.Id, "New")'>
+                                                        Оставить заявку
+                                                    </button>
+                                                }
+                                            }
+
+                                        </div>
+
+                                    </div>
+                                }
+                            }
+                        }
+
                     </section>
                 }
             }
@@ -388,14 +688,55 @@
 
     private List<TestResult> testResults = new();
 
+    private List<ContactRequest> contactRequests = new();
+    private string requestFilter = "New";
+    private bool isLoadingRequests;
+    private string? requestsError;
+
+    private int? requestToDeleteId;
+    private bool isUpdatingRequest;
+    private string? requestActionError;
+
+    private IEnumerable<ContactRequest> filteredRequests =>
+        requestFilter switch
+        {
+            "New" => contactRequests.Where(r =>
+                r.Status == "New" || r.Status == "PossibleDuplicate"),
+
+            "Processed" => contactRequests.Where(r =>
+                r.Status == "Processed"),
+
+            _ => contactRequests
+        };
+
+    private int newRequestsCount => contactRequests.Count(r =>
+        r.Status == "New" || r.Status == "PossibleDuplicate");
+
+    private List<ClientOption> clients = new();
+    private int? selectedClientId;
+
+    private Appointment? appointmentToReschedule;
+    private bool isRescheduling => appointmentToReschedule != null;
+
+    private record ClientOption(
+        int Id,
+        string? Name,
+        string? Surname,
+        string Email);
+
     private DateTime selectedDateOnly = DateTime.Today;
     private int selectedHour = 10;
+    private IReadOnlyList<int> availableHours = Array.Empty<int>();
+    private bool isLoadingHours;
+    private bool isBooking;
+    private string? availableHoursError;
     private DateTime selectedAppointmentDate => selectedDateOnly.Date.AddHours(selectedHour);
     private int targetPsychologistId;
     private const int PsychologistUserId = 1;
     private string? psychologistName;
     private string? bookingMessage;
     private bool isBookingSuccess;
+    private const int ClientCancellationLimitMinutes = 90;
 
     private static readonly System.Globalization.CultureInfo Ru = new("ru-RU");
     private List<Appointment> myAppointments = new();
@@ -430,6 +771,24 @@
             }
 
             currentUserRole = user.Role?.Name ?? string.Empty;
+
+            if (isPsychologist)
+            {
+                targetPsychologistId = currentUserId;
+
+                clients = await db.Users
+                    .AsNoTracking()
+                    .Where(u => u.Role.Name == "Client")
+                    .OrderBy(u => u.Surname)
+                    .ThenBy(u => u.Name)
+                    .ThenBy(u => u.Email)
+                    .Select(u => new ClientOption(
+                        u.Id,
+                        u.Name,
+                        u.Surname,
+                        u.Email))
+                    .ToListAsync();
+            }
 
             IQueryable<TestResult> testQuery = db.TestResults
                 .AsNoTracking()
@@ -471,6 +830,8 @@
                     {
                         psychologistName = "Психолог";
                     }
+
+                    await RefreshAvailableHoursAsync();
                 }
             }
 
@@ -495,20 +856,126 @@
         }
     }
 
-    private void OnDateChanged(ChangeEventArgs e)
+    private async Task OnDateChanged(ChangeEventArgs e)
     {
+        if (isLoadingHours || isBooking)
+            return;
+
         if (DateTime.TryParse(e.Value?.ToString(), out var date))
         {
-            selectedDateOnly = date;
+            selectedDateOnly = date.Date;
+            await RefreshAvailableHoursAsync();
         }
     }
 
-    private void ChangeTab(string tabName)
+    // Загрузка заявок клиентов
+    private async Task LoadContactRequests()
     {
+        if (!isPsychologist || isLoadingRequests)
+            return;
+
+        isLoadingRequests = true;
+        requestsError = null;
+        contactRequests.Clear();
+
+        try
+        {
+            await using var db = await DbFactory.CreateDbContextAsync();
+
+            bool hasAccess = await db.Users
+                .AnyAsync(u => u.Id == currentUserId &&
+                               u.Role.Name == "Psychologist");
+
+            if (!hasAccess)
+            {
+                requestsError = "Нет доступа к заявкам.";
+                return;
+            }
+
+            contactRequests = await db.ContactRequests
+                .AsNoTracking()
+                .Where(r => r.Status != "Deleted")
+                .OrderByDescending(r => r.TimeCreated)
+                .ThenByDescending(r => r.Id)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Ошибка загрузки заявок клиентов");
+
+            requestsError = "Не удалось загрузить заявки. Попробуйте позже.";
+        }
+        finally
+        {
+            isLoadingRequests = false;
+        }
+    }
+
+    private async Task UpdateRequestStatus(int requestId, string newStatus)
+    {
+        if (!isPsychologist || isUpdatingRequest || isLoadingRequests)
+            return;
+
+        if (newStatus is not ("New" or "Processed" or "Deleted") ||
+            (newStatus == "Deleted" && requestToDeleteId != requestId))
+            return;
+
+        isUpdatingRequest = true;
+        requestActionError = null;
+
+        try
+        {
+            await using var db = await DbFactory.CreateDbContextAsync();
+
+            var currentStatus = newStatus == "Processed" ? "New" : "PossibleDuplicate";
+
+            int updated = await db.ContactRequests
+                .Where(r => r.Id == requestId && r.Status == currentStatus &&
+                    db.Users.Any(u => u.Id == currentUserId && u.Role.Name == "Psychologist"))
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(r => r.Status, newStatus)
+                    .SetProperty(r => r.DuplicateOfId,
+                        r => newStatus == "New" ? (int?)null : r.DuplicateOfId));
+
+            if (updated == 0)
+                requestActionError = "Заявка уже изменена или нет прав доступа.";
+
+            requestToDeleteId = null;
+            await LoadContactRequests();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Ошибка изменения заявки {Id}", requestId);
+            requestActionError = "Не удалось изменить статус заявки.";
+        }
+        finally
+        {
+            isUpdatingRequest = false;
+        }
+    }
+
+    private async Task ChangeTab(string tabName)
+    {
+        if (tabName == "requests" && !isPsychologist)
+            return;
+
         activeTab = tabName;
         errorMessage = null;
         successMessage = null;
         bookingMessage = null;
+
+        if (tabName == "requests")
+        {
+            ChangeRequestFilter("New");
+            await LoadContactRequests();
+        }
+    }
+
+    private void ChangeRequestFilter(string filter)
+    {
+        requestFilter = filter;
+        requestToDeleteId = null;
+        requestActionError = null;
     }
 
     private int GetMaxScore(TestResult result)
@@ -571,13 +1038,156 @@
         }
     }
 
-    private async Task BookAppointmentSlot()
+    private async Task StartReschedule(Appointment appointment)
     {
+        if (!CanReschedule(appointment) || isBooking || isLoadingHours)
+            return;
 
-        if (!isClient) return;
+        appointmentToReschedule = appointment;
+        selectedClientId = appointment.UserId;
+        selectedDateOnly = appointment.AppointmentDate.Date;
+        selectedHour = 0;
 
         bookingMessage = null;
         isBookingSuccess = false;
+
+        await RefreshAvailableHoursAsync();
+    }
+
+    // Выход из режима переноса
+    private void CancelReschedule()
+    {
+        appointmentToReschedule = null;
+        selectedClientId = null;
+        selectedDateOnly = DateTime.Today;
+        selectedHour = 0;
+
+        availableHours = Array.Empty<int>();
+        availableHoursError = null;
+
+        bookingMessage = null;
+        isBookingSuccess = false;
+    }
+
+    private async Task ConfirmReschedule()
+    {
+        if (!isPsychologist || appointmentToReschedule == null ||
+            isBooking || isLoadingHours ||
+            !availableHours.Contains(selectedHour))
+        {
+            return;
+        }
+
+        isBooking = true;
+        bookingMessage = null;
+        isBookingSuccess = false;
+
+        var appointment = appointmentToReschedule;
+        var newDate = selectedAppointmentDate;
+
+        try
+        {
+            var authState = await AuthenticationStateProvider
+                .GetAuthenticationStateAsync();
+
+            string? error = await AppointmentService.RescheduleAppointmentAsync(
+                authState.User,
+                appointment.Id,
+                appointment.AppointmentDate,
+                newDate);
+
+            if (error != null)
+            {
+                bookingMessage = error;
+                await RefreshAvailableHoursAsync();
+                return;
+            }
+
+            CancelReschedule();
+
+            isBookingSuccess = true;
+            bookingMessage =
+                $"Консультация успешно перенесена на {newDate:dd.MM.yyyy HH:mm}!";
+
+            calendarMonth = new DateTime(newDate.Year, newDate.Month, 1);
+            selectedCalendarDay = newDate.Date;
+
+            await LoadAppointments();
+
+            try
+            {
+                await using var db = await DbFactory.CreateDbContextAsync();
+
+                var clientEmail = await db.Users
+                    .Where(u => u.Id == appointment.UserId)
+                    .Select(u => u.Email)
+                    .FirstOrDefaultAsync();
+
+                if (string.IsNullOrWhiteSpace(clientEmail))
+                {
+                    bookingMessage += " У клиента не указана почта.";
+
+                    Logger.LogWarning(
+                        "Отсутствует почта клиента {ClientId} при переносе консультации",
+                        appointment.UserId);
+                }
+                else
+                {
+                    string subject = "Перенос консультации";
+
+                    string message =
+                        "Здравствуйте!\n\n" +
+                        "Психолог перенёс вашу консультацию.\n\n" +
+                        $"Прежняя дата приёма: {appointment.AppointmentDate:dd.MM.yyyy}\n" +
+                        $"Прежнее время приёма: {appointment.AppointmentDate:HH:mm}\n\n" +
+                        $"Новая дата приёма: {newDate:dd.MM.yyyy}\n" +
+                        $"Новое время приёма: {newDate:HH:mm}\n\n" +
+                        "Актуальную информацию о записи можно " +
+                        "посмотреть в личном кабинете.";
+
+                    await EmailSender.SendEmailAsync(
+                        clientEmail,
+                        subject,
+                        message);
+
+                    bookingMessage += " Уведомление отправлено клиенту.";
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex,
+                    "Ошибка отправки уведомления о переносе консультации {AppointmentId}",
+                    appointment.Id);
+
+                bookingMessage += " Не удалось отправить уведомление клиенту.";
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex,
+                "Ошибка переноса консультации {AppointmentId}",
+                appointment.Id);
+
+            bookingMessage = isBookingSuccess
+                ? "Консультация перенесена, но календарь не обновился. Обновите страницу."
+                : "Не удалось подтвердить перенос. Проверьте расписание.";
+        }
+        finally
+        {
+            isBooking = false;
+        }
+    }
+
+    private async Task BookAppointmentSlot()
+    {
+
+        if (!isClient || isBooking || isLoadingHours ||
+            targetPsychologistId == 0 || !availableHours.Contains(selectedHour))
+        {
+            return;
+        }
+
+        isBooking = true;
 
         try
         {
@@ -628,6 +1238,75 @@
             Logger.LogError(ex, "Ошибка создания записи пользователем {UserId}", currentUserId);
             bookingMessage = "Не удалось создать запись. Попробуйте позже.";
             isBookingSuccess = false;
+        }
+        finally
+        {
+            await RefreshAvailableHoursAsync();
+            isBooking = false;
+        }
+    }
+
+    private async Task AssignAppointmentSlot()
+    {
+        if (!isPsychologist || !selectedClientId.HasValue ||
+            isRescheduling || isBooking || isLoadingHours ||
+            !availableHours.Contains(selectedHour))
+        {
+            return;
+        }
+
+        isBooking = true;
+        bookingMessage = null;
+        isBookingSuccess = false;
+
+        try
+        {
+            var authState = await AuthenticationStateProvider
+                .GetAuthenticationStateAsync();
+
+            string? error = await AppointmentService.AssignAppointmentAsync(
+                authState.User,
+                selectedClientId.Value,
+                selectedAppointmentDate);
+
+            if (error != null)
+            {
+                bookingMessage = error;
+                return;
+            }
+
+            bookingMessage =
+                $"Консультация успешно назначена на {selectedAppointmentDate:dd.MM.yyyy HH:mm}!";
+
+            isBookingSuccess = true;
+
+            calendarMonth = new DateTime(
+                selectedAppointmentDate.Year,
+                selectedAppointmentDate.Month,
+                1);
+
+            selectedCalendarDay = selectedAppointmentDate.Date;
+
+            selectedClientId = null;
+            selectedHour = 0;
+
+            await LoadAppointments();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(
+                ex,
+                "Ошибка назначения консультации психологом {PsychologistId}",
+                currentUserId);
+
+            bookingMessage = isBookingSuccess
+                ? "Консультация назначена, но не удалось обновить календарь. Обновите страницу."
+                : "Не удалось назначить консультацию. Проверьте расписание и попробуйте ещё раз.";
+        }
+        finally
+        {
+            await RefreshAvailableHoursAsync();
+            isBooking = false;
         }
     }
 
@@ -718,12 +1397,40 @@
         return string.IsNullOrWhiteSpace(name) ? $"Психолог №{a.PsychologistId}" : name;
     }
 
+    // Отображение статусов заявок на русском языке
+    private static string RequestStatusText(string status) => status switch
+    {
+        "New" => "Новая",
+        "PossibleDuplicate" => "Возможный дубль",
+        "Processed" => "Обработана",
+        "Deleted" => "Удалена",
+        _ => status
+    };
+
     private static string StatusText(string status) => status switch
     {
         "Confirmed" => "Подтверждена",
         "Completed" => "Завершена",
         _ => status
     };
+
+    // Проверка возможности переноса консультации
+    private bool CanReschedule(Appointment appointment)
+    {
+        return isPsychologist
+            && appointment.PsychologistId == currentUserId
+            && appointment.Status == "Confirmed"
+            && appointment.AppointmentDate > DateTime.Now;
+    }
+
+    private bool CanShowCancelButton(Appointment appointment)
+    {
+        var now = DateTime.Now;
+        return appointment.Status == "Confirmed"
+            && appointment.AppointmentDate > now
+            && (isPsychologist || (isClient
+                && appointment.AppointmentDate >= now.AddMinutes(ClientCancellationLimitMinutes)));
+    }
 
     private async Task CancelAppointment(int appointmentId)
     {
@@ -733,19 +1440,27 @@
         {
             await using var db = await DbFactory.CreateDbContextAsync();
 
+            var now = DateTime.Now;
             var appt = await db.Appointments
                 .Include(a => a.User)
                 .Include(a => a.Psychologist)
                 .FirstOrDefaultAsync(a =>
                     a.Id == appointmentId &&
                     a.Status == "Confirmed" &&
-                    a.AppointmentDate > DateTime.Now &&
+                    a.AppointmentDate > now &&
                     (isClient ? a.UserId == currentUserId
                         : a.PsychologistId == currentUserId));
 
             if (appt is null)
             {
                 bookingMessage = "Не удалось отменить запись.";
+                return;
+            }
+
+            if (isClient && appt.AppointmentDate < now.AddMinutes(ClientCancellationLimitMinutes))
+            {
+                bookingMessage = "Отменить запись можно не позднее чем за 90 минут до начала.";
+                isBookingSuccess = false;
                 return;
             }
 
@@ -762,6 +1477,7 @@
             appt.Status = "Canceled";
 
             await db.SaveChangesAsync();
+            await RefreshAvailableHoursAsync();
 
             if (isClient)
             {
@@ -814,6 +1530,48 @@
             isBookingSuccess = false;
 
             await LoadAppointments();
+        }
+    }
+
+    private async Task RefreshAvailableHoursAsync()
+    {
+        int? clientId = isClient
+            ? currentUserId
+            : isPsychologist ? selectedClientId : null;
+
+        if (clientId == null || targetPsychologistId == 0)
+        {
+            availableHours = Array.Empty<int>();
+            selectedHour = 0;
+            availableHoursError = null;
+            return;
+        }
+
+        isLoadingHours = true;
+        availableHoursError = null;
+
+        try
+        {
+            availableHours = await AppointmentService.GetAvailableHoursAsync(
+                clientId.Value,
+                targetPsychologistId,
+                selectedDateOnly,
+                appointmentToReschedule?.Id);
+
+            if (!availableHours.Contains(selectedHour))
+                selectedHour = availableHours.FirstOrDefault();
+        }
+        catch (Exception ex)
+        {
+            availableHours = Array.Empty<int>();
+            selectedHour = 0;
+            availableHoursError = "Не удалось загрузить свободные часы.";
+
+            Logger.LogError(ex, "Ошибка загрузки свободных часов");
+        }
+        finally
+        {
+            isLoadingHours = false;
         }
     }
 

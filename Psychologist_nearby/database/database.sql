@@ -45,6 +45,30 @@ CREATE TABLE `Appointments` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `ContactRequests`
+--
+
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `ContactRequests` (
+  `Id` int NOT NULL AUTO_INCREMENT,
+  `Name` varchar(100) NOT NULL,
+  `Contact` varchar(100) NOT NULL,
+  `NormalizedContact` varchar(100) NOT NULL,
+  `Service` varchar(100) DEFAULT NULL,
+  `Message` varchar(1000) NOT NULL,
+  `Status` varchar(30) NOT NULL DEFAULT 'New',
+  `DuplicateOfId` int DEFAULT NULL,
+  `TimeCreated` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`Id`),
+  KEY `IX_ContactRequests_Contact_Time` (`NormalizedContact`,`TimeCreated`),
+  KEY `FK_ContactRequests_Duplicate` (`DuplicateOfId`),
+  CONSTRAINT `FK_ContactRequests_Duplicate` FOREIGN KEY (`DuplicateOfId`) REFERENCES `ContactRequests` (`Id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+
+--
 -- Table structure for table `Reviews`
 --
 
