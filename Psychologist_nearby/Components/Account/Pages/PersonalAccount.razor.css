@@ -1164,3 +1164,212 @@
     .remove-account .remove-btn:hover {
         background: #712727;
     }
+/* B08. Этапы работы с клиентом */
+
+.stage-card {
+    background-color: #F5F1EA;
+    border-radius: 22px;
+    padding: 26px 30px;
+    margin-bottom: 24px;
+    border-left: 6px solid #6D7466;
+    color: #4A4238;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+}
+
+    .stage-card h2 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin: 0 0 16px;
+        color: #40382F;
+    }
+
+    .stage-card > strong {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 18px;
+        background-color: #E1DED6;
+        color: #4A4238;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    .stage-card p {
+        margin: 16px 0 0;
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    /* Регистрация */
+
+    .stage-card[data-stage="Registered"] {
+        border-left-color: #918575;
+    }
+
+        .stage-card[data-stage="Registered"] > strong {
+            background-color: #E9E1D6;
+            color: #594B3C;
+        }
+
+    /* Диагностика пройдена */
+
+    .stage-card[data-stage="TestCompleted"] {
+        border-left-color: #64836A;
+    }
+
+        .stage-card[data-stage="TestCompleted"] > strong {
+            background-color: #DDE9DC;
+            color: #34543B;
+        }
+
+    /* Пробная встреча назначена */
+
+    .stage-card[data-stage="TrialScheduled"] {
+        border-left-color: #66839A;
+    }
+
+        .stage-card[data-stage="TrialScheduled"] > strong {
+            background-color: #DCE7EF;
+            color: #34536B;
+        }
+
+    /* Ожидание решения клиента */
+
+    .stage-card[data-stage="TrialCompleted"] {
+        border-left-color: #AE8749;
+    }
+
+        .stage-card[data-stage="TrialCompleted"] > strong {
+            background-color: #F1E3C9;
+            color: #73521F;
+        }
+
+    /* Клиент продолжает работу */
+
+    .stage-card[data-stage="Continued"] {
+        border-left-color: #4F7957;
+    }
+
+        .stage-card[data-stage="Continued"] > strong {
+            background-color: #D9EAD8;
+            color: #315739;
+        }
+
+    /* Клиент отказался от продолжения */
+
+    .stage-card[data-stage="Declined"] {
+        border-left-color: #918B83;
+    }
+
+        .stage-card[data-stage="Declined"] > strong {
+            background-color: #E5E2DE;
+            color: #514D47;
+        }
+
+    /* Ссылка на тестирование */
+
+    .stage-card a {
+        display: inline-block;
+        margin-top: 16px;
+        color: #504334;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+
+/* Кнопки принятия решения */
+
+.stage-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 20px;
+}
+
+    .stage-actions button {
+        padding: 14px 24px;
+        border-radius: 16px;
+        font-size: 1rem;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+        .stage-actions button:first-child {
+            background-color: #665A4C;
+            border: 2px solid #665A4C;
+            color: #FFFFFF;
+        }
+
+            .stage-actions button:first-child:hover {
+                background-color: #514638;
+            }
+
+        .stage-actions button:last-child {
+            background-color: transparent;
+            border: 2px solid #665A4C;
+            color: #4A4238;
+        }
+
+            .stage-actions button:last-child:hover {
+                background-color: #E5DCD0;
+            }
+
+        .stage-actions button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+.stage-card [role="status"]:not(:empty) {
+    margin-top: 16px;
+    font-weight: 600;
+}
+
+/* Адаптация под мобильные устройства */
+
+@media (max-width: 768px) {
+    .stage-card {
+        padding: 20px;
+        border-radius: 18px;
+        margin-bottom: 18px;
+    }
+
+        .stage-card h2 {
+            font-size: 1.2rem;
+        }
+
+        .stage-card > strong {
+            font-size: 0.95rem;
+        }
+
+    .stage-actions {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+        .stage-actions button {
+            width: 100%;
+            box-sizing: border-box;
+        }
+}
+
+@media (max-width: 480px) {
+    .stage-card {
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+        .stage-card p {
+            font-size: 0.95rem;
+        }
+
+        .stage-card > strong {
+            padding: 8px 12px;
+        }
+
+    .stage-actions button {
+        font-size: 0.95rem;
+        padding: 13px 16px;
+    }
+}

@@ -132,6 +132,10 @@ internal sealed class TestingService
             .CreateDbContextAsync()
             .ConfigureAwait(false);
 
+        await using var transaction = await context.Database
+            .BeginTransactionAsync()
+            .ConfigureAwait(false);
+
         var created = DateTime.Now;
 
         // Сохраняем результаты всех этапов
@@ -147,10 +151,20 @@ internal sealed class TestingService
             });
         }
 
-        // Удаляем незавершённое тестирование
-        // только для авторизованного пользователя
         if (userId.HasValue)
         {
+            // B08. Обновляем статус клиента после диагностики
+            await context.Users
+                .Where(u => u.Id == userId.Value
+                    && u.Role.Name == "Client"
+                    && u.ClientStatus == "Registered")
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(
+                        u => u.ClientStatus,
+                        "TestCompleted"))
+                .ConfigureAwait(false);
+
+            // Удаляем незавершённое тестирование
             var progress = await context.TestProgress
                 .FirstOrDefaultAsync(p => p.UserId == userId.Value)
                 .ConfigureAwait(false);
@@ -161,8 +175,11 @@ internal sealed class TestingService
             }
         }
 
-        // Сохраняем все изменения одновременно
+        // Сохраняем изменения
         await context.SaveChangesAsync()
+            .ConfigureAwait(false);
+
+        await transaction.CommitAsync()
             .ConfigureAwait(false);
     }
 }

@@ -77,6 +77,83 @@
             }
             else
             {
+                <!-- B08. Этап работы с клиентом -->
+                @if (activeTab == "profile" && isClient)
+                {
+                    <section class="stage-card" data-stage="@clientStatus">
+
+                        <h2>Ваш этап работы</h2>
+
+                        <strong>@StageName(clientStatus)</strong>
+
+                        @switch (clientStatus)
+                        {
+                            case "Registered":
+                                <p>
+                                    Вы можете пройти тестирование или обсудить
+                                    свой запрос с психологом.
+                                </p>
+
+                                <a href="/testing">
+                                    Перейти к тестированию
+                                </a>
+                                break;
+
+                            case "TestCompleted":
+                                <p>
+                                    Результаты доступны в разделе «Статистика тестов».
+                                </p>
+                                break;
+
+                            case "TrialScheduled":
+                                <p>
+                                    Дата и время встречи указаны
+                                    в разделе «Расписание / Запись».
+                                </p>
+                                break;
+
+                            case "TrialCompleted":
+                                <p>
+                                    Хотите продолжить работу с психологом?
+                                    Ответ можно отправить один раз.
+                                </p>
+
+                                <div class="stage-actions">
+
+                                    <button type="button"
+                                            disabled="@deciding"
+                                            @onclick="() => Decide(true)">
+                                        Да, хочу продолжить
+                                    </button>
+
+                                    <button type="button"
+                                            disabled="@deciding"
+                                            @onclick="() => Decide(false)">
+                                        Нет, спасибо
+                                    </button>
+
+                                </div>
+                                break;
+
+                            case "Continued":
+                                <p>
+                                    Вы можете выбрать время следующей
+                                    консультации в расписании.
+                                </p>
+                                break;
+
+                            case "Declined":
+                                <p>
+                                    Если передумаете, вы можете
+                                    связаться с психологом.
+                                </p>
+                                break;
+                        }
+
+                        <div role="status">@decisionMessage</div>
+
+                    </section>
+                }
                 @if (activeTab == "profile")
                 {
                     <section class="account-card">
@@ -492,6 +569,28 @@
 
                         @if (isPsychologist && selectedClientId.HasValue && !isRescheduling)
                         {
+                            <!-- B08. Выбор типа консультации -->
+
+                            <div class="mb-3">
+                                <label for="appointmentType" class="form-label">
+                                    Тип консультации
+                                </label>
+
+                                <select id="appointmentType"
+                                        class="form-control"
+                                        @bind="isTrialAppointment"
+                                        disabled="@isBooking">
+
+                                    <option value="false">
+                                        Обычная консультация
+                                    </option>
+
+                                    <option value="true">
+                                        Пробная консультация
+                                    </option>
+
+                                </select>
+                            </div>
                             <button type="button"
                                     class="btn-save"
                                     @onclick="AssignAppointmentSlot"
@@ -585,8 +684,26 @@
                                             <span>
                                                 🕒 @a.AppointmentDate.ToString("HH:mm")
                                                 — @AppointmentPerson(a)
+                                                — @(a.IsTrial ? "Пробная" : "Обычная")
                                                 (@StatusText(a.Status))
+                                                @if (isPsychologist &&
+                                                                            a.IsTrial &&
+                                                                            a.Status == "Completed")
+                                                {
+                                                    <span>
+                                                        · @StageName(a.User.ClientStatus)
+                                                    </span>
+                                                }
                                             </span>
+                                            @if (isPsychologist && a.PsychologistId == currentUserId
+                                                      && a.Status == "Confirmed" && a.AppointmentDate <= DateTime.Now)
+                                            {
+                                                <button type="button" class="btn-save"
+                                                disabled="@isBooking"
+                                                @onclick="() => CompleteAppointment(a)">
+                                                    Подтвердить проведение
+                                                </button>
+                                            }
                                             @if (CanReschedule(a))
                                             {
                                                 <button type="button"
@@ -810,6 +927,8 @@
 
 @code {
     private string activeTab = "profile";
+    // B08. Тип назначаемой консультации
+    private bool isTrialAppointment = false;
     [SupplyParameterFromQuery(Name = "deleteError")]
     private string? DeleteError { get; set; }
     [SupplyParameterFromQuery(Name = "tab")]
@@ -830,6 +949,12 @@
 
     private bool isLoading = true;
     private bool isSaving;
+    // B08. Текущий статус клиента
+    private string clientStatus = string.Empty;
+
+    // Состояние сохранения решения
+    private bool deciding;
+    private string? decisionMessage;
     private bool isUserLoaded;
 
     private string? errorMessage;
@@ -929,6 +1054,8 @@
             }
 
             currentUserRole = user.Role?.Name ?? string.Empty;
+            // B08. Загрузка текущего этапа работы
+            clientStatus = user.ClientStatus;
             // Переход к форме записи после тестирования
             if (RequestedTab == "schedule" && isClient)
             {
@@ -1138,6 +1265,18 @@
             return;
 
         activeTab = tabName;
+        // B08. Обновление информации при смене вкладки
+        decisionMessage = null;
+
+        if (tabName == "profile" && isClient)
+        {
+            await RefreshStage();
+        }
+
+        if (tabName == "schedule" && isPsychologist)
+        {
+            await LoadAppointments();
+        }
         errorMessage = null;
         successMessage = null;
         bookingMessage = null;
@@ -1522,9 +1661,10 @@
                 .GetAuthenticationStateAsync();
 
             string? error = await AppointmentService.AssignAppointmentAsync(
-                authState.User,
-                selectedClientId.Value,
-                selectedAppointmentDate);
+    authState.User,
+    selectedClientId.Value,
+    selectedAppointmentDate,
+    isTrialAppointment);
 
             if (error != null)
             {
@@ -1546,6 +1686,7 @@
 
             selectedClientId = null;
             selectedHour = 0;
+            isTrialAppointment = false;
 
             await LoadAppointments();
         }
@@ -1663,6 +1804,23 @@
         "Deleted" => "Удалена",
         _ => status
     };
+    // B08. Отображение этапов работы с клиентом
+    private static string StageName(string status) => status switch
+    {
+        "Registered" => "Регистрация завершена",
+
+        "TestCompleted" => "Диагностика пройдена",
+
+        "TrialScheduled" => "Пробная встреча назначена",
+
+        "TrialCompleted" => "Пробная встреча проведена",
+
+        "Continued" => "Решение принято — продолжить работу",
+
+        "Declined" => "Решение принято — не продолжать работу",
+
+        _ => "Статус недоступен"
+    };
 
     private static string StatusText(string status) => status switch
     {
@@ -1687,6 +1845,127 @@
             && appointment.AppointmentDate > now
             && (isPsychologist || (isClient
                 && appointment.AppointmentDate >= now.AddMinutes(ClientCancellationLimitMinutes)));
+    }
+    // B08. Сохранение решения после пробной встречи
+    private async Task Decide(bool stay)
+    {
+        if (!isClient || deciding ||
+            clientStatus != "TrialCompleted")
+            return;
+
+        deciding = true;
+        decisionMessage = null;
+
+        try
+        {
+            await using var db =
+                await DbFactory.CreateDbContextAsync();
+
+            // Определяем решение клиента
+            var next = stay ? "Continued" : "Declined";
+
+            // Обновляем статус только текущего клиента
+            var changed = await db.Users
+                .Where(u => u.Id == currentUserId
+                    && u.Role.Name == "Client"
+                    && u.ClientStatus == "TrialCompleted")
+                .ExecuteUpdateAsync(set => set
+                    .SetProperty(u => u.ClientStatus, next));
+
+            if (changed == 1)
+            {
+                clientStatus = next;
+                decisionMessage = "Ваш ответ сохранён.";
+            }
+            else
+            {
+                await RefreshStage();
+
+                decisionMessage =
+                    "Статус изменился. Новый ответ не записан.";
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(
+                ex,
+                "Ошибка сохранения решения клиента");
+
+            decisionMessage =
+                "Не удалось подтвердить сохранение. Обновите страницу.";
+        }
+        finally
+        {
+            deciding = false;
+        }
+    }
+    // B08. Получение актуального статуса клиента
+    private async Task RefreshStage()
+    {
+        await using var db =
+            await DbFactory.CreateDbContextAsync();
+
+        clientStatus = await db.Users
+            .Where(u => u.Id == currentUserId)
+            .Select(u => u.ClientStatus)
+            .SingleOrDefaultAsync() ?? string.Empty;
+    }
+    private async Task CompleteAppointment(Appointment item)
+    {
+        if (!isPsychologist || isBooking) return;
+        isBooking = true;
+        isBookingSuccess = false;
+        bookingMessage = string.Empty;
+        try
+        {
+            await using var db = await DbFactory.CreateDbContextAsync();
+            await using var tx = await db.Database.BeginTransactionAsync();
+            var now = DateTime.Now;
+
+            int changed = await db.Appointments
+                .Where(a => a.Id == item.Id && a.PsychologistId == currentUserId
+                    && a.Psychologist.Role.Name == "Psychologist"
+                    && a.UserId == item.UserId && a.IsTrial == item.IsTrial
+                    && a.Status == "Confirmed" && a.AppointmentDate == item.AppointmentDate
+                    && a.AppointmentDate <= now)
+                .ExecuteUpdateAsync(set => set.SetProperty(a => a.Status, "Completed"));
+
+            if (changed != 1)
+            {
+                bookingMessage = "Запись изменилась или встреча ещё не началась. Обновите страницу.";
+                return;
+            }
+
+            if (item.IsTrial)
+            {
+                int updated = await db.Users
+                    .Where(u => u.Id == item.UserId && u.Role.Name == "Client"
+                        && u.ClientStatus == "TrialScheduled")
+                    .ExecuteUpdateAsync(set => set.SetProperty(
+                        u => u.ClientStatus, "TrialCompleted"));
+
+                if (updated != 1)
+                {
+                    bookingMessage = "Статус клиента изменился. Встреча не отмечена как проведённая.";
+                    return;
+                }
+            }
+
+            await tx.CommitAsync();
+            isBookingSuccess = true;
+            bookingMessage = "Проведение консультации подтверждено.";
+            await LoadAppointments();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Ошибка при завершении встречи {Id}", item.Id);
+            bookingMessage = "Обновите страницу и проверьте статус встречи.";
+            isBookingSuccess = false;
+        }
+        finally
+        {
+            isBooking = false;
+        }
     }
 
     private async Task CancelAppointment(int appointmentId)
@@ -1731,9 +2010,46 @@
 
             string appointmentDate = appt.AppointmentDate.ToString("dd.MM.yyyy HH:mm");
 
-            appt.Status = "Canceled";
+            await using (var tx = await db.Database.BeginTransactionAsync())
+            {
+                var cutoff = DateTime.Now;
+                var limit = cutoff.AddMinutes(ClientCancellationLimitMinutes);
+                int changed = await db.Appointments
+                    .Where(a => a.Id == appt.Id && a.Status == "Confirmed"
+                        && a.AppointmentDate == appt.AppointmentDate
+                        && a.AppointmentDate > cutoff && a.IsTrial == appt.IsTrial
+                        && a.UserId == appt.UserId && a.PsychologistId == appt.PsychologistId
+                        && ((isClient && a.UserId == currentUserId && a.AppointmentDate >= limit)
+                            || (isPsychologist && a.PsychologistId == currentUserId)))
+                    .ExecuteUpdateAsync(set => set.SetProperty(a => a.Status, "Canceled"));
 
-            await db.SaveChangesAsync();
+                if (changed != 1)
+                {
+                    isBookingSuccess = false;
+                    bookingMessage = "Запись уже изменилась или срок отмены истёк.";
+                    return;
+                }
+
+                if (appt.IsTrial)
+                {
+                    int updated = await db.Users
+                        .Where(u => u.Id == appt.UserId && u.Role.Name == "Client"
+                            && u.ClientStatus == "TrialScheduled")
+                        .ExecuteUpdateAsync(set => set.SetProperty(
+                            u => u.ClientStatus,
+                            u => db.TestResults.Any(r => r.UserId == u.Id)
+                                ? "TestCompleted" : "Registered"));
+
+                    if (updated != 1)
+                    {
+                        isBookingSuccess = false;
+                        bookingMessage = "Статус клиента изменился. Отмена не выполнена.";
+                        return;
+                    }
+                }
+
+                await tx.CommitAsync();
+            }
             await RefreshAvailableHoursAsync();
 
             if (isClient)
