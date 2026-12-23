@@ -41,6 +41,16 @@
                         Расписание / Запись
                     </button>
                 </li>
+                @if (isPsychologist)
+                {
+                    <li>
+                        <button type="button"
+                                class="@(activeTab == "requests" ? "sidebar-link active" : "sidebar-link")"
+                                @onclick='() => ChangeTab("requests")'>
+                            Заявки
+                        </button>
+                    </li>
+                }
             </ul>
 
             <div class="sidebar-footer mt-auto pt-4">
@@ -487,6 +497,169 @@
                         }
                     </section>
                 }
+                @if (activeTab == "requests" && isPsychologist)
+                {
+                    <section class="account-card">
+
+                        <h2 class="account-title">Заявки клиентов</h2>
+
+                        @if (isLoadingRequests)
+                        {
+                            <p class="requests-info">Загрузка заявок...</p>
+                        }
+                        else if (requestsError is not null)
+                        {
+                            <p class="requests-error">@requestsError</p>
+                        }
+                        else
+                        {
+                            @if (!string.IsNullOrWhiteSpace(requestActionError))
+                            {
+                                <p class="requests-error">
+                                    @requestActionError
+                                </p>
+                            }
+
+                            <div class="requests-filters">
+
+                                <button type="button"
+                                        class="request-filter"
+                                        aria-pressed="@(requestFilter == "New" ? "true" : "false")"
+                                        @onclick='() => ChangeRequestFilter("New")'>
+                                    Новые (@newRequestsCount)
+                                </button>
+
+                                <button type="button"
+                                        class="request-filter"
+                                        aria-pressed="@(requestFilter == "Processed" ? "true" : "false")"
+                                        @onclick='() => ChangeRequestFilter("Processed")'>
+                                    Обработанные
+                                </button>
+
+                                <button type="button"
+                                        class="request-filter"
+                                        aria-pressed="@(requestFilter == "All" ? "true" : "false")"
+                                        @onclick='() => ChangeRequestFilter("All")'>
+                                    Все
+                                </button>
+
+                            </div>
+
+                            @if (!filteredRequests.Any())
+                            {
+                                <p class="requests-info">
+                                    Нет заявок для отображения.
+                                </p>
+                            }
+                            else
+                            {
+                                @foreach (var request in filteredRequests)
+                                {
+                                    <div class="request-card" @key="request.Id">
+
+                                        <div class="request-header">
+
+                                            <h4 class="request-name">
+                                                @request.Name
+                                            </h4>
+
+                                            <span class="request-status"
+                                                  data-status="@request.Status">
+                                                @RequestStatusText(request.Status)
+                                            </span>
+
+                                        </div>
+
+                                        <p class="request-service">
+                                            @(request.Service ?? "Пока не определился с выбором")
+                                        </p>
+
+                                        <p class="request-contact">
+                                            <strong>Контакт:</strong> @request.Contact
+                                        </p>
+
+                                        <p class="request-date">
+                                            <strong>Дата:</strong>
+                                            @request.TimeCreated.ToString("dd.MM.yyyy HH:mm")
+                                        </p>
+
+                                        <p class="request-message">@request.Message</p>
+
+                                        @if (request.Status == "PossibleDuplicate"
+                                                            && request.DuplicateOfId.HasValue)
+                                        {
+                                            <p class="request-duplicate">
+                                                Возможный дубль заявки №@request.DuplicateOfId
+                                            </p>
+                                        }
+
+                                        <small class="request-number">
+                                            Заявка №@request.Id
+                                        </small>
+
+                                        <div class="request-actions">
+
+                                            @if (request.Status == "New")
+                                            {
+                                                <button type="button"
+                                                        class="request-action request-process"
+                                                        disabled="@isUpdatingRequest"
+                                                        @onclick='() => UpdateRequestStatus(request.Id, "Processed")'>
+                                                    Отметить обработанной
+                                                </button>
+                                            }
+
+                                            @if (request.Status == "PossibleDuplicate")
+                                            {
+                                                @if (requestToDeleteId == request.Id)
+                                                {
+                                                    <div class="request-confirm">
+
+                                                        <p>Вы действительно хотите удалить эту заявку?</p>
+
+                                                        <button type="button"
+                                                                class="request-action request-delete"
+                                                                disabled="@isUpdatingRequest"
+                                                                @onclick='() => UpdateRequestStatus(request.Id, "Deleted")'>
+                                                            Удалить
+                                                        </button>
+
+                                                        <button type="button"
+                                                                class="request-action request-keep"
+                                                                disabled="@isUpdatingRequest"
+                                                                @onclick="() => requestToDeleteId = null">
+                                                            Отмена
+                                                        </button>
+
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <button type="button"
+                                                            class="request-action request-delete"
+                                                            disabled="@isUpdatingRequest"
+                                                            @onclick="() => requestToDeleteId = request.Id">
+                                                        Удалить дубль
+                                                    </button>
+
+                                                    <button type="button"
+                                                            class="request-action request-keep"
+                                                            disabled="@isUpdatingRequest"
+                                                            @onclick='() => UpdateRequestStatus(request.Id, "New")'>
+                                                        Оставить заявку
+                                                    </button>
+                                                }
+                                            }
+
+                                        </div>
+
+                                    </div>
+                                }
+                            }
+                        }
+
+                    </section>
+                }
             }
         </main>
     </div>
@@ -514,6 +687,30 @@
     private string? successMessage;
 
     private List<TestResult> testResults = new();
+
+    private List<ContactRequest> contactRequests = new();
+    private string requestFilter = "New";
+    private bool isLoadingRequests;
+    private string? requestsError;
+
+    private int? requestToDeleteId;
+    private bool isUpdatingRequest;
+    private string? requestActionError;
+
+    private IEnumerable<ContactRequest> filteredRequests =>
+        requestFilter switch
+        {
+            "New" => contactRequests.Where(r =>
+                r.Status == "New" || r.Status == "PossibleDuplicate"),
+
+            "Processed" => contactRequests.Where(r =>
+                r.Status == "Processed"),
+
+            _ => contactRequests
+        };
+
+    private int newRequestsCount => contactRequests.Count(r =>
+        r.Status == "New" || r.Status == "PossibleDuplicate");
 
     private List<ClientOption> clients = new();
     private int? selectedClientId;
@@ -671,12 +868,114 @@
         }
     }
 
-    private void ChangeTab(string tabName)
+    // Загрузка заявок клиентов
+    private async Task LoadContactRequests()
     {
+        if (!isPsychologist || isLoadingRequests)
+            return;
+
+        isLoadingRequests = true;
+        requestsError = null;
+        contactRequests.Clear();
+
+        try
+        {
+            await using var db = await DbFactory.CreateDbContextAsync();
+
+            bool hasAccess = await db.Users
+                .AnyAsync(u => u.Id == currentUserId &&
+                               u.Role.Name == "Psychologist");
+
+            if (!hasAccess)
+            {
+                requestsError = "Нет доступа к заявкам.";
+                return;
+            }
+
+            contactRequests = await db.ContactRequests
+                .AsNoTracking()
+                .Where(r => r.Status != "Deleted")
+                .OrderByDescending(r => r.TimeCreated)
+                .ThenByDescending(r => r.Id)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Ошибка загрузки заявок клиентов");
+
+            requestsError = "Не удалось загрузить заявки. Попробуйте позже.";
+        }
+        finally
+        {
+            isLoadingRequests = false;
+        }
+    }
+
+    private async Task UpdateRequestStatus(int requestId, string newStatus)
+    {
+        if (!isPsychologist || isUpdatingRequest || isLoadingRequests)
+            return;
+
+        if (newStatus is not ("New" or "Processed" or "Deleted") ||
+            (newStatus == "Deleted" && requestToDeleteId != requestId))
+            return;
+
+        isUpdatingRequest = true;
+        requestActionError = null;
+
+        try
+        {
+            await using var db = await DbFactory.CreateDbContextAsync();
+
+            var currentStatus = newStatus == "Processed" ? "New" : "PossibleDuplicate";
+
+            int updated = await db.ContactRequests
+                .Where(r => r.Id == requestId && r.Status == currentStatus &&
+                    db.Users.Any(u => u.Id == currentUserId && u.Role.Name == "Psychologist"))
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(r => r.Status, newStatus)
+                    .SetProperty(r => r.DuplicateOfId,
+                        r => newStatus == "New" ? (int?)null : r.DuplicateOfId));
+
+            if (updated == 0)
+                requestActionError = "Заявка уже изменена или нет прав доступа.";
+
+            requestToDeleteId = null;
+            await LoadContactRequests();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Ошибка изменения заявки {Id}", requestId);
+            requestActionError = "Не удалось изменить статус заявки.";
+        }
+        finally
+        {
+            isUpdatingRequest = false;
+        }
+    }
+
+    private async Task ChangeTab(string tabName)
+    {
+        if (tabName == "requests" && !isPsychologist)
+            return;
+
         activeTab = tabName;
         errorMessage = null;
         successMessage = null;
         bookingMessage = null;
+
+        if (tabName == "requests")
+        {
+            ChangeRequestFilter("New");
+            await LoadContactRequests();
+        }
+    }
+
+    private void ChangeRequestFilter(string filter)
+    {
+        requestFilter = filter;
+        requestToDeleteId = null;
+        requestActionError = null;
     }
 
     private int GetMaxScore(TestResult result)
@@ -1097,6 +1396,16 @@
         var name = $"{a.Psychologist?.Name} {a.Psychologist?.Surname}".Trim();
         return string.IsNullOrWhiteSpace(name) ? $"Психолог №{a.PsychologistId}" : name;
     }
+
+    // Отображение статусов заявок на русском языке
+    private static string RequestStatusText(string status) => status switch
+    {
+        "New" => "Новая",
+        "PossibleDuplicate" => "Возможный дубль",
+        "Processed" => "Обработана",
+        "Deleted" => "Удалена",
+        _ => status
+    };
 
     private static string StatusText(string status) => status switch
     {

@@ -625,6 +625,278 @@
         white-space: normal;
     }
 }
+
+/* Вкладка заявок */
+
+.requests-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.request-filter {
+    background: transparent;
+    color: #665A4C;
+    border: 1px solid #665A4C;
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+    .request-filter:hover {
+        background: #E0D7C9;
+    }
+
+    .request-filter[aria-pressed="true"] {
+        background: #665A4C;
+        color: #FFFFFF;
+    }
+
+/* Карточка заявки */
+
+.request-card {
+    background: #E0D7C9;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 16px;
+    color: #2D2925;
+    overflow-wrap: anywhere;
+}
+
+    .request-card:last-child {
+        margin-bottom: 0;
+    }
+
+.request-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.request-name {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.request-service {
+    font-size: 0.95rem;
+    color: #665A4C;
+    font-weight: 500;
+    margin: 4px 0 18px;
+}
+
+.request-contact {
+    margin-bottom: 5px;
+}
+
+.request-date {
+    margin-bottom: 16px;
+}
+
+.request-message {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-bottom: 16px;
+    line-height: 1.5;
+}
+
+.request-number {
+    display: block;
+    color: #665A4C;
+    font-size: 0.85rem;
+}
+
+/* Статусы заявок */
+
+.request-status {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: #D5CCBF;
+    color: #493F34;
+}
+
+    .request-status[data-status="New"] {
+        background: #CBD8E5;
+        color: #294866;
+    }
+
+    .request-status[data-status="PossibleDuplicate"] {
+        background: #F1D5A2;
+        color: #704500;
+    }
+
+    .request-status[data-status="Processed"] {
+        background: #C9D8C3;
+        color: #31582E;
+    }
+
+/* Сообщения */
+
+.request-duplicate {
+    color: #8A2B2B;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.requests-info {
+    text-align: center;
+    color: #51473C;
+    margin: 20px 0;
+}
+
+.requests-error {
+    color: #8A2B2B;
+    font-weight: 600;
+    text-align: center;
+    margin: 20px 0;
+}
+
+/* Кнопки управления заявками */
+
+.request-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+    .request-actions:not(:empty) {
+        margin-top: 16px;
+    }
+
+.request-action {
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+/* Отметить обработанной */
+
+.request-process {
+    background: #665A4C;
+    border: 1px solid #665A4C;
+    color: #FFFFFF;
+}
+
+    .request-process:hover {
+        background: #51473C;
+    }
+
+/* Удалить дубль */
+
+.request-delete {
+    background: transparent;
+    border: 1px solid #8A2B2B;
+    color: #8A2B2B;
+}
+
+    .request-delete:hover {
+        background: #8A2B2B;
+        color: #FFFFFF;
+    }
+
+/* Оставить заявку */
+
+.request-keep {
+    background: transparent;
+    border: 1px solid #665A4C;
+    color: #665A4C;
+}
+
+    .request-keep:hover {
+        background: #665A4C;
+        color: #FFFFFF;
+    }
+
+/* Подтверждение удаления */
+
+.request-confirm {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+    .request-confirm p {
+        width: 100%;
+        margin: 0;
+        color: #8A2B2B;
+        font-weight: 600;
+    }
+
+.request-action:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Мобильные устройства */
+
+@media (max-width: 480px) {
+
+    .request-action {
+        width: 100%;
+        min-height: 40px;
+    }
+
+    .request-confirm {
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .requests-filters {
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .request-filter {
+        flex: 1;
+        padding: 8px 12px;
+        font-size: 0.9rem;
+    }
+
+    .request-card {
+        padding: 16px;
+    }
+
+    .request-name {
+        font-size: 1.1rem;
+    }
+
+    .request-service {
+        margin-bottom: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .request-card {
+        padding: 12px;
+    }
+
+    .request-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .request-filter {
+        padding: 8px 10px;
+        font-size: 0.85rem;
+    }
+}
 /* Компактные мобильные устройства */
 @media (max-width: 480px) {
 
