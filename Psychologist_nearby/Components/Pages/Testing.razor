@@ -1,10 +1,13 @@
 @page "/testing"
+@using System.Text.Json
 @using Psychologist_nearby.Data
 @using System.Security.Claims
+@using Microsoft.Extensions.Logging
 @using Microsoft.AspNetCore.Components.Authorization
 
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject TestingService TestService
+@inject Microsoft.Extensions.Logging.ILogger<Testing> Logger
 @inject IScoreInterpreter ScoreInterpreter
 
 <PageTitle>Тестирование</PageTitle>
@@ -13,6 +16,14 @@
     @if (tests == null)
     {
         <div class="loading">Загрузка тестов из базы данных...</div>
+    }
+    else if (tests.Count == 0 ||
+    tests.Any(t => t.Questions.Count == 0 ||
+    t.Answers.Count == 0))
+    {
+        <div class="loading">
+            Тестирование временно недоступно.
+        </div>
     }
     else if (!isStarted)
     {
@@ -23,14 +34,48 @@
                 <div class="testing-image-wrapper">
                     <img src="Images/hands.jpg" alt="Иллюстрация" class="testing-image" />
                 </div>
-                <button @onclick="StartTesting" class="btn-start-test">
-                    начать тестирование
-                </button>
+                @if (loadFailed)
+                {
+                    <p role="alert">Не удалось загрузить прогресс. Обновите страницу.</p>
+                }
+                else if (pending is not null && !invalidProgress)
+                {
+                    <p>Вы ответили на @pending.AnsweredQuestions из @TotalQuestionsCount вопросов.</p>
+                    <button class="btn-start-test" @onclick="Resume">
+                        Продолжить тестирование
+                    </button>
+                }
+                else
+                {
+                    @if (invalidProgress)
+                    {
+                        <p role="alert">
+                            Сохранённые ответы не подходят к текущим вопросам.
+                            Первый новый ответ заменит прежний прогресс.
+                        </p>
+                    }
+                    <button class="btn-start-test" @onclick="StartTesting">
+                        Начать тестирование
+                    </button>
+                }
             </div>
             <div class="testing-right-col">
                 <h2 class="testing-description">
                     Расширенная диагностика по всем уровням треугольника нейроинтеграции
                 </h2>
+                <div class="testing-stages">
+                    <div class="testing-stages-title">
+                        Количество этапов диагностики — @tests.Count
+                    </div>
+
+                    @for (int i = 0; i < tests.Count; i++)
+                    {
+                        <div class="testing-stage-item">
+                            <span>Этап @(i + 1)</span>
+                            <span>Вопросов — @tests[i].Questions.Count</span>
+                        </div>
+                    }
+                </div>
                 <div class="testing-info-row">
                     <div class="testing-info-block text-left">
                         <div class="testing-info-label">на прохождение</div>
@@ -48,8 +93,24 @@
     {
         <!-- Экран прохождения вопросов -->
         <div class="quiz-card">
-            <div class="quiz-progress-bar">
-                <div class="quiz-progress-fill" style="width: @(ProgressPercentage)%"></div>
+            <div class="quiz-progress-info">
+                <span>
+                    Этап @(currentTestIndex + 1) из @tests.Count
+                </span>
+                <span>
+                    Пройдено @Math.Round(ProgressPercentage)%
+                </span>
+            </div>
+
+            <div class="quiz-progress-bar"
+                 role="progressbar"
+                 aria-label="Общий прогресс диагностики"
+                 aria-valuenow="@Math.Round(ProgressPercentage)"
+                 aria-valuemin="0"
+                 aria-valuemax="100">
+                <div class="quiz-progress-fill"
+                     style="width: @(ProgressPercentage.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%">
+                </div>
             </div>
 
             <div class="quiz-header">
@@ -68,14 +129,48 @@
                 }
             </div>
 
-            <div class="quiz-options">
+            @{
+                var position = (currentTestIndex, currentQuestionIndex);
+            }
+
+            <div class="quiz-options" @key="position">
                 @foreach (var answer in CurrentTest.Answers)
                 {
-                    <button class="option-btn" @onclick="() => SelectAnswer(answer.Score)">
+                    var selected = choices.TryGetValue(position, out var saved)
+                    && saved.Id == answer.Id;
+
+                    <button type="button"
+                            class="option-btn @(selected ? "chosen" : "")"
+                            aria-pressed="@(selected ? "true" : "false")"
+                            disabled="@saving"
+                            @onclick="() => SelectAnswer(answer, position)">
                         @answer.AnswerText
                     </button>
                 }
             </div>
+
+            @if (currentTestIndex > 0 || currentQuestionIndex > 0)
+            {
+                <button type="button"
+                        class="quiz-back"
+                        disabled="@saving"
+                        @onclick="GoBack">
+                    ← Назад
+                </button>
+            }
+
+            @if (saving)
+            {
+                <p role="status">Сохраняем...</p>
+            }
+
+            @if (saveFailed)
+            {
+                <p role="alert">
+                    Не удалось подтвердить сохранение.
+                    Выберите ответ ещё раз, чтобы повторить попытку.
+                </p>
+            }
         </div>
     }
     else
@@ -93,28 +188,87 @@
                         <div class="score-badge">
                             Набрано баллов: <strong>@res.Value</strong> из @GetMaxScore(res.Key)
                         </div>
-                        <p class="status-text"><strong>Состояние:</strong> @interpretation.StatusText</p>
-                        @if (!string.IsNullOrEmpty(interpretation.RecommendationText))
+                        <div class="result-details">
+                            <strong>Результат тестирования</strong>
+                            <p class="status-text">
+                                @interpretation.StatusText
+                            </p>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(interpretation.RecommendationText)
+                                        && interpretation.RecommendationText != "-")
                         {
-                            <p class="recommendation-text"><strong>Рекомендация:</strong> @interpretation.RecommendationText</p>
+                            <div class="result-recommendation">
+                                <strong>Рекомендации</strong>
+                                <p class="recommendation-text">
+                                    @interpretation.RecommendationText
+                                </p>
+                            </div>
                         }
                     </div>
                 }
             </div>
+            <div class="diagnostic-notice">
+    <strong>Обратите внимание</strong>
 
-            <button class="btn-start-test restart-btn" @onclick="Restart">Пройти заново</button>
+    <p>
+        Результаты тестирования носят информационный характер,
+        не являются медицинским диагнозом и не заменяют
+        консультацию специалиста.
+    </p>
+</div>
+
+<div class="results-actions">
+    <AuthorizeView>
+        <Authorized Context="auth">
+            @if (auth.User.IsInRole("Client"))
+            {
+                <a href="/Account/PersonalAccount?tab=schedule"
+                   class="btn-consultation">
+                    Записаться на консультацию
+                </a>
+            }
+        </Authorized>
+
+        <NotAuthorized>
+            <a href="/Account/Login?ReturnUrl=%2FAccount%2FPersonalAccount%3Ftab%3Dschedule"
+               class="btn-consultation"
+               data-enhance-nav="false">
+                Записаться на консультацию
+            </a>
+        </NotAuthorized>
+    </AuthorizeView>
+
+    <button type="button"
+            class="btn-repeat-test"
+            @onclick="Restart">
+        Пройти заново
+    </button>
+</div>
         </div>
     }
 </div>
 
 @code {
     private List<Test>? tests;
+    private int? ownerId;
+    private TestProgress? pending;
+    private bool invalidProgress;
+    private bool loadFailed;
+    [SupplyParameterFromQuery(Name = "resume")]
+    private bool? ResumeRequested { get; set; }  
     private bool isStarted = false;
     private bool isCompleted = false;
 
     private int currentTestIndex = 0;
     private int currentQuestionIndex = 0;
-    private int currentScore = 0;
+    // Выбранные ответы для каждого этапа и вопроса
+    private readonly Dictionary<(int Stage, int Question), TestAnswer>
+        choices = new();
+
+    // Состояние сохранения результатов
+    private bool saving;
+    private bool saveFailed;
 
     private Dictionary<Test, int> testScores = new();
 
@@ -142,7 +296,81 @@
 
     protected override async Task OnInitializedAsync()
     {
+        try
+        {
+            ownerId = await GetCurrentUserIdAsync();
+            if (ownerId is int id)
+                pending = await TestService.GetProgressAsync(id);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Ошибка загрузки прогресса");
+            loadFailed = true;
+        }
+
         tests = await TestService.GetActiveTestsAsync();
+        if (pending is null) return;
+
+        invalidProgress = !RestoreChoices(pending);
+        if (!invalidProgress && ResumeRequested == true)
+            Resume();
+    }
+
+    private bool RestoreChoices(TestProgress progress)
+    {
+        if (tests is null || progress.TotalQuestions != TotalQuestionsCount ||
+            progress.CurrentTestIndex < 0 || progress.CurrentTestIndex >= tests.Count)
+            return false;
+
+        int stage = progress.CurrentTestIndex;
+        int question = progress.CurrentQuestionIndex;
+        if (question < 0 || question >= tests[stage].Questions.Count)
+            return false;
+
+        Dictionary<int, int>? ids;
+        try
+        {
+            ids = JsonSerializer.Deserialize<Dictionary<int, int>>(progress.AnswersJson);
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+
+        if (ids is null || ids.Count != progress.AnsweredQuestions ||
+            ids.Count >= TotalQuestionsCount) return false;
+
+        var restored = new Dictionary<(int, int), TestAnswer>();
+        for (int i = 0; i < tests.Count; i++)
+        {
+            var test = tests[i];
+            int j = 0;
+            foreach (var item in test.Questions)
+            {
+                if (ids.TryGetValue(item.Id, out int answerId))
+                {
+                    var answer = test.Answers.FirstOrDefault(a => a.Id == answerId);
+                    if (answer is null) return false;
+                    restored[(i, j)] = answer;
+                }
+                else if (i < stage || (i == stage && j < question))
+                    return false;
+                j++;
+            }
+        }
+
+        if (restored.Count != ids.Count) return false;
+        foreach (var entry in restored)
+            choices[entry.Key] = entry.Value;
+        return true;
+    }
+
+    private void Resume()
+    {
+        if (pending is null || invalidProgress) return;
+        currentTestIndex = pending.CurrentTestIndex;
+        currentQuestionIndex = pending.CurrentQuestionIndex;
+        isStarted = true;
     }
 
     private void StartTesting()
@@ -151,35 +379,124 @@
         isCompleted = false;
         currentTestIndex = 0;
         currentQuestionIndex = 0;
-        currentScore = 0;
+
+        choices.Clear();
         testScores.Clear();
+        saveFailed = false;
     }
 
-    private async Task SelectAnswer(int score)
+    // Возврат к предыдущему вопросу
+    
+    private async Task SavePositionAsync(int stage, int question)
     {
-        currentScore += score;
-        currentQuestionIndex++;
+        if (await GetCurrentUserIdAsync() != ownerId)
+            throw new InvalidOperationException("Учётная запись изменилась.");
 
-        if (TestScoreInterpreter.IsTestFinished(currentQuestionIndex, CurrentTest.Questions.Count))
+        if (ownerId is int id)
         {
-            testScores[CurrentTest] = currentScore;
+            var ids = choices.ToDictionary(
+                e => tests![e.Key.Stage].Questions.ElementAt(e.Key.Question).Id,
+                e => e.Value.Id);
+            await TestService.SaveProgressAsync(id, stage, question, TotalQuestionsCount, ids);
+        }
+        currentTestIndex = stage;
+        currentQuestionIndex = question;
+    }
 
-            var interp = ScoreInterpreter.Interpret(CurrentTest, currentScore);
+    private async Task GoBack()
+    {
+        if (saving || isCompleted || (currentTestIndex == 0 && currentQuestionIndex == 0))
+            return;
 
-            int? userId = await GetCurrentUserIdAsync();
-
-            await TestService.SaveResultAsync(CurrentTest.Id, currentScore, interp.StatusText, userId);
-
-            currentTestIndex++;
-            currentQuestionIndex = 0;
-            currentScore = 0;
-
-            if (currentTestIndex >= tests!.Count)
-            {
-                isCompleted = true;
-            }
+        saving = true;
+        saveFailed = false;
+        try
+        {
+            int stage = currentTestIndex;
+            int question = currentQuestionIndex - 1;
+            if (question < 0)
+                question = tests![--stage].Questions.Count - 1;
+            await SavePositionAsync(stage, question);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Ошибка сохранения позиции");
+            saveFailed = true;
+        }
+        finally
+        {
+            saving = false;
         }
     }
+
+    private async Task SelectAnswer(
+        TestAnswer answer, (int Stage, int Question) position)
+    {
+        if (saving || isCompleted ||
+            position != (currentTestIndex, currentQuestionIndex)) return;
+
+        saving = true;
+        saveFailed = false;
+        choices.TryGetValue(position, out var previous);
+        choices[position] = answer;
+        try
+        {
+            if (currentQuestionIndex + 1 < CurrentTest.Questions.Count)
+            {
+                await SavePositionAsync(currentTestIndex, currentQuestionIndex + 1);
+                return;
+            }
+            if (currentTestIndex + 1 < tests!.Count)
+            {
+                await SavePositionAsync(currentTestIndex + 1, 0);
+                return;
+            }
+
+            testScores.Clear();
+
+            var results = new List<(int TestId, int Score, string Status)>();
+
+            // Подсчитываем баллы каждого этапа
+            for (int i = 0; i < tests.Count; i++)
+            {
+                var test = tests[i];
+
+                int score = Enumerable.Range(0, test.Questions.Count)
+                    .Sum(q => choices[(i, q)].Score);
+
+                testScores[test] = score;
+
+                var interpretation = ScoreInterpreter.Interpret(test, score);
+
+                results.Add((
+                    test.Id,
+                    score,
+                    interpretation.StatusText
+                ));
+            }
+
+            // Сохраняем результаты всей диагностики
+            if (await GetCurrentUserIdAsync() != ownerId)
+                throw new InvalidOperationException("Учётная запись изменилась.");
+
+            await TestService.SaveDiagnosisAsync(results, ownerId);
+            pending = null;
+            invalidProgress = false;
+            isCompleted = true;
+        }
+        catch (Exception ex)
+        {
+            if (previous is null) choices.Remove(position);
+            else choices[position] = previous;
+            Logger.LogError(ex, "Ошибка сохранения ответа или результата");
+            saveFailed = true;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
 
     private void Restart()
     {

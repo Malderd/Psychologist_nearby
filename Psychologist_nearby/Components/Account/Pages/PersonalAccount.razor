@@ -1,4 +1,5 @@
 @page "/Account/PersonalAccount"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @rendermode InteractiveServer
 
 @using System.Security.Claims
@@ -152,6 +153,49 @@
                                 </button>
                             }
                         </EditForm>
+                        @if (isClient)
+                        {
+                            <div class="remove-account">
+                                <h3>Удаление аккаунта</h3>
+                                <p>Вы потеряете доступ к кабинету. Восстановить данные будет невозможно.</p>
+                                @if (DeleteError is not null)
+                                {
+                                    <p class="alert alert-danger" role="alert">
+                                        @(DeleteError == "password"
+                                                                ? "Не удалось подтвердить пароль. Проверьте его и повторите попытку."
+                                                                : "Не удалось подтвердить удаление. Обновите страницу и проверьте состояние аккаунта.")
+                    </p>
+                                        }
+                                <button type="button" class="remove-btn"
+                                        onclick="document.getElementById('deleteDialog').showModal()">
+                                    Удалить аккаунт
+                                </button>
+                                <dialog id="deleteDialog" aria-labelledby="deleteHeading">
+                                    <h3 id="deleteHeading">Удалить аккаунт навсегда?</h3>
+                                    <p>
+                                        Будут удалены профиль, отзывы, результаты и прогресс тестов,
+                                        а также все записи на консультации, включая будущие.
+                                    </p>
+                                    <form method="post" action="/Account/Delete">
+                                        <AntiforgeryToken />
+                                        <label for="deletePassword">Текущий пароль</label>
+                                        <input id="deletePassword" type="password" name="password"
+                                               autocomplete="current-password" required maxlength="1024" />
+                                        <label>
+                                            <input type="checkbox" name="confirm" value="yes" required />
+                                            Я понимаю, что восстановить данные невозможно
+                                        </label>
+                                        <div class="remove-actions">
+                                            <button type="button" autofocus
+                                                    onclick="this.form.reset(); this.closest('dialog').close()">
+                                                Отмена
+                                            </button>
+                                            <button type="submit" class="remove-btn">Удалить навсегда</button>
+                                        </div>
+                                    </form>
+                                </dialog>
+                            </div>
+                        }
                     </section>
                 }
 
@@ -162,9 +206,66 @@
                             @(isPsychologist
                                 ? "Статистика всех тестирований"
                                 : "Моя статистика тестирования")
-                        </h2> 
+                        </h2>
+                @if (isClient && unfinishedTest != null)
+                        {
+                            var progress = unfinishedTest.TotalQuestions > 0
+                            ? (int)Math.Round(
+                            (double)unfinishedTest.AnsweredQuestions
+                            / unfinishedTest.TotalQuestions * 100)
+                            : 0;
 
-                        @if (testResults.Count == 0)
+                            <article class="unfinished-test-card">
+
+                                <div class="unfinished-test-header">
+                                    <h3>Диагностика не завершена</h3>
+
+                                    <span class="unfinished-status">
+                                        В процессе
+                                    </span>
+                                </div>
+
+                                <p class="unfinished-date">
+                                    Дата начала:
+                                    @unfinishedTest.TimeCreated.ToString("dd.MM.yyyy")
+                                </p>
+
+                                <div class="unfinished-progress-info">
+                                    <span>
+                                        Пройдено вопросов:
+                                        @unfinishedTest.AnsweredQuestions
+                                        из @unfinishedTest.TotalQuestions
+                                    </span>
+
+                                    <strong>@progress%</strong>
+                                </div>
+
+                                <div class="unfinished-progress-bar"
+                                     role="progressbar"
+                                     aria-label="Прогресс диагностики"
+                                     aria-valuenow="@progress"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100">
+
+                                    <div class="unfinished-progress-fill"
+                                         style="width: @(progress)%">
+                                    </div>
+
+                                </div>
+
+                                <p class="unfinished-description">
+                                    Ваши ответы сохранены. Вы можете продолжить
+                                    тестирование с того места, на котором остановились.
+                                </p>
+
+                                <a href="/testing?resume=true"
+                                   class="continue-test-btn">
+                                    Продолжить тестирование
+                                </a>
+
+                            </article>
+                        }
+                        @if (testResults.Count == 0 && unfinishedTest == null)
                         {
                             <div class="statistics-empty">
                                 <p>
@@ -667,6 +768,10 @@
 
 @code {
     private string activeTab = "profile";
+    [SupplyParameterFromQuery(Name = "deleteError")]
+    private string? DeleteError { get; set; }
+    [SupplyParameterFromQuery(Name = "tab")]
+    private string? RequestedTab { get; set; }
 
     private int currentUserId;
     private string currentUserRole = string.Empty;
@@ -676,7 +781,9 @@
 
     private bool isClient =>
         currentUserRole == "Client";
-
+   
+    // Незавершённое тестирование пользователя
+    private TestProgress? unfinishedTest;
     private UserInput Input { get; set; } = new();
 
     private bool isLoading = true;
@@ -771,6 +878,11 @@
             }
 
             currentUserRole = user.Role?.Name ?? string.Empty;
+            // Переход к форме записи после тестирования
+            if (RequestedTab == "schedule" && isClient)
+            {
+                activeTab = "schedule";
+            }
 
             if (isPsychologist)
             {
@@ -807,6 +919,21 @@
             testResults = await testQuery
                  .OrderByDescending(r => r.TimeCreated)
                  .ToListAsync();
+            // Получение незавершённой диагностики клиента
+            if (isClient)
+            {
+                unfinishedTest = await db.TestProgress
+                    .AsNoTracking()
+                    .Where(p => p.UserId == currentUserId)
+                    .Select(p => new TestProgress
+                    {
+                        AnsweredQuestions = p.AnsweredQuestions,
+                        TotalQuestions = p.TotalQuestions,
+                        TimeCreated = p.TimeCreated,
+                        TimeUpdated = p.TimeUpdated
+                    })
+                    .FirstOrDefaultAsync();
+            }
 
             await LoadAppointments();
 
@@ -994,14 +1121,12 @@
         if (isSaving) return;
         if (!AuthValidator.IsNameValid(Input.Name))
         {
-            errorMessage = "Имя должно содержать только русские, английские буквы или быть пустым (до 20 символов)";
-            return;
+            errorMessage = "Имя может содержать только русские и английские буквы, пробелы и дефис. Максимальная длина — 150 символов."; return;
         }
 
         if (!AuthValidator.IsSurnameValid(Input.Surname))
         {
-            errorMessage = "Фамилия должна содержать только русские, английские буквы или быть пустым (до 200 символов)";
-            return;
+            errorMessage = "Фамилия может содержать только русские и английские буквы и дефис. Максимальная длина — 150 символов."; return;
         }
 
         if (!AuthValidator.IsPhoneValid(Input.Phone))

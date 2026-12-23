@@ -14,19 +14,38 @@
 @inject IConfiguration Configuration
 @inject ILogger<Home> Logger
 
-<PageTitle>Наталия Паэглис — Психолог</PageTitle>
+<PageTitle>Наталья Паэглис — Психолог</PageTitle>
 
 <div class="home-container">
 
     <div class="hero-section">
         <div class="hero-content">
+            @if (AccountDeleted == "true")
+            {
+                <p class="alert alert-success" role="status">Аккаунт удалён.</p>
+            }
+
             <h1 class="hero-title">Наталья Паэглис</h1>
-            <p class="hero-subtitle">Психолог</p>
-            <p>
-                <a href="#contacts" class="btn-primary">
-                    запись на бесплатную диагностическую сессию
-                </a>
+
+            <p class="hero-subtitle">
+                Психолог и нейротренер для женщин 40+
             </p>
+
+            <p class="hero-description">
+                Помогаю женщинам справиться с тревожностью,
+                эмоциональным выгоранием и ощущением потери себя.
+            </p>
+
+            <p class="hero-session-info">
+                Бесплатная диагностическая сессия · 60 минут
+            </p>
+
+            <a href="#contacts"
+               class="btn-primary"
+               @onclick="() => SelectService(Diagnostic)">
+                Записаться на сессию
+            </a>
+
         </div>
         <div class="hero-image-wrapper">
             <img src="Images/first.jpg" alt="Наталья Паэглис" class="hero-image">
@@ -49,19 +68,42 @@
                     </p>
                 </div>
 
-                <div class="about-block">
+                <div class="about-block about-biography">
+
                     <p class="about-text">
-                        Я психолог-консультант и нейротренер, веду частную практику. Работаю с женщинами, которые живут «правильную» жизнь, но потеряли в ней себя. Использую КПТ и методы нейроинтеграции: сначала снимаем тревогу и напряжение, потом выстраиваем новую опору.
-                        Сама я прошла путь, который знаком многим моим клиенткам. Была администратором в отеле, работала в энергетической компании, затем 12 лет в школе: учитель, руководитель методического объединения, классный руководитель. Имею 2 высших образования — экономическое и психолого-педагогическое.
-                        В какой-то момент поняла, что хочу помогать людям иначе, прошла 2 переподготовки гособразца и ушла в частную практику. Я знаю, что менять жизнь можно и после сорока, и не один раз.
+                        Я психолог-консультант и нейротренер, веду частную практику.
+                        Работаю с женщинами, которые живут «правильную» жизнь, но потеряли в ней себя.
+                        Использую КПТ и методы нейроинтеграции: сначала снимаем тревогу и напряжение, потом выстраиваем новую опору.
+                    </p>
+
+                    <p class="about-text">
+                        Сама я прошла путь, который знаком многим моим клиенткам.
+                        Была администратором в отеле, работала в энергетической компании, затем 12 лет в школе: учитель, руководитель методического объединения, классный руководитель.
+                        Имею 2 высших образования — экономическое и психолого-педагогическое.
+                    </p>
+
+                    <p class="about-text">
+                        В какой-то момент поняла, что хочу помогать людям иначе, прошла 2 переподготовки гособразца и ушла в частную практику.
+                        Я знаю, что менять жизнь можно и после сорока, и не один раз.
+                    </p>
+
+                    <p class="about-text">
                         Хорошо знаю, как возвращать себе ресурс и радость в обычной жизни, а не только на кушетке.
                     </p>
+
                 </div>
 
                 <div class="about-block">
-                    <p class="about-text about-subheading"><strong>Кому помогаю</strong></p>
+                    <p class="about-text about-subheading">
+                        <strong>Кому помогаю</strong>
+                    </p>
+
                     <p class="about-text">
-                        Женщинам 40+ в кризисе, выгорании и тревоге. Тем, кто устал делать всё для других и не умеет для себя, кому вроде бы нельзя жаловаться, но внутри уже страшно, что так будет всегда.
+                        Женщинам 40+ в кризисе, выгорании и тревоге.
+                        Тем, кто устал делать всё для других и не умеет для себя, кому вроде бы нельзя жаловаться, но внутри уже страшно, что так будет всегда.
+                    </p>
+
+                    <p class="about-text">
                         Хорошо знаю, как возвращать себе ресурс и радость в обычной жизни, а не только на кушетке.
                     </p>
                 </div>
@@ -232,7 +274,11 @@
                 <h3>Диагностическая сессия</h3>
                 <div class="price-value">Бесплатно</div>
                 <p class="price-desc">Знакомство, разбор вашего запроса и определение плана работы (20-30 минут).</p>
-                <a href="#contacts" class="btn-price">Записаться</a>
+                <a href="#contacts"
+                   class="btn-price"
+                   @onclick="() => SelectService(Diagnostic)">
+                    Записаться
+                </a>
             </div>
 
             <div class="price-card featured">
@@ -240,14 +286,22 @@
                 <h3>Индивидуальная консультация</h3>
                 <div class="price-value">2 700 ₽</div>
                 <p class="price-desc">Глубокая часовая онлайн-сессия (50-60 минут). Разбор вашей ситуации и техники самопомощи.</p>
-                <a href="#contacts" class="btn-price">Записаться</a>
+                <a href="#contacts"
+                   class="btn-price"
+                   @onclick="() => SelectService(Individual)">
+                    Записаться
+                </a>
             </div>
 
             <div class="price-card">
                 <h3>Пакет из 10 сессий</h3>
                 <div class="price-value">27 000 ₽</div>
                 <p class="price-desc">Комплексная динамическая работа.</p>
-                <a href="#contacts" class="btn-price">Записаться</a>
+                <a href="#contacts"
+                   class="btn-price"
+                   @onclick="() => SelectService(Package)">
+                    Записаться
+                </a>
             </div>
         </div>
     </div>
@@ -275,16 +329,39 @@
                     <EditForm Model="contactForm" OnValidSubmit="HandleSubmit">
                         <DataAnnotationsValidator />
 
-                        <div class="form-group">
-                            <input type="text" @bind="contactForm.Name" placeholder="Ваше имя" class="form-input" maxlength="100" />
-                            <ValidationMessage For="@(() => contactForm.Name)" />
-                        </div>
+                        <!-- Имя пользователя -->
+<div class="form-group">
+    <label for="contactName" class="contact-label">
+        Ваше имя
+    </label>
 
-                        <div class="form-group">
-                            <input type="text" @bind="contactForm.Contact" placeholder="Телефон или Telegram" class="form-input" maxlength="100" />
-                            <ValidationMessage For="@(() => contactForm.Contact)"/>
-                        </div>
+    <input id="contactName"
+           type="text"
+           @bind="contactForm.Name"
+           placeholder="Введите ваше имя"
+           class="form-input"
+           autocomplete="name"
+           maxlength="100" />
 
+    <ValidationMessage For="@(() => contactForm.Name)" />
+</div>
+
+<!-- Контактные данные -->
+<div class="form-group">
+    <label for="contactInfo" class="contact-label">
+        Телефон или Telegram
+    </label>
+
+    <input id="contactInfo"
+           type="text"
+           @bind="contactForm.Contact"
+           placeholder="Введите номер телефона или @@username"
+           class="form-input"
+           maxlength="100" />
+
+    <ValidationMessage For="@(() => contactForm.Contact)" />
+</div>
+                        <!-- Выбор услуги -->
                         <div class="form-group">
                             <label for="contactService" class="contact-label">
                                 Услуга
@@ -299,25 +376,35 @@
                                     Пока не определился с выбором
                                 </option>
 
-                                <option value="Диагностическая сессия">
-                                    Диагностическая сессия
+                                <option value="@Diagnostic">
+                                    @Diagnostic
                                 </option>
 
-                                <option value="Индивидуальная консультация">
-                                    Индивидуальная консультация
+                                <option value="@Individual">
+                                    @Individual
                                 </option>
 
-                                <option value="Пакет из 10 сессий">
-                                    Пакет из 10 сессий
+                                <option value="@Package">
+                                    @Package
                                 </option>
 
                             </select>
                         </div>
 
-                        <div class="form-group">
-                            <textarea @bind="contactForm.Message" placeholder="Ваш вопрос или удобное время для связи" class="form-input textarea" maxlength="1000"></textarea>
-                            <ValidationMessage For="@(() => contactForm.Message)" />
-                        </div>
+<!-- Сообщение пользователя -->
+<div class="form-group">
+    <label for="contactMessage" class="contact-label">
+        Сообщение
+    </label>
+
+    <textarea id="contactMessage"
+              @bind="contactForm.Message"
+              placeholder="Ваш вопрос или удобное время для связи"
+              class="form-input textarea"
+              maxlength="1000"></textarea>
+
+    <ValidationMessage For="@(() => contactForm.Message)" />
+</div>
 
                         <button type="submit" class="btn-submit" disabled="@isSubmittingForm">
                             @(isSubmittingForm ? "Отправка..." : "Отправить заявку")
@@ -404,6 +491,8 @@
 }
 
 @code {
+    [SupplyParameterFromQuery(Name = "accountDeleted")]
+    private string? AccountDeleted { get; set; }
     private List<Review> reviews = new();
 
     private int currentReviewIndex = 0;
@@ -420,6 +509,22 @@
     private ReviewInput reviewInput = new();
 
     private ContactFormModel contactForm = new();
+    // Названия доступных услуг
+    private const string Diagnostic = "Диагностическая сессия";
+    private const string Individual = "Индивидуальная консультация";
+    private const string Package = "Пакет из 10 сессий";
+
+    // Выбор услуги при нажатии кнопки «Записаться»
+    private void SelectService(string service)
+    {
+        if (isSubmittingForm)
+            return;
+
+        isFormSuccess = false;
+        formError = string.Empty;
+
+        contactForm.Service = service;
+    }
     private bool isSubmittingForm = false;
     private bool isFormSuccess = false;
     private string formError = string.Empty;
@@ -793,7 +898,7 @@
             @"^(?:\+?[0-9](?:[ ()-]*[0-9]){9,14}|@[a-zA-Z][a-zA-Z0-9_]{4,31})$",
             ErrorMessage = "Введите корректный номер телефона или Telegram в формате @username.")]
         public string Contact { get; set; } = string.Empty;
-
+        // Выбранная услуга
         public string Service { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Пожалуйста, введите сообщение.")]
