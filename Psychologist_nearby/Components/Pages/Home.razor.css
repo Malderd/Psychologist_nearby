@@ -343,27 +343,28 @@
 }
 
 .review-star {
-    color: #D99A24;
+    color: #FFD700;
     font-size: 25px;
+    -webkit-text-stroke: 1px #4B350B;
 }
 
 .review-date {
     margin-top: 12px;
     text-align: center;
-    color: #777;
+    color: #000000;
     font-size: 13px;
 }
 
 .review-counter {
     text-align: center;
     margin-top: 10px;
-    color: black;
+    color: #ffffff;
 }
 
 .review-message {
     text-align: center;
     padding: 30px;
-    color: #2B2621;
+    color: #ffffff;
 }
 
 .create-review-container {
