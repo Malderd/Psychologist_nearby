@@ -200,7 +200,96 @@ public class AppointmentService(ApplicationDbContext context, ILogger<Appointmen
         return null; // Успешно, ошибок нет
     }
 
-    public async Task<IReadOnlyList<int>> GetAvailableHoursAsync(int clientId, int psychologistId, DateTime selectedDate)
+    // Перенос консультации психологом
+    public async Task<string?> RescheduleAppointmentAsync(
+        ClaimsPrincipal principal,
+        int appointmentId,
+        DateTime originalDateTime,
+        DateTime newDateTime)
+    {
+        if (principal.Identity?.IsAuthenticated != true ||
+            !int.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier),
+                out int psychologistId))
+            return "Необходимо авторизоваться.";
+
+        if (newDateTime == originalDateTime)
+            return "Выберите другую дату или время.";
+
+        if (newDateTime.TimeOfDay.Ticks % TimeSpan.TicksPerHour != 0)
+            return "Выберите ровный час.";
+
+        try
+        {
+            await using var transaction = await _context.Database
+                .BeginTransactionAsync(IsolationLevel.ReadCommitted);
+
+            // Блокировка строки психолога
+            await _context.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT Id FROM Users WHERE Id = {psychologistId} FOR UPDATE");
+
+            bool isPsychologist = await _context.Users
+                .AnyAsync(u => u.Id == psychologistId &&
+                               u.Role.Name == "Psychologist");
+
+            if (!isPsychologist)
+                return "Переносить консультации может только психолог.";
+
+            // Поиск действующей консультации
+            var appointment = await _context.Appointments
+                .AsNoTracking()
+                .FirstOrDefaultAsync(a =>
+                    a.Id == appointmentId &&
+                    a.PsychologistId == psychologistId &&
+                    a.Status == "Confirmed" &&
+                    a.AppointmentDate == originalDateTime &&
+                    a.AppointmentDate > DateTime.Now);
+
+            if (appointment == null)
+                return "Консультация недоступна для переноса.";
+
+            // Проверка свободного времени
+            var hours = await GetAvailableHoursAsync(
+                appointment.UserId, psychologistId, newDateTime, appointmentId);
+
+            if (!hours.Contains(newDateTime.Hour))
+                return "Выбранное время недоступно.";
+
+            // Изменение даты консультации
+            var now = DateTime.Now;
+
+            if (newDateTime <= now)
+                return "Выбранное время уже прошло.";
+
+            int updated = await _context.Appointments
+                .Where(a => a.Id == appointmentId &&
+                            a.PsychologistId == psychologistId &&
+                            a.UserId == appointment.UserId &&
+                            a.Status == "Confirmed" &&
+                            a.AppointmentDate == originalDateTime &&
+                            a.AppointmentDate > now)
+                .ExecuteUpdateAsync(s => s.SetProperty(
+                    a => a.AppointmentDate, newDateTime));
+
+            if (updated == 0)
+                return "Консультация уже изменена или отменена.";
+
+            await transaction.CommitAsync();
+
+            return null;
+        }
+        catch (MySqlException ex) when (ex.Number == 1062)
+        {
+            return "Выбранное время уже занято. Выберите другое время.";
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Ошибка переноса консультации {Id}", appointmentId);
+
+            return "Не удалось подтвердить перенос. Проверьте расписание.";
+        }
+    }
+
+    public async Task<IReadOnlyList<int>> GetAvailableHoursAsync(int clientId, int psychologistId, DateTime selectedDate, int? excludeAppointmentId = null)
     {
         var dayStart = selectedDate.Date;
         var now = DateTime.Now;
@@ -219,10 +308,10 @@ public class AppointmentService(ApplicationDbContext context, ILogger<Appointmen
                         a.AppointmentDate >= dayStart &&
                         a.AppointmentDate < dayEnd &&
                         (a.PsychologistId == psychologistId || a.UserId == clientId))
-            .Select(a => new { a.PsychologistId, a.AppointmentDate })
+            .Select(a => new { a.Id, a.PsychologistId, a.UserId, a.AppointmentDate })
             .ToListAsync();
 
-        if (appointments.Count(a => a.PsychologistId == psychologistId) >= 5)
+        if (appointments.Count(a =>a.PsychologistId == psychologistId && !(a.Id == excludeAppointmentId && a.UserId == clientId)) >= 5)
         {
             return Array.Empty<int>();
         }

@@ -220,7 +220,23 @@
                             </div>
                         }
 
-                        @if (isPsychologist)
+                        @if (isPsychologist && appointmentToReschedule is not null)
+                        {
+                            <div class="mb-3">
+                                <h4>Перенос консультации</h4>
+
+                                <p>
+                                    <strong>Клиент:</strong>
+                                    @AppointmentPerson(appointmentToReschedule)
+                                </p>
+
+                                <p>
+                                    <strong>Текущая дата и время:</strong>
+                                    @appointmentToReschedule.AppointmentDate.ToString("dd.MM.yyyy HH:mm")
+                                </p>
+                            </div>
+                        }
+                        else if (isPsychologist)
                         {
                             <div class="form-group mb-3">
                                 <label for="clientSelect" class="form-label">
@@ -258,7 +274,9 @@
 
                             <div class="row">
                                 <div class="form-group col-md-6 mb-3">
-                                    <label class="form-label">Выберите дату сеанса:</label>
+                                    <label class="form-label">
+                                        @(isRescheduling ? "Выберите новую дату:" : "Выберите дату сеанса:")
+                                    </label>
                                     <input type="date"
                                            value="@selectedDateOnly.ToString("yyyy-MM-dd")"
                                            @onchange="OnDateChanged"
@@ -269,7 +287,9 @@
                                 </div>
 
                                 <div class="form-group col-md-6 mb-3">
-                                    <label class="form-label">Выберите доступный час:</label>
+                                    <label class="form-label">
+                                        @(isRescheduling ? "Выберите новое время:" : "Выберите доступный час:")
+                                    </label>
                                     <select @bind="selectedHour"
                                             class="form-select"
                                             disabled="@(isLoadingHours || isBooking || availableHours.Count == 0)">
@@ -319,7 +339,7 @@
                             }
                         }
 
-                        @if (isPsychologist && selectedClientId.HasValue)
+                        @if (isPsychologist && selectedClientId.HasValue && !isRescheduling)
                         {
                             <button type="button"
                                     class="btn-save"
@@ -329,6 +349,26 @@
                                 @(isBooking ? "Назначение..." : "Назначить консультацию")
                             </button>
                          }
+
+                        @if (isPsychologist && isRescheduling)
+                        {
+                            <div class="d-flex gap-2">
+                                <button type="button"
+                                        class="btn-save"
+                                        @onclick="ConfirmReschedule"
+                                        disabled="@(isBooking || isLoadingHours ||
+                                                                    !availableHours.Contains(selectedHour))">
+                        @(isBooking ? "Сохранение..." : "Подтвердить перенос")
+                            </button>
+
+                                <button type="button"
+                                        class="btn-cancel align-self-center"
+                                        @onclick="CancelReschedule"
+                                        disabled="@(isBooking || isLoadingHours)">
+                                    Вернуться
+                                </button>
+                            </div>
+                                }
 
                         <hr class="my-4" />
 
@@ -394,6 +434,15 @@
                                                 — @AppointmentPerson(a)
                                                 (@StatusText(a.Status))
                                             </span>
+                                            @if (CanReschedule(a))
+                                            {
+                                                <button type="button"
+                                                        class="btn-cancel btn-reschedule"
+                                                        @onclick="() => StartReschedule(a)"
+                                                        disabled="@(isBooking || isLoadingHours)">
+                                                    Перенести
+                                                </button>
+                                            }
                                             @if (CanShowCancelButton(a))
                                             {
                                                 <button type="button" class="btn-cancel" @onclick="() => CancelAppointment(a.Id)">Отменить</button>
@@ -415,6 +464,15 @@
                                             📅 @a.AppointmentDate.ToString("dd.MM.yyyy HH:mm")
                                             — @AppointmentPerson(a)
                                         </span>
+                                        @if (CanReschedule(a))
+                                        {
+                                            <button type="button"
+                                                    class="btn-cancel btn-reschedule"
+                                                    @onclick="() => StartReschedule(a)"
+                                                    disabled="@(isBooking || isLoadingHours)">
+                                                Перенести
+                                            </button>
+                                        }
                                         @if (CanShowCancelButton(a))
                                         {
                                             <button type="button"
@@ -459,6 +517,9 @@
 
     private List<ClientOption> clients = new();
     private int? selectedClientId;
+
+    private Appointment? appointmentToReschedule;
+    private bool isRescheduling => appointmentToReschedule != null;
 
     private record ClientOption(
         int Id,
@@ -678,6 +739,146 @@
         }
     }
 
+    private async Task StartReschedule(Appointment appointment)
+    {
+        if (!CanReschedule(appointment) || isBooking || isLoadingHours)
+            return;
+
+        appointmentToReschedule = appointment;
+        selectedClientId = appointment.UserId;
+        selectedDateOnly = appointment.AppointmentDate.Date;
+        selectedHour = 0;
+
+        bookingMessage = null;
+        isBookingSuccess = false;
+
+        await RefreshAvailableHoursAsync();
+    }
+
+    // Выход из режима переноса
+    private void CancelReschedule()
+    {
+        appointmentToReschedule = null;
+        selectedClientId = null;
+        selectedDateOnly = DateTime.Today;
+        selectedHour = 0;
+
+        availableHours = Array.Empty<int>();
+        availableHoursError = null;
+
+        bookingMessage = null;
+        isBookingSuccess = false;
+    }
+
+    private async Task ConfirmReschedule()
+    {
+        if (!isPsychologist || appointmentToReschedule == null ||
+            isBooking || isLoadingHours ||
+            !availableHours.Contains(selectedHour))
+        {
+            return;
+        }
+
+        isBooking = true;
+        bookingMessage = null;
+        isBookingSuccess = false;
+
+        var appointment = appointmentToReschedule;
+        var newDate = selectedAppointmentDate;
+
+        try
+        {
+            var authState = await AuthenticationStateProvider
+                .GetAuthenticationStateAsync();
+
+            string? error = await AppointmentService.RescheduleAppointmentAsync(
+                authState.User,
+                appointment.Id,
+                appointment.AppointmentDate,
+                newDate);
+
+            if (error != null)
+            {
+                bookingMessage = error;
+                await RefreshAvailableHoursAsync();
+                return;
+            }
+
+            CancelReschedule();
+
+            isBookingSuccess = true;
+            bookingMessage =
+                $"Консультация успешно перенесена на {newDate:dd.MM.yyyy HH:mm}!";
+
+            calendarMonth = new DateTime(newDate.Year, newDate.Month, 1);
+            selectedCalendarDay = newDate.Date;
+
+            await LoadAppointments();
+
+            try
+            {
+                await using var db = await DbFactory.CreateDbContextAsync();
+
+                var clientEmail = await db.Users
+                    .Where(u => u.Id == appointment.UserId)
+                    .Select(u => u.Email)
+                    .FirstOrDefaultAsync();
+
+                if (string.IsNullOrWhiteSpace(clientEmail))
+                {
+                    bookingMessage += " У клиента не указана почта.";
+
+                    Logger.LogWarning(
+                        "Отсутствует почта клиента {ClientId} при переносе консультации",
+                        appointment.UserId);
+                }
+                else
+                {
+                    string subject = "Перенос консультации";
+
+                    string message =
+                        "Здравствуйте!\n\n" +
+                        "Психолог перенёс вашу консультацию.\n\n" +
+                        $"Прежняя дата приёма: {appointment.AppointmentDate:dd.MM.yyyy}\n" +
+                        $"Прежнее время приёма: {appointment.AppointmentDate:HH:mm}\n\n" +
+                        $"Новая дата приёма: {newDate:dd.MM.yyyy}\n" +
+                        $"Новое время приёма: {newDate:HH:mm}\n\n" +
+                        "Актуальную информацию о записи можно " +
+                        "посмотреть в личном кабинете.";
+
+                    await EmailSender.SendEmailAsync(
+                        clientEmail,
+                        subject,
+                        message);
+
+                    bookingMessage += " Уведомление отправлено клиенту.";
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex,
+                    "Ошибка отправки уведомления о переносе консультации {AppointmentId}",
+                    appointment.Id);
+
+                bookingMessage += " Не удалось отправить уведомление клиенту.";
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex,
+                "Ошибка переноса консультации {AppointmentId}",
+                appointment.Id);
+
+            bookingMessage = isBookingSuccess
+                ? "Консультация перенесена, но календарь не обновился. Обновите страницу."
+                : "Не удалось подтвердить перенос. Проверьте расписание.";
+        }
+        finally
+        {
+            isBooking = false;
+        }
+    }
+
     private async Task BookAppointmentSlot()
     {
 
@@ -749,7 +950,7 @@
     private async Task AssignAppointmentSlot()
     {
         if (!isPsychologist || !selectedClientId.HasValue ||
-            isBooking || isLoadingHours ||
+            isRescheduling || isBooking || isLoadingHours ||
             !availableHours.Contains(selectedHour))
         {
             return;
@@ -904,6 +1105,15 @@
         _ => status
     };
 
+    // Проверка возможности переноса консультации
+    private bool CanReschedule(Appointment appointment)
+    {
+        return isPsychologist
+            && appointment.PsychologistId == currentUserId
+            && appointment.Status == "Confirmed"
+            && appointment.AppointmentDate > DateTime.Now;
+    }
+
     private bool CanShowCancelButton(Appointment appointment)
     {
         var now = DateTime.Now;
@@ -1036,7 +1246,8 @@
             availableHours = await AppointmentService.GetAvailableHoursAsync(
                 clientId.Value,
                 targetPsychologistId,
-                selectedDateOnly);
+                selectedDateOnly,
+                appointmentToReschedule?.Id);
 
             if (!availableHours.Contains(selectedHour))
                 selectedHour = availableHours.FirstOrDefault();

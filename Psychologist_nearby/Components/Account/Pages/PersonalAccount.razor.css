@@ -249,6 +249,28 @@
     background: #8a2b2b;
     color: #fff;
 }
+
+.appointment-row > span {
+    flex-grow: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.btn-cancel.btn-reschedule {
+    background: #665A4C;
+    border-color: #665A4C;
+    color: #fff;
+}
+
+.btn-reschedule:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+.btn-cancel:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
 .calendar-section-title {
     font-size: 1.4rem;
     font-weight: 700;
