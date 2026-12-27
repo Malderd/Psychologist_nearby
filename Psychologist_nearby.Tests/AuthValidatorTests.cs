@@ -318,4 +318,15 @@ public class AuthValidatorTests
 
         Assert.Equal(expected, actual);
     }
+
+    [Theory]
+    [InlineData("ivan.@example.com", false)]
+    [InlineData("ivan@example.com", true)]
+    public void Pz06_EmailBoundary(string email, bool expected)
+    {
+        var validator = new RegexAuthValidator();
+        bool actual = validator.TryNormalizeEmail(email, out _, out _);
+        Assert.True(actual == expected,
+            $"Email: {email}; expected: {expected}; actual: {actual}");
+    }
 }

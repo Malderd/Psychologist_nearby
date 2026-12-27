@@ -40,7 +40,7 @@ public class RegexAuthValidator : IAuthValidator
 
         // Проверка формата электронной почты
             if (HasConsecutiveDots(trimmed, (nuint)trimmed.Length) != 0 ||
-                    !Regex.IsMatch(trimmed, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+                    !Regex.IsMatch(trimmed, @"^[^@\s]+(?<!\.)@[^@\s]+\.[^@\s]+$"))
         {
             errorMessage = "Введите корректный адрес электронной почты.";
             return false;
