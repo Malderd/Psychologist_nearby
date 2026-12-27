@@ -39,8 +39,16 @@ public class RegexAuthValidator : IAuthValidator
         }
 
         // Проверка формата электронной почты
-            if (HasConsecutiveDots(trimmed, (nuint)trimmed.Length) != 0 ||
-                    !Regex.IsMatch(trimmed, @"^[^@\s]+(?<!\.)@[^@\s]+\.[^@\s]+$"))
+        bool formatValid = HasConsecutiveDots(trimmed, (nuint)trimmed.Length) == 0 &&
+            Regex.IsMatch(trimmed, @"^[^@\s]+(?<!\.)@[^@\s]+\.[^@\s]+$");
+
+        bool trailingDot = trimmed.Contains(".@", StringComparison.Ordinal);
+
+        System.Diagnostics.Trace.WriteLine(
+            $"[EMAIL] stage=format; length={trimmed.Length}; " +
+            $"trailingDot={trailingDot}; accepted={formatValid}");
+
+        if (!formatValid)
         {
             errorMessage = "Введите корректный адрес электронной почты.";
             return false;
