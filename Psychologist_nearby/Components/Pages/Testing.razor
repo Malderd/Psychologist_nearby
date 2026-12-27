@@ -120,14 +120,27 @@
 
     private Test CurrentTest => tests![currentTestIndex];
     private int TotalQuestionsCount => tests?.Sum(t => t.Questions.Count) ?? 0;
+    [System.Runtime.InteropServices.DllImport(
+    "ScoreNative.dll", EntryPoint = "CalculateMaxScore", ExactSpelling = true)]
+    private static extern int CalculateMaxScoreNative(
+    int questionCount, int maxAnswerScore);
+
     private int GetMaxScore(Test test)
     {
         if (test.Questions.Count == 0 || test.Answers.Count == 0)
-        {
             return 0;
+
+        int questionCount = test.Questions.Count;
+        int maxAnswerScore = test.Answers.Max(a => a.Score);
+
+        if (OperatingSystem.IsWindows() &&
+            System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture ==
+            System.Runtime.InteropServices.Architecture.X64)
+        {
+            return CalculateMaxScoreNative(questionCount, maxAnswerScore);
         }
 
-        return test.Questions.Count * test.Answers.Max(a => a.Score);
+        return questionCount * maxAnswerScore;
     }
 
     private double ProgressPercentage

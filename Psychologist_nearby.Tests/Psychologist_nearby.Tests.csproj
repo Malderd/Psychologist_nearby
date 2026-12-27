@@ -23,5 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Psychologist_nearby\Psychologist_nearby.csproj" />
   </ItemGroup>
-
+	<Target Name="CopyScoreNative" AfterTargets="Build" Condition="'$(OS)' == 'Windows_NT'">
+		<Copy SourceFiles="$(MSBuildProjectDirectory)\..\Psychologist_nearby\bin\$(Configuration)\$(TargetFramework)\ScoreNative.dll;$(MSBuildProjectDirectory)\..\Psychologist_nearby\bin\$(Configuration)\$(TargetFramework)\ScoreNative.pdb" DestinationFolder="$(TargetDir)" />
+	</Target>
 </Project>

@@ -35,5 +35,14 @@
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
-
+	<Target Name="BuildScoreNative" AfterTargets="Build" Condition="'$(OS)' == 'Windows_NT'">
+		<Exec Command="&quot;$(MSBuildProgramFiles32)\Microsoft Visual Studio\Installer\vswhere.exe&quot; -latest -products * -find &quot;VC\Tools\MSVC\**\bin\Hostx64\x64\ml64.exe&quot;" ConsoleToMSBuild="true">
+			<Output TaskParameter="ConsoleOutput" PropertyName="ScoreMasm" />
+		</Exec>
+		<PropertyGroup>
+			<ScoreLink>$([System.IO.Path]::GetDirectoryName('$(ScoreMasm)'))\link.exe</ScoreLink>
+		</PropertyGroup>
+		<Exec Command="&quot;$(ScoreMasm)&quot; /c /Zi /Fo&quot;$(TargetDir)ScoreNative.obj&quot; &quot;$(MSBuildProjectDirectory)\Data\ScoreNative.asm&quot;" />
+		<Exec Command="&quot;$(ScoreLink)&quot; /DLL /NOENTRY /MACHINE:X64 /DEBUG /INCREMENTAL:NO /EXPORT:CalculateMaxScore /OUT:&quot;$(TargetDir)ScoreNative.dll&quot; &quot;$(TargetDir)ScoreNative.obj&quot;" />
+	</Target>
 </Project>
