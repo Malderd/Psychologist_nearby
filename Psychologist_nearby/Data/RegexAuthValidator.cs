@@ -1,11 +1,20 @@
 using System.Text.RegularExpressions;
 using System.Security.Cryptography;
 using System.Globalization;
+using System.Runtime.InteropServices;
 
 namespace Psychologist_nearby.Data;
 
 public class RegexAuthValidator : IAuthValidator
 {
+    [DllImport("EmailNative.dll",
+    EntryPoint = "HasConsecutiveDots",
+    CharSet = CharSet.Unicode,
+    ExactSpelling = true)]
+    private static extern int HasConsecutiveDots(
+    [MarshalAs(UnmanagedType.LPWStr)] string text,
+    nuint length);
+
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Globalization",
     "CA1308:Normalize strings to uppercase",
@@ -30,7 +39,8 @@ public class RegexAuthValidator : IAuthValidator
         }
 
         // Проверка формата электронной почты
-        if (!Regex.IsMatch(trimmed, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+            if (HasConsecutiveDots(trimmed, (nuint)trimmed.Length) != 0 ||
+                    !Regex.IsMatch(trimmed, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
         {
             errorMessage = "Введите корректный адрес электронной почты.";
             return false;

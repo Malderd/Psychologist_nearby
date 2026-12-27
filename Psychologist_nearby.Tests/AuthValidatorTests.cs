@@ -1,5 +1,6 @@
 using Psychologist_nearby.Data;
 using System.ComponentModel.DataAnnotations;
+using System.Runtime.InteropServices;
 
 namespace Psychologist_nearby.Tests;
 
@@ -280,4 +281,41 @@ public class AuthValidatorTests
         Assert.Equal("Введите пароль", error);
     }
 
+    [Fact]
+    public void RegexEmail_ConsecutiveDots_ReturnsError()
+    {
+        var validator = new RegexAuthValidator();
+
+        var result = validator.TryNormalizeEmail(
+            "ivan..petrov@example.com",
+            out var normalized,
+            out var error);
+
+        Assert.False(result);
+        Assert.Equal(string.Empty, normalized);
+        Assert.False(string.IsNullOrWhiteSpace(error));
+    }
+    [DllImport("EmailNative.dll",
+    EntryPoint = "HasConsecutiveDots",
+    CharSet = CharSet.Unicode,
+    ExactSpelling = true)]
+    private static extern int HasConsecutiveDots(
+    [MarshalAs(UnmanagedType.LPWStr)] string text,
+    nuint length);
+
+    [Theory]
+    [InlineData("", 0)]
+    [InlineData(".", 0)]
+    [InlineData("..", 1)]
+    [InlineData(".a", 0)]
+    [InlineData("a..", 1)]
+    [InlineData("..a", 1)]
+    [InlineData("ivan.petrov@example.com", 0)]
+    [InlineData("ivan..petrov@example.com", 1)]
+    public void AsmDots_ReturnsExpectedResult(string text, int expected)
+    {
+        int actual = HasConsecutiveDots(text, (nuint)text.Length);
+
+        Assert.Equal(expected, actual);
+    }
 }

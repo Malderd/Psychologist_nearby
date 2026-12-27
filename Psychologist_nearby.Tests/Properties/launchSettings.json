@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "Psychologist_nearby.Tests": {
+      "commandName": "Project",
+      "nativeDebugging": true
+    }
+  }
+}
