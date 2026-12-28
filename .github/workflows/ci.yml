@@ -108,3 +108,34 @@ jobs:
       - name: Cleanup SSH key
         if: always()
         run: rm -f ~/.ssh/deploy_key
+  package-paegle:
+    name: Package Paegle - Linux x64
+    needs: build-and-test
+    if: github.event_name == 'pull_request' && github.head_ref == 'Dorxyna-pz05-0302'
+    runs-on: ubuntu-latest
+    env:
+      VERSION: '1.0.0'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '9.0.305'
+      - name: Restore locked dependencies
+        run: dotnet restore Psychologist_nearby/Psychologist_nearby.csproj -r linux-x64 --locked-mode
+      - name: Build release package
+        run: |
+          dotnet publish Psychologist_nearby/Psychologist_nearby.csproj -c Release -r linux-x64 --self-contained false --no-restore -p:Version=$VERSION -o publish
+          rm -f publish/appsettings*.json
+          cp deploy/pz05/appsettings.example.json publish/appsettings.json
+          cp deploy/pz05/INSTALL.md publish/INSTALL.md
+          cp Psychologist_nearby/packages.lock.json publish/packages.lock.json
+          printf 'version=%s\ncommit=%s\n' "$VERSION" "$GITHUB_SHA" > publish/version.txt
+          mkdir -p dist
+          tar -czf "dist/psychologist-$VERSION-linux-x64.tar.gz" -C publish .
+          cd dist
+          sha256sum "psychologist-$VERSION-linux-x64.tar.gz" > "psychologist-$VERSION-linux-x64.tar.gz.sha256"
+      - name: Upload delivery package
+        uses: actions/upload-artifact@v6
+        with:
+          name: psychologist-${{ env.VERSION }}-linux-x64
+          path: dist/
