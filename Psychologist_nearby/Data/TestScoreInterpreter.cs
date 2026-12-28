@@ -16,6 +16,6 @@ public static class TestScoreInterpreter
     public static double CalculateProgress(int answered, int total)
     {
         if (total <= 0) return 0;
-        return (double)answered / total * 100;
+        return Math.Clamp((double)answered / total * 100, 0.0, 100.0);
     }
 }

@@ -152,4 +152,13 @@ public class TestScoreInterpreterTests
     {
         Assert.Equal(0.0, TestScoreInterpreter.CalculateProgress(0, 0));
     }
+    [Theory]
+    [InlineData(3, 6, 50.0)]
+    [InlineData(7, 6, 100.0)]
+    [InlineData(-1, 6, 0.0)]
+    public void Pz06_ProgressBoundary(int answered, int total, double expected)
+    {
+        double actual = TestScoreInterpreter.CalculateProgress(answered, total);
+        Assert.Equal(expected, actual, 6);
+    }
 }
