@@ -30,14 +30,14 @@ jobs:
       - name: Test
         run: dotnet test --no-build -c Release --verbosity normal --collect:"XPlat Code Coverage"
 
-      - name: Check config guard (Р±РµР· config РґРѕР»Р¶РµРЅ СѓРїР°СЃС‚СЊ)
+      - name: Check config guard (без config должен упасть)
         run: |
           rm -f Psychologist_nearby/appsettings.json
           if dotnet run --project Psychologist_nearby -c Release; then
-            echo " РћРЁРР‘РљРђ: РїСЂРёР»РѕР¶РµРЅРёРµ Р·Р°РїСѓСЃС‚РёР»РѕСЃСЊ Р±РµР· РєРѕРЅС„РёРіР°"
+            echo " ОШИБКА: приложение запустилось без конфига"
             exit 1
           else
-            echo " РџСЂРѕРІРµСЂРєР° РїСЂРѕР№РґРµРЅР°: РїСЂРёР»РѕР¶РµРЅРёРµ СѓРїР°Р»Рѕ Р±РµР· РєРѕРЅС„РёРіР°"
+            echo " Проверка пройдена: приложение упало без конфига"
           fi
 
       - name: Upload coverage
