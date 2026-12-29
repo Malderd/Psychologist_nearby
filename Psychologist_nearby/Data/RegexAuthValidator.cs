@@ -38,9 +38,13 @@ public class RegexAuthValidator : IAuthValidator
             return false;
         }
 
+        bool hasConsecutiveDots = OperatingSystem.IsWindows()
+    ? HasConsecutiveDots(trimmed, (nuint)trimmed.Length) != 0
+    : trimmed.Contains("..", StringComparison.Ordinal);
+
         // Проверка формата электронной почты
-        bool formatValid = HasConsecutiveDots(trimmed, (nuint)trimmed.Length) == 0 &&
-            Regex.IsMatch(trimmed, @"^[^@\s]+(?<!\.)@[^@\s]+\.[^@\s]+$");
+        bool formatValid = !hasConsecutiveDots &&
+    Regex.IsMatch(trimmed, @"^[^@\s]+(?<!\.)@[^@\s]+\.[^@\s]+$");
 
         bool trailingDot = trimmed.Contains(".@", StringComparison.Ordinal);
 

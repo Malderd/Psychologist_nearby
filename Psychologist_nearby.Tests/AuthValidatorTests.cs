@@ -303,7 +303,7 @@ public class AuthValidatorTests
     [MarshalAs(UnmanagedType.LPWStr)] string text,
     nuint length);
 
-    [Theory]
+    [WindowsTheory]
     [InlineData("", 0)]
     [InlineData(".", 0)]
     [InlineData("..", 1)]
@@ -328,5 +328,14 @@ public class AuthValidatorTests
         bool actual = validator.TryNormalizeEmail(email, out _, out _);
         Assert.True(actual == expected,
             $"Email: {email}; expected: {expected}; actual: {actual}");
+    }
+
+    private sealed class WindowsTheoryAttribute : TheoryAttribute
+    {
+        public WindowsTheoryAttribute()
+        {
+            if (!OperatingSystem.IsWindows())
+                Skip = "Проверка Windows ASM выполняется только на Windows.";
+        }
     }
 }
