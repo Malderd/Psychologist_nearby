@@ -37,7 +37,7 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <NativeTools>C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64</NativeTools>
+    <NativeTools Condition="'$(NativeTools)' == ''">C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64</NativeTools>
   </PropertyGroup>
 
   <Target Name="BuildEmailNative" BeforeTargets="CoreCompile">
