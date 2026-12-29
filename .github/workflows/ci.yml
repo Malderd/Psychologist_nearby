@@ -121,10 +121,10 @@ jobs:
         with:
           dotnet-version: '9.0.305'
       - name: Restore locked dependencies
-        run: dotnet restore Psychologist_nearby/Psychologist_nearby.csproj -r linux-x64 --locked-mode
+        run: dotnet restore Psychologist_nearby/Psychologist_nearby.csproj --locked-mode
       - name: Build release package
         run: |
-          dotnet publish Psychologist_nearby/Psychologist_nearby.csproj -c Release -r linux-x64 --self-contained false --no-restore -p:Version=$VERSION -o publish
+          dotnet publish Psychologist_nearby/Psychologist_nearby.csproj -c Release --self-contained false --no-restore -p:UseAppHost=false -p:Version=$VERSION -o publish
           rm -f publish/appsettings*.json
           cp deploy/pz05/appsettings.example.json publish/appsettings.json
           cp deploy/pz05/INSTALL.md publish/INSTALL.md
