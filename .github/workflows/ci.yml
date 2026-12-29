@@ -30,14 +30,14 @@ jobs:
       - name: Test
         run: dotnet test --no-build -c Release --verbosity normal --collect:"XPlat Code Coverage"
 
-      - name: Check config guard (без config должен упасть)
+      - name: Check config guard (Р±РµР· config РґРѕР»Р¶РµРЅ СѓРїР°СЃС‚СЊ)
         run: |
           rm -f Psychologist_nearby/appsettings.json
           if dotnet run --project Psychologist_nearby -c Release; then
-            echo " ОШИБКА: приложение запустилось без конфига"
+            echo " РћРЁРР‘РљРђ: РїСЂРёР»РѕР¶РµРЅРёРµ Р·Р°РїСѓСЃС‚РёР»РѕСЃСЊ Р±РµР· РєРѕРЅС„РёРіР°"
             exit 1
           else
-            echo " Проверка пройдена: приложение упало без конфига"
+            echo " РџСЂРѕРІРµСЂРєР° РїСЂРѕР№РґРµРЅР°: РїСЂРёР»РѕР¶РµРЅРёРµ СѓРїР°Р»Рѕ Р±РµР· РєРѕРЅС„РёРіР°"
           fi
 
       - name: Upload coverage
@@ -114,7 +114,7 @@ jobs:
     if: github.event_name == 'pull_request' && github.head_ref == 'Dorxyna-pz05-0302'
     runs-on: ubuntu-latest
     env:
-      VERSION: '1.0.0'
+      VERSION: '1.0.1'
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -128,6 +128,7 @@ jobs:
           rm -f publish/appsettings*.json
           cp deploy/pz05/appsettings.example.json publish/appsettings.json
           cp deploy/pz05/INSTALL.md publish/INSTALL.md
+          cp deploy/pz05/schema.sql publish/schema.sql
           cp Psychologist_nearby/packages.lock.json publish/packages.lock.json
           printf 'version=%s\ncommit=%s\n' "$VERSION" "$GITHUB_SHA" > publish/version.txt
           mkdir -p dist

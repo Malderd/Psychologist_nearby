@@ -5,3 +5,5 @@
 4. From the extracted directory run dotnet Psychologist_nearby.dll.
 5. Check the START and DB messages and open the local site.
 Never use production credentials or data for the lab.
+
+For a new empty isolated MySQL database, initialize its schema from schema.sql included in the package. Existing databases must not be overwritten.
