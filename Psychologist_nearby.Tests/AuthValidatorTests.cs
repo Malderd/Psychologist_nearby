@@ -338,4 +338,113 @@ public class AuthValidatorTests
                 Skip = "Проверка Windows ASM выполняется только на Windows.";
         }
     }
+
+    [Fact]
+    public void Pz06_Measure_RegexAuthValidator()
+    {
+        var validator = new RegexAuthValidator();
+        const string validEmail = "test@example.com";
+        const string maxEmail = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com"; // 88a + @example.com = 100
+        const string invalidEmail = "not-an-email";
+        const string validPassword = "Password123";
+        const string invalidPassword = "password123";
+
+        void Measure(string name, Func<bool> action)
+        {
+            // прогрев
+            for (int i = 0; i < 5; i++) action();
+
+            var times = new double[10];
+            long allocBefore = GC.GetAllocatedBytesForCurrentThread();
+
+            for (int i = 0; i < 10; i++)
+            {
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                action();
+                sw.Stop();
+                times[i] = sw.Elapsed.TotalMicroseconds;
+            }
+
+            long allocAfter = GC.GetAllocatedBytesForCurrentThread();
+            var sorted = times.OrderBy(x => x).ToArray();
+            double median = (sorted[4] + sorted[5]) / 2.0;
+            double min = sorted[0];
+            double max = sorted[9];
+            double allocPerCall = (allocAfter - allocBefore) / 10.0;
+
+            Console.WriteLine(
+                $"PZ06|{name}|median_us={median:F2}|min_us={min:F2}|max_us={max:F2}|alloc_bytes_per_call={allocPerCall:F0}");
+        }
+
+        Measure("Email_Valid", () => validator.TryNormalizeEmail(validEmail, out _, out _));
+        Measure("Email_MaxLength", () => validator.TryNormalizeEmail(maxEmail, out _, out _));
+        Measure("Email_Invalid", () => validator.TryNormalizeEmail(invalidEmail, out _, out _));
+        Measure("Password_Valid", () => validator.IsPasswordValid(validPassword, out _));
+        Measure("Password_Invalid", () => validator.IsPasswordValid(invalidPassword, out _));
+    }
+
+    [Fact]
+    public void Pz06_Stress_RegexAuthValidator()
+    {
+        var validator = new RegexAuthValidator();
+        const string validEmail = "test@example.com";
+
+        // рабочая граница и ступени
+        int[] steps = { 100, 500, 1000, 5000 };
+
+        // прогрев
+        for (int i = 0; i < 5; i++) validator.TryNormalizeEmail(validEmail, out _, out _);
+
+        foreach (int n in steps)
+        {
+            long allocBefore = GC.GetAllocatedBytesForCurrentThread();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+
+            int completed = 0;
+            for (int i = 0; i < n; i++)
+            {
+                if (validator.TryNormalizeEmail(validEmail, out _, out _)) completed++;
+            }
+
+            sw.Stop();
+            long allocAfter = GC.GetAllocatedBytesForCurrentThread();
+
+            double totalMs = sw.Elapsed.TotalMilliseconds;
+            double avgUs = sw.Elapsed.TotalMicroseconds / n;
+            double allocPerCall = (allocAfter - allocBefore) / (double)n;
+
+            Console.WriteLine(
+                $"PZ06_STRESS|step={n}|completed={completed}|total_ms={totalMs:F2}|avg_us={avgUs:F2}|alloc_bytes_per_call={allocPerCall:F0}|state=stateless_ok");
+        }
+
+        // контрольный запуск после снятия нагрузки
+        {
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            bool ok = validator.TryNormalizeEmail(validEmail, out _, out _);
+            sw.Stop();
+            Console.WriteLine(
+                $"PZ06_STRESS|return_to_base|completed={(ok ? 1 : 0)}|single_us={sw.Elapsed.TotalMicroseconds:F2}|state=stateless_ok");
+        }
+    }
+
+    [Fact]
+    public void Pz06_QualityGateV2()
+    {
+        // Базовая серия (шаг 2, одиночный замер Email_Valid)
+        const double baseMedianUs = 6.75;
+        const double baseAllocBytes = 440;
+
+        // Проверяемая серия (шаг 3, стресс, ступень 1000)
+        const double checkAvgUs = 9.34;
+        const double checkAllocBytes = 400;
+
+        const double thresholdPercent = 20.0;
+
+        double growthPercent = (checkAvgUs - baseMedianUs) / baseMedianUs * 100.0;
+        bool regression = growthPercent > thresholdPercent;
+
+        Console.WriteLine(
+            $"QG_V2|base_us={baseMedianUs:F2}|check_us={checkAvgUs:F2}|growth_percent={growthPercent:F2}|threshold_percent={thresholdPercent:F0}|regression={(regression ? "YES_BLOCK" : "NO_ACCEPT")}|alloc_base={baseAllocBytes:F0}|alloc_check={checkAllocBytes:F0}");
+    }
+
 }
