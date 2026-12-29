@@ -338,6 +338,7 @@ public class AuthValidatorTests
                 Skip = "Проверка Windows ASM выполняется только на Windows.";
         }
     }
+    
 
     [Fact]
     public void Pz06_Measure_RegexAuthValidator()
