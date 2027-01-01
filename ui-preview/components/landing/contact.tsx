@@ -26,7 +26,7 @@ export function Contact() {
       id="contacts"
       className="bg-aurora grain relative isolate scroll-mt-24 overflow-hidden text-primary-foreground"
     >
-      <div className="relative z-10 mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20 lg:py-32">
+      <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-8 sm:py-24 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-10 lg:gap-20 lg:py-32">
         <div className="reveal">
           <SectionLabel tone="onDark">Контакты</SectionLabel>
           <h2 className="mt-5 font-serif text-[clamp(2.3rem,5vw,4.2rem)] leading-[1.02] font-medium tracking-[-0.015em] text-balance">
@@ -58,7 +58,7 @@ export function Contact() {
             </span>
           </a>
 
-          <dl className="mt-9 grid gap-6 border-t border-primary-foreground/12 pt-7 text-sm sm:grid-cols-2">
+          <dl className="mt-9 grid gap-5 border-t border-primary-foreground/12 pt-7 text-sm sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 lg:gap-6">
             <div>
               <dt className="text-[0.68rem] font-semibold tracking-[0.2em] text-primary-foreground/45 uppercase">
                 Формат
@@ -78,7 +78,7 @@ export function Contact() {
           </dl>
         </div>
 
-        <div className="reveal bg-paper text-foreground shadow-[var(--shadow-soft)] rounded-[2.25rem] p-6 sm:p-9">
+        <div className="reveal bg-paper text-foreground shadow-[var(--shadow-soft)] rounded-[2.25rem] p-6 sm:p-7 lg:p-9">
           {sent ? (
             <div className="flex min-h-80 flex-col justify-center">
               <p className="text-[0.7rem] font-semibold tracking-[0.24em] text-accent uppercase">
@@ -104,7 +104,7 @@ export function Contact() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
                 <div>
                   <label htmlFor="contactName" className={labelClass}>
                     Ваше имя
@@ -179,11 +179,11 @@ export function Contact() {
                 />
               </div>
 
-              <div className="flex flex-col gap-4 pt-1 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-4 pt-1 sm:flex-row sm:items-center sm:justify-between md:flex-col md:items-stretch lg:flex-row lg:items-center lg:justify-between">
                 <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
                   Демо-режим прототипа: заявка не отправляется на сервер.
                 </p>
-                <Button type="submit" className="w-full sm:w-auto sm:min-w-48">
+                <Button type="submit" className="w-full sm:w-auto sm:min-w-48 md:w-full lg:w-auto">
                   Отправить заявку
                 </Button>
               </div>

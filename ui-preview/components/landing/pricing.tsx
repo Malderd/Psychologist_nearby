@@ -19,12 +19,12 @@ export function Pricing() {
           </p>
         </div>
 
-        <div className="reveal mt-12 grid grid-cols-1 gap-4 sm:mt-14 sm:gap-5 lg:grid-cols-3">
+        <div className="reveal mt-12 grid grid-cols-1 gap-4 sm:mt-14 sm:gap-5 md:grid-cols-3 md:gap-3 lg:gap-5">
           {pricing.map((plan) => (
             <article
               key={plan.name}
               className={cn(
-                "relative flex min-w-0 flex-col overflow-hidden rounded-[2rem] p-6 transition-transform duration-500 hover:-translate-y-1 sm:p-8",
+                "relative flex min-w-0 flex-col overflow-hidden rounded-[2rem] p-6 transition-transform duration-500 hover:-translate-y-1 sm:p-8 md:p-5 lg:p-7 xl:p-8",
                 plan.featured
                   ? "bg-aurora grain text-primary-foreground shadow-[var(--shadow-soft)] lg:-mt-4 lg:mb-4"
                   : "border border-foreground/8 bg-paper/70 shadow-[var(--shadow-card)]",
@@ -43,7 +43,7 @@ export function Pricing() {
                 </span>
               )}
 
-              <h3 className="relative font-serif text-2xl leading-tight sm:text-[1.7rem]">
+              <h3 className="relative font-serif text-2xl leading-tight text-balance sm:text-[1.7rem] md:text-xl lg:text-[1.5rem] xl:text-[1.7rem]">
                 {plan.name}
               </h3>
 
@@ -58,13 +58,13 @@ export function Pricing() {
                 {plan.duration}
               </p>
 
-              <p className="relative mt-6 font-serif text-4xl leading-none tracking-[-0.01em] sm:mt-8 sm:text-[2.9rem]">
+              <p className="relative mt-6 font-serif text-4xl leading-none tracking-[-0.01em] sm:mt-8 sm:text-[2.9rem] md:mt-5 md:text-[2rem] lg:mt-7 lg:text-[2.4rem] xl:text-[2.9rem]">
                 {plan.price}
               </p>
 
               <p
                 className={cn(
-                  "relative mt-4 flex-1 text-[0.95rem] leading-relaxed",
+                  "relative mt-4 flex-1 text-sm leading-relaxed lg:text-[0.95rem]",
                   plan.featured
                     ? "text-primary-foreground/75"
                     : "text-muted-foreground",
@@ -76,7 +76,7 @@ export function Pricing() {
               <ButtonLink
                 href="#contacts"
                 variant={plan.featured ? "light" : "outline"}
-                className="relative mt-8 w-full"
+                className="relative mt-6 w-full lg:mt-8"
               >
                 {plan.featured ? "Записаться на консультацию" : "Записаться"}
               </ButtonLink>

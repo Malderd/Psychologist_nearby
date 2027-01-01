@@ -64,7 +64,7 @@ export function SiteHeader() {
             <span className="font-serif text-base tracking-wide whitespace-nowrap text-primary-foreground transition-colors group-hover:text-accent-soft sm:text-lg">
               {site.brand}
             </span>
-            <span className="mt-1 block text-[0.58rem] font-semibold tracking-[0.22em] text-primary-foreground/55 uppercase sm:text-[0.62rem] lg:hidden xl:block">
+            <span className="mt-1 hidden text-[0.55rem] font-semibold tracking-[0.16em] whitespace-nowrap text-primary-foreground/55 uppercase min-[360px]:block sm:text-[0.62rem] sm:tracking-[0.22em] lg:hidden xl:block">
               {site.tagline}
             </span>
           </span>
@@ -89,7 +89,7 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="hidden items-center gap-5 lg:flex">
+        <div className="ml-auto hidden items-center gap-4 md:flex lg:ml-0 lg:gap-5">
           <Link
             href="/login"
             className="hidden text-[0.82rem] font-medium whitespace-nowrap text-primary-foreground/70 transition-colors hover:text-primary-foreground xl:inline"

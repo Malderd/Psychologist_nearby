@@ -12,9 +12,9 @@ const highlights = [
 export function About() {
   return (
     <section id="about" className="bg-paper scroll-mt-24">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[0.82fr_1.18fr] lg:gap-20 lg:py-32">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-8 sm:py-24 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-10 lg:gap-20 lg:py-32">
         <div className="reveal">
-          <div className="relative mx-auto max-w-[18rem] lg:mx-0">
+          <div className="relative mx-auto w-full max-w-[18rem] md:mx-0 lg:max-w-[19rem]">
             <div
               aria-hidden
               className="absolute -inset-3 -z-10 rounded-[2.75rem] border border-accent/25 sm:-inset-4"
@@ -30,7 +30,7 @@ export function About() {
               />
             </div>
           </div>
-          <p className="mt-7 flex items-start gap-3 text-sm leading-relaxed text-muted-foreground">
+          <p className="mx-auto mt-6 flex max-w-[18rem] items-start gap-3 text-sm leading-relaxed text-muted-foreground md:mx-0 md:mt-7 md:max-w-none">
             <span aria-hidden className="mt-2 h-px w-6 shrink-0 bg-clay" />
             Два высших образования — экономическое и психолого-педагогическое,
             две переподготовки гособразца, частная практика.
@@ -48,7 +48,7 @@ export function About() {
           <div className="mt-7 flex flex-col gap-4 text-[0.98rem] leading-relaxed text-muted-foreground sm:mt-8 sm:gap-5 sm:text-[1.05rem]">
             <p>
               Приветствую! Меня зовут{" "}
-              <strong className="font-semibold text-foreground">
+              <strong className="font-semibold whitespace-nowrap text-foreground">
                 Наталья Паэглис
               </strong>
               , я психолог-консультант и нейротренер, веду частную практику.
@@ -74,7 +74,7 @@ export function About() {
 
           <div className="mt-10 rounded-[1.75rem] border border-foreground/8 bg-paper/70 p-6 shadow-[var(--shadow-card)] sm:p-8">
             <p className="font-serif text-2xl">С чем помогаю</p>
-            <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
+            <ul className="mt-5 grid gap-2.5 lg:grid-cols-2">
               {highlights.map((item) => (
                 <li
                   key={item}

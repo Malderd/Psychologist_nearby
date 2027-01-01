@@ -6,7 +6,7 @@ export function Approach() {
   return (
     <section className="bg-deep grain relative isolate overflow-hidden text-primary-foreground">
       <div className="relative z-10 mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24 lg:py-32">
-        <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+        <div className="grid gap-10 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-10 lg:gap-20">
           <div className="reveal">
             <SectionLabel tone="onDark">Метод</SectionLabel>
             <h2 className="mt-5 font-serif text-[clamp(2.1rem,4.4vw,3.7rem)] leading-[1.05] font-medium tracking-[-0.015em] text-balance">
@@ -26,12 +26,12 @@ export function Approach() {
                   alt="Наталья Паэглис — психолог и нейротренер"
                   width={632}
                   height={479}
-                  sizes="(min-width: 1024px) 460px, 88vw"
+                  sizes="(min-width: 1024px) 460px, (min-width: 768px) 40vw, 88vw"
                   className="aspect-[4/3] w-full object-cover"
                 />
               </div>
-              <p className="absolute -right-2 bottom-8 hidden max-w-[15rem] rounded-2xl border border-primary-foreground/12 bg-forest-deep/80 px-5 py-4 text-sm leading-snug text-primary-foreground/75 shadow-[0_24px_50px_-25px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:block lg:-right-8">
-                <span className="block font-serif text-2xl text-primary-foreground">
+              <p className="absolute right-2 bottom-4 hidden max-w-[12rem] rounded-2xl border border-primary-foreground/12 bg-forest-deep/80 px-4 py-3 text-xs leading-snug text-primary-foreground/75 shadow-[0_24px_50px_-25px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:block md:bottom-6 lg:bottom-8 lg:-right-8 lg:max-w-[15rem] lg:px-5 lg:py-4 lg:text-sm">
+                <span className="block font-serif text-lg text-primary-foreground lg:text-2xl">
                   Сначала — тишина.
                 </span>
                 Потом — ясность и опора.
