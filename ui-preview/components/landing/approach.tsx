@@ -22,12 +22,12 @@ export function Approach() {
             <div className="relative mt-10">
               <div className="overflow-hidden rounded-[2.25rem] border border-primary-foreground/10 shadow-[0_50px_90px_-45px_rgba(0,0,0,0.9)]">
                 <Image
-                  src="/images/method.jpg"
-                  alt="Натюрморт: керамическая ваза с сухой ветвью в солнечном свете на глубоком зелёном фоне"
-                  width={895}
-                  height={1120}
+                  src="/images/second.jpg"
+                  alt="Наталья Паэглис — психолог и нейротренер"
+                  width={632}
+                  height={479}
                   sizes="(min-width: 1024px) 460px, 88vw"
-                  className="aspect-[4/5] w-full object-cover"
+                  className="aspect-[4/3] w-full object-cover"
                 />
               </div>
               <p className="absolute -right-2 bottom-8 hidden max-w-[15rem] rounded-2xl border border-primary-foreground/12 bg-forest-deep/80 px-5 py-4 text-sm leading-snug text-primary-foreground/75 shadow-[0_24px_50px_-25px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:block lg:-right-8">

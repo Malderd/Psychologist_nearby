@@ -14,19 +14,19 @@ export function About() {
     <section id="about" className="bg-paper scroll-mt-24">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20 lg:py-32">
         <div className="reveal">
-          <div className="relative">
+          <div className="relative mx-auto max-w-[18rem] lg:mx-0">
             <div
               aria-hidden
               className="absolute -inset-3 -z-10 rounded-[2.75rem] border border-accent/25 sm:-inset-4"
             />
             <div className="overflow-hidden rounded-[2.25rem] bg-surface-strong shadow-[var(--shadow-soft)]">
               <Image
-                src="/images/workspace.jpg"
-                alt="Кабинет Натальи Паэглис: кресло, олива у окна и тёплый солнечный свет"
-                width={895}
-                height={1120}
-                sizes="(min-width: 1024px) 460px, 88vw"
-                className="aspect-[4/5] w-full object-cover"
+                src="/images/third.jpg"
+                alt="Наталья Паэглис за рабочим столом при тёплом свете лампы"
+                width={230}
+                height={230}
+                sizes="288px"
+                className="aspect-square w-full object-cover"
               />
             </div>
           </div>

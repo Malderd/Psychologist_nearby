@@ -66,12 +66,12 @@ export function TestFlow() {
       <div className="grid gap-8 rounded-[1.5rem] border border-border bg-background p-4 sm:gap-10 sm:rounded-[2.5rem] sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
         <div className="rounded-[1.25rem] bg-surface p-4 sm:rounded-[2rem] sm:p-6">
           <Image
-            src="/images/tangle-line.jpg"
-            alt="Линейная иллюстрация: спутанный клубок в голове превращается во цветущую ветвь"
-            width={864}
-            height={1152}
+            src="/images/hands.png"
+            alt="Иллюстрация: спутанный клубок в голове превращается в ветвь с листьями"
+            width={377}
+            height={260}
             sizes="(min-width: 1024px) 380px, 80vw"
-            className="h-auto w-full rounded-[1rem] sm:rounded-[1.5rem]"
+            className="h-auto w-full"
             priority
           />
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:mt-6">

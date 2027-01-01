@@ -87,13 +87,13 @@ export function Hero() {
           <div className="relative rounded-t-[15rem] rounded-b-[2.5rem] bg-gradient-to-b from-accent-soft/70 via-primary-foreground/15 to-transparent p-px shadow-[0_50px_90px_-45px_rgba(0,0,0,0.85)]">
             <div className="overflow-hidden rounded-t-[15rem] rounded-b-[2.45rem] bg-forest-mid">
               <Image
-                src="/images/portrait.jpg"
+                src="/images/first.jpg"
                 alt="Наталья Паэглис — психолог и нейротренер"
-                width={895}
-                height={1120}
+                width={730}
+                height={597}
                 priority
                 sizes="(min-width: 1024px) 430px, (min-width: 640px) 432px, 88vw"
-                className="aspect-[4/5] w-full object-cover"
+                className="aspect-[4/5] w-full object-cover object-[68%_50%]"
               />
             </div>
           </div>
