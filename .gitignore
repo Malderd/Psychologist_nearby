@@ -366,3 +366,4 @@ TestResults/
 coverage-report/
 *.cobertura.xml
 .vercel
+.env*
