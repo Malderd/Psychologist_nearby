@@ -92,7 +92,7 @@ export function TestFlow() {
                 className="flex items-baseline justify-between gap-4 border-b border-border py-4"
               >
                 <span className="text-sm text-foreground">
-                  <span className="text-muted-foreground">Этап {index + 1} · </span>
+                  <span className="whitespace-nowrap text-muted-foreground">Этап {index + 1} · </span>
                   {test.title}
                 </span>
                 <span className="shrink-0 text-sm text-muted-foreground">
@@ -135,9 +135,13 @@ export function TestFlow() {
       <div className="rounded-[1.5rem] border border-border bg-background p-5 sm:rounded-[2.5rem] sm:p-10">
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
           <span>
-            Этап {item.testIndex + 1} из {tests.length} · {item.test.shortTitle}
+            <span className="whitespace-nowrap">
+              Этап {item.testIndex + 1} из {tests.length}
+            </span>
+            {" · "}
+            {item.test.shortTitle}
           </span>
-          <span>
+          <span className="whitespace-nowrap">
             Вопрос {stageQuestionNumber} из {stageSize}
           </span>
         </div>
@@ -285,7 +289,7 @@ export function TestFlow() {
 
               <p
                 className={cn(
-                  "mt-3 inline-flex w-fit rounded-full px-3 py-1 text-xs font-medium",
+                  "mt-3 inline-flex w-fit rounded-full px-3 py-1 text-xs font-medium text-balance",
                   needsSpecialist
                     ? "bg-clay/15 text-clay"
                     : "bg-accent-soft/35 text-primary",

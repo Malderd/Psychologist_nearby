@@ -81,11 +81,11 @@ export function Reviews() {
           </blockquote>
 
           <figcaption className="relative mt-8 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-primary-foreground/65">
-            <span className="font-semibold tracking-wide text-primary-foreground">
+            <span className="font-semibold tracking-wide whitespace-nowrap text-primary-foreground">
               {review.author}
             </span>
             <span aria-hidden className="hidden h-px w-8 bg-primary-foreground/25 sm:block" />
-            <span>{review.meta}</span>
+            <span className="whitespace-nowrap">{review.meta}</span>
           </figcaption>
         </figure>
 

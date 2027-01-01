@@ -50,7 +50,7 @@ export function LoginForm() {
           </label>
           <Link
             href="/reset-password"
-            className="text-xs text-muted-foreground transition-colors hover:text-foreground"
+            className="shrink-0 text-xs whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"
           >
             Забыли пароль?
           </Link>
@@ -97,7 +97,7 @@ export function LoginForm() {
         Нет аккаунта?{" "}
         <Link
           href="/register"
-          className="font-medium text-foreground underline-offset-4 hover:text-accent hover:underline"
+          className="font-medium whitespace-nowrap text-foreground underline-offset-4 hover:text-accent hover:underline"
         >
           Зарегистрироваться
         </Link>

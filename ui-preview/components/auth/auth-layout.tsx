@@ -15,8 +15,8 @@ export function AuthLayout({
     <div className="grid min-h-dvh bg-background lg:grid-cols-[0.95fr_1.05fr]">
       <aside className="relative hidden flex-col justify-between bg-primary p-10 text-primary-foreground lg:flex xl:p-14">
         <Link href="/" className="flex flex-col leading-tight">
-          <span className="font-serif text-xl">{site.brand}</span>
-          <span className="text-[0.68rem] font-medium uppercase tracking-[0.2em] text-accent-soft">
+          <span className="font-serif text-xl whitespace-nowrap">{site.brand}</span>
+          <span className="text-[0.68rem] font-medium tracking-[0.2em] uppercase whitespace-nowrap text-accent-soft">
             {site.tagline}
           </span>
         </Link>
@@ -41,16 +41,16 @@ export function AuthLayout({
       </aside>
 
       <main className="flex flex-col px-6 py-8 sm:px-10">
-        <div className="flex items-center justify-between lg:hidden">
-          <Link href="/" className="flex flex-col leading-tight">
-            <span className="font-serif text-lg">{site.brand}</span>
-            <span className="text-[0.66rem] font-medium uppercase tracking-[0.2em] text-muted-foreground">
+        <div className="flex items-center justify-between gap-4 lg:hidden">
+          <Link href="/" className="flex min-w-0 flex-col leading-tight">
+            <span className="font-serif text-lg whitespace-nowrap">{site.brand}</span>
+            <span className="hidden text-[0.58rem] font-medium tracking-[0.14em] whitespace-nowrap text-muted-foreground uppercase min-[360px]:block">
               {site.tagline}
             </span>
           </Link>
           <Link
             href="/"
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            className="shrink-0 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"
           >
             На главную
           </Link>

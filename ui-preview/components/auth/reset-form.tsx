@@ -59,7 +59,7 @@ export function ResetForm() {
       <form onSubmit={submitCode} className="flex flex-col gap-5" noValidate>
         <p className="text-sm leading-relaxed text-muted-foreground">
           Мы отправили код на{" "}
-          <span className="font-medium text-foreground">{email}</span>. Введите
+          <span className="font-medium break-words text-foreground">{email}</span>. Введите
           его и придумайте новый пароль.
         </p>
 

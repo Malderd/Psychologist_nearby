@@ -24,18 +24,18 @@ export function Hero() {
       <div className="relative z-10 mx-auto grid min-h-[calc(100svh-4.5rem)] max-w-7xl items-center gap-12 px-5 pt-32 pb-16 sm:px-8 sm:pt-36 md:grid-cols-[1.08fr_0.92fr] md:gap-10 lg:gap-16 lg:pt-36 lg:pb-16">
         <div className="max-w-2xl">
           <p
-            className="rise inline-flex items-center gap-2.5 rounded-full border border-primary-foreground/15 bg-primary-foreground/5 px-4 py-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-accent-soft backdrop-blur-sm sm:text-[0.68rem]"
+            className="rise inline-flex items-center gap-2.5 rounded-full border border-primary-foreground/15 bg-primary-foreground/5 px-4 py-1.5 text-[0.56rem] font-semibold tracking-[0.14em] text-accent-soft text-balance uppercase backdrop-blur-sm sm:text-[0.68rem] sm:tracking-[0.22em]"
             style={{ animationDelay: "0ms" }}
           >
             <span
               aria-hidden
-              className="size-1.5 rounded-full bg-clay-soft shadow-[0_0_14px_3px_rgba(216,169,126,0.7)]"
+              className="size-1.5 shrink-0 rounded-full bg-clay-soft shadow-[0_0_14px_3px_rgba(216,169,126,0.7)]"
             />
             Психолог и нейротренер · женщины 40+
           </p>
 
           <h1
-            className="rise mt-5 font-serif text-[clamp(1.9rem,4.1vw,3.6rem)] leading-[1.06] font-medium tracking-[-0.02em] sm:mt-6"
+            className="rise mt-5 font-serif text-[clamp(1.25rem,8.3vw,1.9rem)] leading-[1.06] font-medium tracking-[-0.02em] sm:mt-6 sm:text-[clamp(1.9rem,4.1vw,3.6rem)]"
             style={{ animationDelay: "90ms" }}
           >
             <span className="block">Сначала снимаем тревогу.</span>
@@ -111,11 +111,11 @@ export function Hero() {
             </span>
           </div>
 
-          <figcaption className="mt-5 flex items-baseline justify-between gap-4 px-1 text-sm text-primary-foreground/60">
-            <span className="font-serif text-lg text-primary-foreground">
+          <figcaption className="mt-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1 text-sm text-primary-foreground/60">
+            <span className="font-serif text-lg whitespace-nowrap text-primary-foreground">
               Наталья Паэглис
             </span>
-            <span>частная практика</span>
+            <span className="whitespace-nowrap">частная практика</span>
           </figcaption>
         </figure>
       </div>
