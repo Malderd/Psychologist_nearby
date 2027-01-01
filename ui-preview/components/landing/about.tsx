@@ -12,7 +12,7 @@ const highlights = [
 export function About() {
   return (
     <section id="about" className="bg-paper scroll-mt-24">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20 lg:py-32">
+      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[0.82fr_1.18fr] lg:gap-20 lg:py-32">
         <div className="reveal">
           <div className="relative mx-auto max-w-[18rem] lg:mx-0">
             <div
@@ -41,7 +41,8 @@ export function About() {
           <SectionLabel>Обо мне</SectionLabel>
           <h2 className="mt-5 font-serif text-[clamp(2.1rem,4.4vw,3.7rem)] leading-[1.05] font-medium tracking-[-0.015em] text-balance">
             Жизнь можно менять и{" "}
-            <em className="text-accent italic">после сорока</em> — и не один раз
+            <em className="text-accent italic whitespace-nowrap">после сорока</em>
+            {" — "}и не один раз
           </h2>
 
           <div className="mt-7 flex flex-col gap-4 text-[0.98rem] leading-relaxed text-muted-foreground sm:mt-8 sm:gap-5 sm:text-[1.05rem]">

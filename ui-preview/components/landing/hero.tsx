@@ -35,12 +35,11 @@ export function Hero() {
           </p>
 
           <h1
-            className="rise mt-6 font-serif text-[clamp(2.6rem,5.2vw,4.6rem)] leading-[1.02] font-medium tracking-[-0.02em] text-balance sm:mt-7"
+            className="rise mt-5 font-serif text-[clamp(1.9rem,4.1vw,3.6rem)] leading-[1.06] font-medium tracking-[-0.02em] sm:mt-6"
             style={{ animationDelay: "90ms" }}
           >
-            <span className="block">Сначала снимаем</span>
-            <span className="block">тревогу.</span>
-            <span className="mt-1 block text-gradient pr-2 font-normal italic">
+            <span className="block">Сначала снимаем тревогу.</span>
+            <span className="block text-gradient pr-2 font-normal italic">
               Потом строим опору.
             </span>
           </h1>

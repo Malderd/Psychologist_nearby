@@ -23,9 +23,11 @@ export function AuthLayout({
 
         <div className="max-w-md">
           <span aria-hidden className="block h-px w-16 bg-accent-soft/60" />
-          <blockquote className="mt-6 font-serif text-3xl leading-snug text-balance xl:text-4xl">
-            Сначала снимаем тревогу. Потом строим{" "}
-            <em className="italic text-accent-soft">опору</em>.
+          <blockquote className="mt-6 font-serif text-3xl leading-snug xl:text-4xl">
+            <span className="block">Сначала снимаем тревогу.</span>
+            <span className="block">
+              Потом строим <em className="italic text-accent-soft">опору</em>.
+            </span>
           </blockquote>
           <p className="mt-5 text-sm leading-relaxed text-primary-foreground/70">
             Личный кабинет — это диагностика, результаты и записи на сессии в
