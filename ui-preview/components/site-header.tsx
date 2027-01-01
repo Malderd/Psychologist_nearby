@@ -43,7 +43,7 @@ export function SiteHeader() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-5">
       <div
-        className={`mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full px-4 py-2.5 transition-all duration-500 sm:px-6 sm:py-3 ${
+        className={`mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full px-3 py-2 transition-all duration-500 sm:gap-4 sm:px-6 sm:py-3 ${
           scrolled || open
             ? "border border-primary-foreground/10 bg-forest-deep/80 shadow-[0_24px_50px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl"
             : "border border-transparent bg-transparent"
@@ -51,17 +51,17 @@ export function SiteHeader() {
       >
         <Link
           href="/"
-          className="group flex min-w-0 items-center gap-3"
+          className="group flex min-w-0 items-center gap-2 sm:gap-3"
           onClick={() => setOpen(false)}
         >
           <span
             aria-hidden
-            className="grid size-9 shrink-0 place-items-center rounded-full border border-accent-soft/40 bg-gradient-to-br from-accent-soft/25 to-clay/15 font-serif text-lg italic leading-none text-accent-soft sm:size-10"
+            className="grid size-8 shrink-0 place-items-center rounded-full border border-accent-soft/40 bg-gradient-to-br from-accent-soft/25 to-clay/15 font-serif text-base italic leading-none text-accent-soft sm:size-10 sm:text-lg"
           >
             Н
           </span>
           <span className="flex min-w-0 flex-col leading-none">
-            <span className="font-serif text-base tracking-wide whitespace-nowrap text-primary-foreground transition-colors group-hover:text-accent-soft sm:text-lg">
+            <span className="truncate font-serif text-[0.95rem] tracking-wide text-primary-foreground transition-colors group-hover:text-accent-soft sm:text-lg">
               {site.brand}
             </span>
             <span className="mt-1 hidden text-[0.55rem] font-semibold tracking-[0.16em] whitespace-nowrap text-primary-foreground/55 uppercase min-[360px]:block sm:text-[0.62rem] sm:tracking-[0.22em] lg:hidden xl:block">
@@ -111,7 +111,7 @@ export function SiteHeader() {
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "Закрыть меню" : "Открыть меню"}
-          className="flex size-10 shrink-0 items-center justify-center rounded-full border border-primary-foreground/20 bg-primary-foreground/5 text-primary-foreground transition-colors hover:border-accent-soft/60 lg:hidden"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full border border-primary-foreground/20 bg-primary-foreground/5 text-primary-foreground transition-colors hover:border-accent-soft/60 sm:size-10 lg:hidden"
         >
           <span aria-hidden className="relative block h-3 w-5">
             <span
@@ -130,7 +130,7 @@ export function SiteHeader() {
       {open && (
         <div
           id="mobile-menu"
-          className="bg-aurora grain fixed inset-0 -z-10 flex flex-col overflow-y-auto px-6 pt-28 pb-10 lg:hidden"
+          className="bg-aurora grain fixed inset-0 -z-10 flex h-dvh flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-5 pt-20 pb-8 sm:px-6 sm:pt-28 sm:pb-10 lg:hidden"
         >
           <nav aria-label="Мобильная навигация" className="relative z-10">
             <ul className="flex flex-col">
@@ -139,10 +139,10 @@ export function SiteHeader() {
                   <Link
                     href={hrefFor(item.href)}
                     onClick={() => setOpen(false)}
-                    className="rise flex items-baseline gap-4 py-4 font-serif text-3xl text-primary-foreground"
+                    className="rise flex items-baseline gap-3 py-3.5 font-serif text-[1.75rem] leading-tight text-primary-foreground sm:gap-4 sm:py-4 sm:text-3xl"
                     style={{ animationDelay: `${60 + index * 40}ms` }}
                   >
-                    <span className="text-xs font-sans font-semibold tracking-[0.2em] text-accent-soft/70">
+                    <span className="text-[0.7rem] font-sans font-semibold tracking-[0.2em] text-accent-soft/70 sm:text-xs">
                       0{index + 1}
                     </span>
                     {item.label}
@@ -152,7 +152,7 @@ export function SiteHeader() {
             </ul>
           </nav>
 
-          <div className="rise relative z-10 mt-auto flex flex-col gap-3 pt-10">
+          <div className="rise relative z-10 mt-auto flex flex-col gap-3 pt-8 sm:pt-10">
             <ButtonLink
               href={hrefFor("/#contacts")}
               variant="light"
