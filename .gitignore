@@ -365,3 +365,4 @@ FodyWeavers.xsd
 TestResults/
 coverage-report/
 *.cobertura.xml
+.vercel
