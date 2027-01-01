@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { services, site } from "@/lib/site";
 import { Button, inputClass, labelClass } from "@/components/ui/button";
+import { SectionLabel } from "@/components/ui/section-label";
 
 const emptyForm = {
   name: "",
@@ -21,16 +22,18 @@ export function Contact() {
   }
 
   return (
-    <section id="contacts" className="scroll-mt-24">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:gap-12 sm:px-6 sm:py-20 md:py-28 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
-        <div>
-          <p className="text-[0.68rem] font-medium uppercase tracking-[0.18em] text-accent sm:text-xs sm:tracking-[0.22em]">
-            Контакты
-          </p>
-          <h2 className="mt-4 font-serif text-[1.65rem] leading-[1.15] text-balance sm:mt-5 sm:text-4xl sm:leading-tight">
-            Начнём с разговора
+    <section
+      id="contacts"
+      className="bg-aurora grain relative isolate scroll-mt-24 overflow-hidden text-primary-foreground"
+    >
+      <div className="relative z-10 mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20 lg:py-32">
+        <div className="reveal">
+          <SectionLabel tone="onDark">Контакты</SectionLabel>
+          <h2 className="mt-5 font-serif text-[clamp(2.3rem,5vw,4.2rem)] leading-[1.02] font-medium tracking-[-0.015em] text-balance">
+            Начнём с{" "}
+            <em className="text-gradient pr-1.5 italic">разговора</em>
           </h2>
-          <p className="mt-4 max-w-md text-[0.95rem] leading-relaxed text-muted-foreground sm:mt-5 sm:text-base">
+          <p className="mt-5 max-w-md text-[0.98rem] leading-relaxed text-primary-foreground/70 sm:text-[1.05rem]">
             Выберите удобный способ связи или заполните форму — я отвечу лично и
             предложу время для бесплатной диагностической сессии.
           </p>
@@ -39,38 +42,49 @@ export function Contact() {
             href={site.telegram}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-8 flex items-center justify-between gap-4 rounded-2xl border border-border bg-surface px-5 py-4 transition-colors hover:border-accent sm:mt-9 sm:px-6 sm:py-5"
+            className="glass group mt-9 flex items-center justify-between gap-4 rounded-[1.5rem] px-5 py-4 transition-colors hover:border-accent-soft/50 hover:bg-primary-foreground/10 sm:px-6 sm:py-5"
           >
             <span>
-              <span className="block font-serif text-lg sm:text-xl">Telegram</span>
-              <span className="mt-1 block text-sm text-muted-foreground">
+              <span className="block font-serif text-2xl">Telegram</span>
+              <span className="mt-0.5 block text-sm text-primary-foreground/60">
                 @NataliaPaeglis
               </span>
             </span>
-            <span aria-hidden className="text-xl text-accent">
+            <span
+              aria-hidden
+              className="grid size-11 place-items-center rounded-full border border-primary-foreground/20 text-lg text-accent-soft transition-transform duration-300 group-hover:translate-x-1"
+            >
               →
             </span>
           </a>
 
-          <dl className="mt-8 grid gap-5 border-t border-border pt-6 text-sm sm:mt-9 sm:grid-cols-2 sm:gap-6 sm:pt-7">
+          <dl className="mt-9 grid gap-6 border-t border-primary-foreground/12 pt-7 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-muted-foreground">Формат</dt>
-              <dd className="mt-1 text-foreground">Онлайн-встречи</dd>
+              <dt className="text-[0.68rem] font-semibold tracking-[0.2em] text-primary-foreground/45 uppercase">
+                Формат
+              </dt>
+              <dd className="mt-1.5 text-base text-primary-foreground">
+                Онлайн-встречи
+              </dd>
             </div>
             <div>
-              <dt className="text-muted-foreground">Диагностика</dt>
-              <dd className="mt-1 text-foreground">Бесплатно, 20–30 минут</dd>
+              <dt className="text-[0.68rem] font-semibold tracking-[0.2em] text-primary-foreground/45 uppercase">
+                Диагностика
+              </dt>
+              <dd className="mt-1.5 text-base text-primary-foreground">
+                Бесплатно, 20–30 минут
+              </dd>
             </div>
           </dl>
         </div>
 
-        <div className="rounded-[1.5rem] bg-surface p-5 sm:rounded-[2rem] sm:p-9">
+        <div className="reveal bg-paper text-foreground shadow-[var(--shadow-soft)] rounded-[2.25rem] p-6 sm:p-9">
           {sent ? (
             <div className="flex min-h-80 flex-col justify-center">
-              <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">
+              <p className="text-[0.7rem] font-semibold tracking-[0.24em] text-accent uppercase">
                 Готово
               </p>
-              <h3 className="mt-4 font-serif text-2xl leading-tight sm:text-3xl">
+              <h3 className="mt-4 font-serif text-3xl leading-tight sm:text-4xl">
                 Заявка отправлена
               </h3>
               <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
@@ -169,7 +183,7 @@ export function Contact() {
                 <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
                   Демо-режим прототипа: заявка не отправляется на сервер.
                 </p>
-                <Button type="submit" className="w-full sm:w-auto sm:min-w-44">
+                <Button type="submit" className="w-full sm:w-auto sm:min-w-48">
                   Отправить заявку
                 </Button>
               </div>

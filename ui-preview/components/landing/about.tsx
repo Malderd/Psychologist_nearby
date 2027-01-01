@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { ButtonLink } from "@/components/ui/button";
+import { SectionLabel } from "@/components/ui/section-label";
 
 const highlights = [
   "Выгорание и усталость",
@@ -9,37 +11,43 @@ const highlights = [
 
 export function About() {
   return (
-    <section id="about" className="scroll-mt-24 border-b border-border">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:gap-12 sm:px-6 sm:py-20 md:py-28 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
-        <div>
-          <div className="overflow-hidden rounded-[1.75rem] bg-surface-strong sm:rounded-[2rem]">
-            <Image
-              src="/images/workspace.jpg"
-              alt="Наталья Паэглис за работой"
-              width={632}
-              height={479}
-              sizes="(min-width: 1024px) 420px, 90vw"
-              className="aspect-[4/5] w-full object-cover"
+    <section id="about" className="bg-paper scroll-mt-24">
+      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20 lg:py-32">
+        <div className="reveal">
+          <div className="relative">
+            <div
+              aria-hidden
+              className="absolute -inset-3 -z-10 rounded-[2.75rem] border border-accent/25 sm:-inset-4"
             />
+            <div className="overflow-hidden rounded-[2.25rem] bg-surface-strong shadow-[var(--shadow-soft)]">
+              <Image
+                src="/images/workspace.jpg"
+                alt="Кабинет Натальи Паэглис: кресло, олива у окна и тёплый солнечный свет"
+                width={895}
+                height={1120}
+                sizes="(min-width: 1024px) 460px, 88vw"
+                className="aspect-[4/5] w-full object-cover"
+              />
+            </div>
           </div>
-          <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-7 flex items-start gap-3 text-sm leading-relaxed text-muted-foreground">
+            <span aria-hidden className="mt-2 h-px w-6 shrink-0 bg-clay" />
             Два высших образования — экономическое и психолого-педагогическое,
             две переподготовки гособразца, частная практика.
           </p>
         </div>
 
-        <div>
-          <p className="text-[0.68rem] font-medium uppercase tracking-[0.18em] text-accent sm:text-xs sm:tracking-[0.22em]">
-            Обо мне
-          </p>
-          <h2 className="mt-4 max-w-xl font-serif text-[1.65rem] leading-[1.15] text-balance sm:mt-5 sm:text-4xl sm:leading-tight">
-            Жизнь можно менять и после сорока — и не один раз
+        <div className="reveal">
+          <SectionLabel>Обо мне</SectionLabel>
+          <h2 className="mt-5 font-serif text-[clamp(2.1rem,4.4vw,3.7rem)] leading-[1.05] font-medium tracking-[-0.015em] text-balance">
+            Жизнь можно менять и{" "}
+            <em className="text-accent italic">после сорока</em> — и не один раз
           </h2>
 
-          <div className="mt-6 flex flex-col gap-4 text-[0.95rem] leading-relaxed text-muted-foreground sm:mt-7 sm:gap-5 sm:text-base">
+          <div className="mt-7 flex flex-col gap-4 text-[0.98rem] leading-relaxed text-muted-foreground sm:mt-8 sm:gap-5 sm:text-[1.05rem]">
             <p>
               Приветствую! Меня зовут{" "}
-              <strong className="font-medium text-foreground">
+              <strong className="font-semibold text-foreground">
                 Наталья Паэглис
               </strong>
               , я психолог-консультант и нейротренер, веду частную практику.
@@ -63,19 +71,27 @@ export function About() {
             </p>
           </div>
 
-          <div className="mt-10 border-t border-border pt-7">
-            <p className="font-serif text-xl">С чем помогаю</p>
-            <ul className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-2">
+          <div className="mt-10 rounded-[1.75rem] border border-foreground/8 bg-paper/70 p-6 shadow-[var(--shadow-card)] sm:p-8">
+            <p className="font-serif text-2xl">С чем помогаю</p>
+            <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
               {highlights.map((item) => (
                 <li
                   key={item}
-                  className="flex items-baseline gap-3 text-sm text-foreground"
+                  className="flex items-center gap-3 rounded-2xl border border-accent/20 bg-gradient-to-r from-accent/12 to-transparent px-4 py-2.5 text-sm font-medium text-foreground"
                 >
-                  <span aria-hidden className="h-px w-4 shrink-0 bg-accent" />
+                  <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-clay" />
                   {item}
                 </li>
               ))}
             </ul>
+            <ButtonLink
+              href="/testing"
+              variant="ghost"
+              className="mt-6 text-sm font-semibold text-primary hover:text-accent"
+            >
+              Пройти экспресс-диагностику PHQ-9 и GAD-7
+              <span aria-hidden className="text-base leading-none">→</span>
+            </ButtonLink>
           </div>
         </div>
       </div>

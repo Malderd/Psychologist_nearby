@@ -2,17 +2,19 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type Variant = "primary" | "light" | "outline" | "ghost";
+type Variant = "primary" | "light" | "outline" | "ghost" | "glass";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold tracking-[0.01em] transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50 hover:-translate-y-0.5 active:translate-y-0";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-primary text-primary-foreground hover:bg-primary/90",
-  light: "bg-background text-primary hover:bg-surface-strong",
+  primary: "btn-primary hover:brightness-110",
+  light: "btn-light hover:brightness-105",
+  glass: "btn-glass hover:border-accent-soft/60 hover:bg-primary-foreground/10",
   outline:
-    "border border-foreground/20 text-foreground hover:border-foreground/60 hover:bg-surface",
-  ghost: "px-0 py-0 text-foreground underline-offset-4 hover:text-accent hover:underline",
+    "border border-foreground/20 text-foreground hover:border-foreground/50 hover:bg-foreground/5",
+  ghost:
+    "px-0 py-0 text-current underline-offset-[6px] hover:underline hover:translate-y-0",
 };
 
 type ButtonLinkProps = Omit<ComponentProps<typeof Link>, "className"> & {
@@ -58,7 +60,7 @@ export function Button({
 }
 
 export const inputClass =
-  "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/70 transition-colors focus:border-accent focus:outline-none";
+  "w-full rounded-2xl border border-border bg-paper px-4 py-3 text-sm text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] transition-colors placeholder:text-muted-foreground/60 focus:border-accent focus:outline-none";
 
 export const labelClass =
-  "text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground";
+  "text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground";

@@ -1,37 +1,47 @@
 import { requests } from "@/lib/site";
+import { ButtonLink } from "@/components/ui/button";
+import { SectionLabel } from "@/components/ui/section-label";
 
 export function Requests() {
   return (
-    <section id="requests" className="scroll-mt-24 border-b border-border">
-      <div className="mx-auto max-w-6xl px-5 py-14 sm:px-6 sm:py-20 md:py-28">
-        <div className="max-w-2xl">
-          <p className="text-[0.68rem] font-medium uppercase tracking-[0.18em] text-accent sm:text-xs sm:tracking-[0.22em]">
-            Запросы
-          </p>
-          <h2 className="mt-4 font-serif text-[1.65rem] leading-[1.15] text-balance sm:mt-5 sm:text-4xl sm:leading-tight">
-            С чем приходят
-          </h2>
-          <p className="mt-4 text-[0.95rem] leading-relaxed text-muted-foreground sm:mt-5 sm:text-base">
-            Если узнаёте себя хотя бы в одном пункте — это уже повод поговорить
-            со специалистом. Приходить «с готовым запросом» не обязательно.
-          </p>
+    <section id="requests" className="bg-paper scroll-mt-24">
+      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24 lg:py-32">
+        <div className="reveal flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <SectionLabel>Запросы</SectionLabel>
+            <h2 className="mt-5 font-serif text-[clamp(2.1rem,4.4vw,3.7rem)] leading-[1.05] font-medium tracking-[-0.015em] text-balance">
+              С чем приходят
+            </h2>
+            <p className="mt-5 max-w-xl text-[0.98rem] leading-relaxed text-muted-foreground sm:text-[1.05rem]">
+              Если узнаёте себя хотя бы в одном пункте — это уже повод поговорить
+              со специалистом. Приходить «с готовым запросом» не обязательно.
+            </p>
+          </div>
+          <ButtonLink href="#contacts" variant="primary" className="self-start lg:self-auto">
+            Обсудить свой запрос
+            <span aria-hidden className="text-base leading-none">→</span>
+          </ButtonLink>
         </div>
 
-        <div className="mt-9 grid gap-x-16 sm:mt-12 md:grid-cols-2">
+        <ul className="reveal mt-12 grid gap-3 sm:mt-14 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {requests.map((request) => (
-            <article
+            <li
               key={request.title}
-              className="border-t border-border py-5 last:border-b sm:py-6 md:[&:nth-last-child(2)]:border-b"
+              className="group relative overflow-hidden rounded-[1.5rem] border border-foreground/8 bg-paper/60 p-5 transition-all duration-500 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-paper hover:shadow-[var(--shadow-card)] sm:p-6"
             >
-              <h3 className="font-serif text-lg leading-snug text-balance sm:text-xl">
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-accent/0 via-accent/60 to-clay/0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+              />
+              <h3 className="font-serif text-xl leading-snug text-balance sm:text-[1.4rem]">
                 {request.title}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 {request.description}
               </p>
-            </article>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { reviews } from "@/lib/site";
+import { SectionLabel } from "@/components/ui/section-label";
 
 export function Reviews() {
   const [index, setIndex] = useState(0);
@@ -11,14 +12,15 @@ export function Reviews() {
     setIndex((current) => (current + step + reviews.length) % reviews.length);
 
   return (
-    <section id="reviews" className="scroll-mt-24 border-b border-border bg-surface">
-      <div className="mx-auto max-w-6xl px-5 py-14 sm:px-6 sm:py-20 md:py-28">
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+    <section
+      id="reviews"
+      className="bg-deep grain relative isolate scroll-mt-24 overflow-hidden text-primary-foreground"
+    >
+      <div className="relative z-10 mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24 lg:py-32">
+        <div className="reveal flex flex-wrap items-end justify-between gap-x-6 gap-y-6">
           <div>
-            <p className="text-[0.68rem] font-medium uppercase tracking-[0.18em] text-accent sm:text-xs sm:tracking-[0.22em]">
-              Отзывы
-            </p>
-            <h2 className="mt-4 font-serif text-[1.65rem] leading-[1.15] text-balance sm:mt-5 sm:text-4xl sm:leading-tight">
+            <SectionLabel tone="onDark">Отзывы</SectionLabel>
+            <h2 className="mt-5 font-serif text-[clamp(2.1rem,4.4vw,3.7rem)] leading-[1.05] font-medium tracking-[-0.015em] text-balance">
               Что говорят клиентки
             </h2>
           </div>
@@ -28,7 +30,7 @@ export function Reviews() {
               type="button"
               onClick={() => move(-1)}
               aria-label="Предыдущий отзыв"
-              className="flex size-10 items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:border-accent sm:size-11"
+              className="glass flex size-11 items-center justify-center rounded-full text-primary-foreground transition-colors hover:border-accent-soft/60 hover:bg-primary-foreground/10 sm:size-12"
             >
               <span aria-hidden>←</span>
             </button>
@@ -36,18 +38,32 @@ export function Reviews() {
               type="button"
               onClick={() => move(1)}
               aria-label="Следующий отзыв"
-              className="flex size-10 items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:border-accent sm:size-11"
+              className="glass flex size-11 items-center justify-center rounded-full text-primary-foreground transition-colors hover:border-accent-soft/60 hover:bg-primary-foreground/10 sm:size-12"
             >
               <span aria-hidden>→</span>
             </button>
           </div>
         </div>
 
-        <figure aria-live="polite" className="mt-8 max-w-3xl sm:mt-10">
+        <figure
+          aria-live="polite"
+          className="reveal relative mt-10 overflow-hidden rounded-[2.25rem] border border-primary-foreground/10 bg-gradient-to-br from-primary-foreground/[0.09] to-primary-foreground/[0.02] p-7 sm:mt-12 sm:p-12 lg:p-16"
+        >
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-accent/20 blur-3xl"
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-4 right-8 font-serif text-[9rem] leading-none text-accent-soft/15 italic select-none sm:text-[12rem]"
+          >
+            ”
+          </span>
+
           <div
             role="img"
             aria-label={`Оценка ${review.rating} из 5`}
-            className="flex gap-1 text-sm text-clay"
+            className="relative flex gap-1.5 text-sm text-clay-soft"
           >
             {Array.from({ length: 5 }).map((_, star) => (
               <span
@@ -60,18 +76,20 @@ export function Reviews() {
             ))}
           </div>
 
-          <blockquote className="mt-4 font-serif text-xl leading-snug text-balance sm:mt-5 sm:text-[1.9rem]">
+          <blockquote className="relative mt-6 max-w-4xl font-serif text-[clamp(1.6rem,3.4vw,2.9rem)] leading-[1.2] text-balance">
             «{review.text}»
           </blockquote>
 
-          <figcaption className="mt-5 text-sm text-muted-foreground sm:mt-6">
-            <span className="font-medium text-foreground">{review.author}</span>
-            {" · "}
-            {review.meta}
+          <figcaption className="relative mt-8 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-primary-foreground/65">
+            <span className="font-semibold tracking-wide text-primary-foreground">
+              {review.author}
+            </span>
+            <span aria-hidden className="hidden h-px w-8 bg-primary-foreground/25 sm:block" />
+            <span>{review.meta}</span>
           </figcaption>
         </figure>
 
-        <div className="mt-10 flex items-center gap-4">
+        <div className="reveal mt-8 flex items-center gap-4">
           <div className="flex gap-2">
             {reviews.map((item, itemIndex) => (
               <button
@@ -80,15 +98,15 @@ export function Reviews() {
                 onClick={() => setIndex(itemIndex)}
                 aria-label={`Отзыв ${itemIndex + 1}: ${item.author}`}
                 aria-current={itemIndex === index}
-                className={`h-1.5 rounded-full transition-all ${
+                className={`h-1.5 rounded-full transition-all duration-300 ${
                   itemIndex === index
-                    ? "w-8 bg-primary"
-                    : "w-3 bg-foreground/20 hover:bg-foreground/40"
+                    ? "w-9 bg-accent-soft"
+                    : "w-3 bg-primary-foreground/25 hover:bg-primary-foreground/50"
                 }`}
               />
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-primary-foreground/55">
             {index + 1} из {reviews.length}
           </p>
         </div>

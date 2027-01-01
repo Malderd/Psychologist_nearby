@@ -1,17 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Golos_Text, Literata } from "next/font/google";
+import { Cormorant_Garamond, Manrope } from "next/font/google";
 import "./globals.css";
 
-const golos = Golos_Text({
+const cormorant = Cormorant_Garamond({
   subsets: ["cyrillic", "latin"],
-  variable: "--font-golos",
+  weight: ["300", "400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
   display: "swap",
 });
 
-const literata = Literata({
+const manrope = Manrope({
   subsets: ["cyrillic", "latin"],
-  variable: "--font-literata",
-  style: ["normal", "italic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-manrope",
   display: "swap",
 });
 
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1e3a31",
+  themeColor: "#0f211c",
   colorScheme: "light",
 };
 
@@ -34,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="ru"
       data-scroll-behavior="smooth"
-      className={`${golos.variable} ${literata.variable} bg-background`}
+      className={`${cormorant.variable} ${manrope.variable} bg-background`}
     >
       <body className="min-h-dvh font-sans">{children}</body>
     </html>

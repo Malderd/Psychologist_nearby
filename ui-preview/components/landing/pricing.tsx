@@ -1,49 +1,55 @@
 import { pricing } from "@/lib/site";
 import { ButtonLink } from "@/components/ui/button";
+import { SectionLabel } from "@/components/ui/section-label";
 import { cn } from "@/lib/utils";
 
 export function Pricing() {
   return (
-    <section id="price" className="scroll-mt-24 border-b border-border">
-      <div className="mx-auto max-w-6xl px-5 py-14 sm:px-6 sm:py-20 md:py-28">
-        <div className="max-w-2xl">
-          <p className="text-[0.68rem] font-medium uppercase tracking-[0.18em] text-accent sm:text-xs sm:tracking-[0.22em]">
-            Стоимость
-          </p>
-          <h2 className="mt-4 font-serif text-[1.65rem] leading-[1.15] text-balance sm:mt-5 sm:text-4xl sm:leading-tight">
-            Начать можно с бесплатной встречи
+    <section id="price" className="bg-paper scroll-mt-24">
+      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24 lg:py-32">
+        <div className="reveal max-w-2xl">
+          <SectionLabel>Стоимость</SectionLabel>
+          <h2 className="mt-5 font-serif text-[clamp(2.1rem,4.4vw,3.7rem)] leading-[1.05] font-medium tracking-[-0.015em] text-balance">
+            Начать можно с{" "}
+            <em className="text-accent italic">бесплатной встречи</em>
           </h2>
-          <p className="mt-4 text-[0.95rem] leading-relaxed text-muted-foreground sm:mt-5 sm:text-base">
+          <p className="mt-5 text-[0.98rem] leading-relaxed text-muted-foreground sm:text-[1.05rem]">
             Диагностическая сессия ни к чему не обязывает: на ней мы знакомимся,
             разбираем запрос и решаем, подходит ли вам формат работы.
           </p>
         </div>
 
-        <div className="mt-9 grid grid-cols-1 gap-4 sm:mt-12 sm:gap-6 lg:grid-cols-3">
+        <div className="reveal mt-12 grid grid-cols-1 gap-4 sm:mt-14 sm:gap-5 lg:grid-cols-3">
           {pricing.map((plan) => (
             <article
               key={plan.name}
               className={cn(
-                "flex min-w-0 flex-col rounded-[1.5rem] border p-5 sm:rounded-[2rem] sm:p-8",
+                "relative flex min-w-0 flex-col overflow-hidden rounded-[2rem] p-6 transition-transform duration-500 hover:-translate-y-1 sm:p-8",
                 plan.featured
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-surface",
+                  ? "bg-aurora grain text-primary-foreground shadow-[var(--shadow-soft)] lg:-mt-4 lg:mb-4"
+                  : "border border-foreground/8 bg-paper/70 shadow-[var(--shadow-card)]",
               )}
             >
-              <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-                <h3 className="font-serif text-xl leading-tight sm:text-2xl">
-                  {plan.name}
-                </h3>
-                {plan.featured && (
-                  <span className="shrink-0 rounded-full bg-clay px-3 py-1 text-[0.68rem] font-medium uppercase tracking-[0.14em] text-background">
-                    Популярно
-                  </span>
-                )}
-              </div>
+              {plan.featured && (
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute -top-20 -right-16 size-56 rounded-full bg-accent/25 blur-3xl"
+                />
+              )}
+
+              {plan.featured && (
+                <span className="relative mb-3 inline-flex w-fit items-center rounded-full bg-gradient-to-r from-clay-soft to-clay px-3 py-1 text-[0.62rem] font-semibold tracking-[0.16em] text-forest-deep uppercase">
+                  Популярно
+                </span>
+              )}
+
+              <h3 className="relative font-serif text-2xl leading-tight sm:text-[1.7rem]">
+                {plan.name}
+              </h3>
 
               <p
                 className={cn(
-                  "mt-3 text-sm",
+                  "relative mt-2 text-sm",
                   plan.featured
                     ? "text-primary-foreground/65"
                     : "text-muted-foreground",
@@ -52,15 +58,15 @@ export function Pricing() {
                 {plan.duration}
               </p>
 
-              <p className="mt-5 font-serif text-3xl sm:mt-7 sm:text-4xl">
+              <p className="relative mt-6 font-serif text-4xl leading-none tracking-[-0.01em] sm:mt-8 sm:text-[2.9rem]">
                 {plan.price}
               </p>
 
               <p
                 className={cn(
-                  "mt-3 flex-1 text-sm leading-relaxed sm:mt-4",
+                  "relative mt-4 flex-1 text-[0.95rem] leading-relaxed",
                   plan.featured
-                    ? "text-primary-foreground/80"
+                    ? "text-primary-foreground/75"
                     : "text-muted-foreground",
                 )}
               >
@@ -70,13 +76,18 @@ export function Pricing() {
               <ButtonLink
                 href="#contacts"
                 variant={plan.featured ? "light" : "outline"}
-                className="mt-6 w-full sm:mt-8"
+                className="relative mt-8 w-full"
               >
                 {plan.featured ? "Записаться на консультацию" : "Записаться"}
               </ButtonLink>
             </article>
           ))}
         </div>
+
+        <p className="reveal mt-8 text-sm text-muted-foreground">
+          Формат: онлайн-встречи в удобном для вас мессенджере · время
+          согласовываем после знакомства.
+        </p>
       </div>
     </section>
   );
