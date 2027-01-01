@@ -10,9 +10,9 @@ const highlights = [
 export function About() {
   return (
     <section id="about" className="scroll-mt-24 border-b border-border">
-      <div className="mx-auto grid max-w-6xl gap-12 px-6 py-20 md:py-28 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:gap-12 sm:px-6 sm:py-20 md:py-28 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
         <div>
-          <div className="overflow-hidden rounded-[2rem] bg-surface-strong">
+          <div className="overflow-hidden rounded-[1.75rem] bg-surface-strong sm:rounded-[2rem]">
             <Image
               src="/images/workspace.jpg"
               alt="Наталья Паэглис за работой"
@@ -29,14 +29,14 @@ export function About() {
         </div>
 
         <div>
-          <p className="text-xs font-medium uppercase tracking-[0.22em] text-accent">
+          <p className="text-[0.68rem] font-medium uppercase tracking-[0.18em] text-accent sm:text-xs sm:tracking-[0.22em]">
             Обо мне
           </p>
-          <h2 className="mt-5 max-w-xl font-serif text-3xl leading-tight text-balance sm:text-4xl">
+          <h2 className="mt-4 max-w-xl font-serif text-[1.65rem] leading-[1.15] text-balance sm:mt-5 sm:text-4xl sm:leading-tight">
             Жизнь можно менять и после сорока — и не один раз
           </h2>
 
-          <div className="mt-7 flex flex-col gap-5 text-base leading-relaxed text-muted-foreground">
+          <div className="mt-6 flex flex-col gap-4 text-[0.95rem] leading-relaxed text-muted-foreground sm:mt-7 sm:gap-5 sm:text-base">
             <p>
               Приветствую! Меня зовут{" "}
               <strong className="font-medium text-foreground">

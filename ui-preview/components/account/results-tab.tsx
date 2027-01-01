@@ -25,8 +25,8 @@ export function ResultsTab() {
 
           return (
             <Panel key={test.id}>
-              <div className="flex items-baseline justify-between gap-4">
-                <h2 className="font-serif text-2xl leading-tight">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h2 className="font-serif text-xl leading-tight sm:text-2xl">
                   {test.shortTitle}
                 </h2>
                 <span className="text-xs text-muted-foreground">{date}</span>
@@ -36,7 +36,7 @@ export function ResultsTab() {
                 {test.title.split("(")[0].trim()}
               </p>
 
-              <p className="mt-6 font-serif text-5xl">
+              <p className="mt-5 font-serif text-4xl sm:mt-6 sm:text-5xl">
                 {score}
                 <span className="ml-2 font-sans text-base text-muted-foreground">
                   из {max} баллов
@@ -69,7 +69,7 @@ export function ResultsTab() {
       <Panel>
         <div className="flex flex-wrap items-center justify-between gap-5">
           <div className="max-w-md">
-            <h2 className="font-serif text-2xl leading-tight">
+            <h2 className="font-serif text-xl leading-tight sm:text-2xl">
               Хотите пройти заново?
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

@@ -63,8 +63,8 @@ export function TestFlow() {
 
   if (phase === "intro") {
     return (
-      <div className="grid gap-10 rounded-[2.5rem] border border-border bg-background p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
-        <div className="rounded-[2rem] bg-surface p-6">
+      <div className="grid gap-8 rounded-[1.5rem] border border-border bg-background p-4 sm:gap-10 sm:rounded-[2.5rem] sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+        <div className="rounded-[1.25rem] bg-surface p-4 sm:rounded-[2rem] sm:p-6">
           <Image
             src="/images/tangle-line.png"
             alt="Линейная иллюстрация: спутанный клубок в голове превращается во цветущую ветвь"
@@ -74,18 +74,18 @@ export function TestFlow() {
             className="h-auto w-full mix-blend-multiply"
             priority
           />
-          <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:mt-6">
             Тест помогает увидеть картину целиком: где вы сейчас находитесь и
             с чем предстоит работать в первую очередь.
           </p>
         </div>
 
         <div className="flex flex-col">
-          <h2 className="font-serif text-3xl leading-tight text-balance sm:text-4xl">
+          <h2 className="font-serif text-2xl leading-tight text-balance sm:text-4xl">
             Расширенная диагностика по всем уровням треугольника нейроинтеграции
           </h2>
 
-          <ol className="mt-8 border-t border-border">
+          <ol className="mt-6 border-t border-border sm:mt-8">
             {tests.map((test, index) => (
               <li
                 key={test.id}
@@ -102,23 +102,23 @@ export function TestFlow() {
             ))}
           </ol>
 
-          <dl className="mt-8 flex flex-wrap gap-x-12 gap-y-4">
+          <dl className="mt-7 flex flex-wrap gap-x-12 gap-y-4 sm:mt-8">
             <div>
               <dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
                 на прохождение
               </dt>
-              <dd className="mt-1 font-serif text-2xl">10–15 минут</dd>
+              <dd className="mt-1 font-serif text-xl sm:text-2xl">10–15 минут</dd>
             </div>
             <div>
               <dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
                 вопросов
               </dt>
-              <dd className="mt-1 font-serif text-2xl">{totalQuestions}</dd>
+              <dd className="mt-1 font-serif text-xl sm:text-2xl">{totalQuestions}</dd>
             </div>
           </dl>
 
-          <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <Button onClick={start} className="min-w-52">
+          <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+            <Button onClick={start} className="w-full sm:w-auto sm:min-w-52">
               Начать тестирование
             </Button>
             <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
@@ -132,7 +132,7 @@ export function TestFlow() {
 
   if (phase === "quiz") {
     return (
-      <div className="rounded-[2.5rem] border border-border bg-background p-6 sm:p-10">
+      <div className="rounded-[1.5rem] border border-border bg-background p-5 sm:rounded-[2.5rem] sm:p-10">
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
           <span>
             Этап {item.testIndex + 1} из {tests.length} · {item.test.shortTitle}
@@ -156,24 +156,24 @@ export function TestFlow() {
           />
         </div>
 
-        <fieldset className="mt-10">
+        <fieldset className="mt-8 sm:mt-10">
           <legend className="sr-only">
             {item.test.intro} {item.question}
           </legend>
 
           <p className="text-base text-muted-foreground">{item.test.intro}</p>
-          <h2 className="mt-3 max-w-2xl font-serif text-2xl leading-snug text-balance sm:text-[2rem]">
+          <h2 className="mt-3 max-w-2xl font-serif text-xl leading-snug text-balance sm:text-[2rem]">
             {item.question}
           </h2>
 
-          <div className="mt-8 flex max-w-2xl flex-col gap-3">
+          <div className="mt-6 flex max-w-2xl flex-col gap-3 sm:mt-8">
             {answerScale.map((option, optionIndex) => {
               const active = selected === option.score;
               return (
                 <label
                   key={option.label}
                   className={cn(
-                    "flex cursor-pointer items-center gap-4 rounded-2xl border px-5 py-4 transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent",
+                    "flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3.5 transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent sm:gap-4 sm:px-5 sm:py-4",
                     active
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-background hover:border-accent",
@@ -206,17 +206,21 @@ export function TestFlow() {
           </div>
         </fieldset>
 
-        <div className="mt-10 flex items-center justify-between gap-4">
+        <div className="mt-8 flex items-center justify-between gap-3 sm:mt-10 sm:gap-4">
           <Button
             variant="ghost"
             onClick={back}
             disabled={current === 0}
-            className="disabled:pointer-events-none"
+            className="shrink-0 disabled:pointer-events-none"
           >
             <span aria-hidden>←</span> Назад
           </Button>
 
-          <Button onClick={next} disabled={selected === undefined} className="min-w-40">
+          <Button
+            onClick={next}
+            disabled={selected === undefined}
+            className="min-w-0 flex-1 sm:min-w-40 sm:flex-none"
+          >
             {isLast ? "Показать результат" : "Далее"}
           </Button>
         </div>
@@ -227,14 +231,14 @@ export function TestFlow() {
   const stages = summarize(answers);
 
   return (
-    <div className="rounded-[2.5rem] border border-border bg-background p-6 sm:p-10">
+    <div className="rounded-[1.5rem] border border-border bg-background p-5 sm:rounded-[2.5rem] sm:p-10">
       <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">
         Результат
       </p>
-      <h2 className="mt-4 font-serif text-3xl leading-tight text-balance sm:text-4xl">
+      <h2 className="mt-4 font-serif text-2xl leading-tight text-balance sm:text-4xl">
         Диагностика завершена
       </h2>
-      <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
+      <p className="mt-4 max-w-2xl text-[0.95rem] leading-relaxed text-muted-foreground sm:text-base">
         Ниже — результаты по двум этапам. Это не диагноз, а ориентир: на
         диагностической сессии мы разберём, что стоит за цифрами именно у вас.
       </p>
@@ -250,16 +254,18 @@ export function TestFlow() {
           return (
             <article
               key={test.id}
-              className="flex flex-col rounded-[2rem] border border-border bg-surface p-6 sm:p-8"
+              className="flex min-w-0 flex-col rounded-[1.5rem] border border-border bg-surface p-5 sm:rounded-[2rem] sm:p-8"
             >
-              <div className="flex items-baseline justify-between gap-4">
-                <h3 className="font-serif text-2xl leading-tight">{test.shortTitle}</h3>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3 className="font-serif text-xl leading-tight sm:text-2xl">
+                  {test.shortTitle}
+                </h3>
                 <span className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
                   {test.title.split("(")[0].trim()}
                 </span>
               </div>
 
-              <p className="mt-6 font-serif text-5xl">
+              <p className="mt-5 font-serif text-4xl sm:mt-6 sm:text-5xl">
                 {score}
                 <span className="ml-2 font-sans text-base text-muted-foreground">
                   из {max} баллов
@@ -292,24 +298,24 @@ export function TestFlow() {
         })}
       </div>
 
-      <div className="mt-9 rounded-[2rem] bg-primary p-6 text-primary-foreground sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-6">
+      <div className="mt-8 rounded-[1.5rem] bg-primary p-5 text-primary-foreground sm:mt-9 sm:rounded-[2rem] sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-5 sm:gap-6">
           <div className="max-w-lg">
-            <h3 className="font-serif text-2xl leading-tight">
+            <h3 className="font-serif text-xl leading-tight sm:text-2xl">
               Обсудим результаты на бесплатной сессии?
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-primary-foreground/75">
               Разберём, что стоит за цифрами, и решим, с чего начать работу.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <ButtonLink href="/#contacts" variant="light">
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
+            <ButtonLink href="/#contacts" variant="light" className="w-full sm:w-auto">
               Записаться на сессию
             </ButtonLink>
             <ButtonLink
               href="/account"
               variant="ghost"
-              className="text-primary-foreground hover:text-accent-soft"
+              className="self-start text-primary-foreground hover:text-accent-soft"
             >
               Личный кабинет
             </ButtonLink>

@@ -17,7 +17,7 @@ export function Panel({
   return (
     <section
       className={cn(
-        "rounded-[2rem] border border-border bg-background p-6 sm:p-8",
+        "min-w-0 rounded-[1.5rem] border border-border bg-background p-5 sm:rounded-[2rem] sm:p-8",
         className,
       )}
     >
@@ -25,7 +25,7 @@ export function Panel({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             {title && (
-              <h2 className="font-serif text-2xl leading-tight">{title}</h2>
+              <h2 className="font-serif text-xl leading-tight sm:text-2xl">{title}</h2>
             )}
             {description && (
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
@@ -57,7 +57,7 @@ export function StatusChip({
   return (
     <span
       className={cn(
-        "inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap",
+        "inline-flex w-fit max-w-full items-center rounded-full px-3 py-1 text-xs font-medium leading-snug",
         tones[tone],
       )}
     >

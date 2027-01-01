@@ -17,12 +17,12 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4">
-        <Link href="/" className="group flex flex-col leading-tight">
-          <span className="font-serif text-lg text-foreground transition-colors group-hover:text-accent">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:gap-6 sm:px-6 sm:py-4">
+        <Link href="/" className="group flex min-w-0 flex-col leading-tight">
+          <span className="font-serif text-base text-foreground transition-colors group-hover:text-accent sm:text-lg">
             {site.brand}
           </span>
-          <span className="text-[0.68rem] font-medium uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[0.6rem] font-medium uppercase tracking-[0.14em] text-muted-foreground sm:text-[0.68rem] sm:tracking-[0.2em]">
             {site.tagline}
           </span>
         </Link>
@@ -60,7 +60,7 @@ export function SiteHeader() {
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "Закрыть меню" : "Открыть меню"}
-          className="flex size-11 items-center justify-center rounded-full border border-border text-foreground lg:hidden"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border text-foreground sm:size-11 lg:hidden"
         >
           <span aria-hidden className="relative block h-3 w-5">
             <span
@@ -78,25 +78,34 @@ export function SiteHeader() {
 
       {open && (
         <div id="mobile-menu" className="border-t border-border bg-background lg:hidden">
-          <nav aria-label="Мобильная навигация" className="mx-auto max-w-6xl px-6 py-4">
+          <nav aria-label="Мобильная навигация" className="mx-auto max-w-6xl px-5 py-4 sm:px-6">
             <ul className="flex flex-col">
               {navigation.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={hrefFor(item.href)}
                     onClick={() => setOpen(false)}
-                    className="block border-b border-border py-3 font-serif text-lg text-foreground"
+                    className="block border-b border-border py-3 font-serif text-base text-foreground sm:text-lg"
                   >
                     {item.label}
                   </Link>
                 </li>
               ))}
             </ul>
-            <div className="mt-6 flex items-center gap-3">
-              <ButtonLink href={hrefFor("/#contacts")} className="flex-1" onClick={() => setOpen(false)}>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <ButtonLink
+                href={hrefFor("/#contacts")}
+                className="w-full sm:flex-1"
+                onClick={() => setOpen(false)}
+              >
                 Записаться на сессию
               </ButtonLink>
-              <ButtonLink href="/login" variant="outline" onClick={() => setOpen(false)}>
+              <ButtonLink
+                href="/login"
+                variant="outline"
+                className="w-full sm:w-auto"
+                onClick={() => setOpen(false)}
+              >
                 Войти
               </ButtonLink>
             </div>

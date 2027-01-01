@@ -12,13 +12,13 @@ export function Reviews() {
 
   return (
     <section id="reviews" className="scroll-mt-24 border-b border-border bg-surface">
-      <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
-        <div className="flex flex-wrap items-end justify-between gap-6">
+      <div className="mx-auto max-w-6xl px-5 py-14 sm:px-6 sm:py-20 md:py-28">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div>
-            <p className="text-xs font-medium uppercase tracking-[0.22em] text-accent">
+            <p className="text-[0.68rem] font-medium uppercase tracking-[0.18em] text-accent sm:text-xs sm:tracking-[0.22em]">
               Отзывы
             </p>
-            <h2 className="mt-5 font-serif text-3xl leading-tight text-balance sm:text-4xl">
+            <h2 className="mt-4 font-serif text-[1.65rem] leading-[1.15] text-balance sm:mt-5 sm:text-4xl sm:leading-tight">
               Что говорят клиентки
             </h2>
           </div>
@@ -28,7 +28,7 @@ export function Reviews() {
               type="button"
               onClick={() => move(-1)}
               aria-label="Предыдущий отзыв"
-              className="flex size-11 items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:border-accent"
+              className="flex size-10 items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:border-accent sm:size-11"
             >
               <span aria-hidden>←</span>
             </button>
@@ -36,14 +36,14 @@ export function Reviews() {
               type="button"
               onClick={() => move(1)}
               aria-label="Следующий отзыв"
-              className="flex size-11 items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:border-accent"
+              className="flex size-10 items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:border-accent sm:size-11"
             >
               <span aria-hidden>→</span>
             </button>
           </div>
         </div>
 
-        <figure aria-live="polite" className="mt-10 max-w-3xl">
+        <figure aria-live="polite" className="mt-8 max-w-3xl sm:mt-10">
           <div
             role="img"
             aria-label={`Оценка ${review.rating} из 5`}
@@ -60,11 +60,11 @@ export function Reviews() {
             ))}
           </div>
 
-          <blockquote className="mt-5 font-serif text-2xl leading-snug text-balance sm:text-[1.9rem]">
+          <blockquote className="mt-4 font-serif text-xl leading-snug text-balance sm:mt-5 sm:text-[1.9rem]">
             «{review.text}»
           </blockquote>
 
-          <figcaption className="mt-6 text-sm text-muted-foreground">
+          <figcaption className="mt-5 text-sm text-muted-foreground sm:mt-6">
             <span className="font-medium text-foreground">{review.author}</span>
             {" · "}
             {review.meta}

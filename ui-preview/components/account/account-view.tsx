@@ -195,10 +195,10 @@ export function AccountView() {
       <main className="px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
         <div className="mx-auto max-w-4xl">
           <header>
-            <h1 className="font-serif text-3xl leading-tight text-balance sm:text-4xl">
+            <h1 className="font-serif text-2xl leading-tight text-balance sm:text-4xl">
               {active.title}
             </h1>
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
+            <p className="mt-3 max-w-xl text-[0.95rem] leading-relaxed text-muted-foreground sm:text-base">
               {active.lead}
             </p>
           </header>

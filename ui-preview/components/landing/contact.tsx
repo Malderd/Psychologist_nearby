@@ -22,15 +22,15 @@ export function Contact() {
 
   return (
     <section id="contacts" className="scroll-mt-24">
-      <div className="mx-auto grid max-w-6xl gap-12 px-6 py-20 md:py-28 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:gap-12 sm:px-6 sm:py-20 md:py-28 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
         <div>
-          <p className="text-xs font-medium uppercase tracking-[0.22em] text-accent">
+          <p className="text-[0.68rem] font-medium uppercase tracking-[0.18em] text-accent sm:text-xs sm:tracking-[0.22em]">
             Контакты
           </p>
-          <h2 className="mt-5 font-serif text-3xl leading-tight text-balance sm:text-4xl">
+          <h2 className="mt-4 font-serif text-[1.65rem] leading-[1.15] text-balance sm:mt-5 sm:text-4xl sm:leading-tight">
             Начнём с разговора
           </h2>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">
+          <p className="mt-4 max-w-md text-[0.95rem] leading-relaxed text-muted-foreground sm:mt-5 sm:text-base">
             Выберите удобный способ связи или заполните форму — я отвечу лично и
             предложу время для бесплатной диагностической сессии.
           </p>
@@ -39,10 +39,10 @@ export function Contact() {
             href={site.telegram}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-9 flex items-center justify-between gap-4 rounded-2xl border border-border bg-surface px-6 py-5 transition-colors hover:border-accent"
+            className="mt-8 flex items-center justify-between gap-4 rounded-2xl border border-border bg-surface px-5 py-4 transition-colors hover:border-accent sm:mt-9 sm:px-6 sm:py-5"
           >
             <span>
-              <span className="block font-serif text-xl">Telegram</span>
+              <span className="block font-serif text-lg sm:text-xl">Telegram</span>
               <span className="mt-1 block text-sm text-muted-foreground">
                 @NataliaPaeglis
               </span>
@@ -52,7 +52,7 @@ export function Contact() {
             </span>
           </a>
 
-          <dl className="mt-9 grid gap-6 border-t border-border pt-7 text-sm sm:grid-cols-2">
+          <dl className="mt-8 grid gap-5 border-t border-border pt-6 text-sm sm:mt-9 sm:grid-cols-2 sm:gap-6 sm:pt-7">
             <div>
               <dt className="text-muted-foreground">Формат</dt>
               <dd className="mt-1 text-foreground">Онлайн-встречи</dd>
@@ -64,13 +64,13 @@ export function Contact() {
           </dl>
         </div>
 
-        <div className="rounded-[2rem] bg-surface p-6 sm:p-9">
+        <div className="rounded-[1.5rem] bg-surface p-5 sm:rounded-[2rem] sm:p-9">
           {sent ? (
             <div className="flex min-h-80 flex-col justify-center">
               <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">
                 Готово
               </p>
-              <h3 className="mt-4 font-serif text-3xl leading-tight">
+              <h3 className="mt-4 font-serif text-2xl leading-tight sm:text-3xl">
                 Заявка отправлена
               </h3>
               <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
@@ -165,11 +165,11 @@ export function Contact() {
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+              <div className="flex flex-col gap-4 pt-1 sm:flex-row sm:items-center sm:justify-between">
                 <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
                   Демо-режим прототипа: заявка не отправляется на сервер.
                 </p>
-                <Button type="submit" className="min-w-44">
+                <Button type="submit" className="w-full sm:w-auto sm:min-w-44">
                   Отправить заявку
                 </Button>
               </div>
