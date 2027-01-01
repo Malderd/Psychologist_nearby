@@ -1,5 +1,5 @@
 .account-page-container {
-    background-color: #6d7466;
+    background-color: var(--design-background);
     min-height: 100vh;
     width: 100%;
     padding: 40px 20px;
@@ -21,10 +21,10 @@
 .statistics-card {
     flex: 1 1 0;
     min-width: 0;
-    background-color: #C6BBAA;
+    background-color: var(--design-paper);
     border-radius: 12px;
     padding: 35px;
-    color: #2B2621;
+    color: var(--design-ink);
     box-sizing: border-box;
 }
 
@@ -42,7 +42,7 @@
 }
 
 .statistics-item {
-    background-color: #E0D7C9;
+    background-color: var(--design-surface);
     border-radius: 10px;
     padding: 20px;
     overflow-wrap: anywhere;
@@ -66,11 +66,11 @@
 
 .account-card {
     width: 100%;
-    background-color: #C6BBAA;
+    background-color: var(--design-paper);
     border-radius: 12px;
     padding: 40px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-    color: #2B2621;
+    color: var(--design-ink);
     box-sizing: border-box;
 }
 
@@ -79,7 +79,7 @@
     font-weight: 700;
     margin-bottom: 24px;
     text-align: center;
-    color: #2B2621;
+    color: var(--design-ink);
 }
 
 .form-group {
@@ -103,12 +103,12 @@
     box-sizing: border-box;
     outline: none;
     font-size: 1rem;
-    color: #2B2621;
+    color: var(--design-ink);
 }
 
     .form-control:focus {
-        border-color: #665A4C;
-        box-shadow: 0 0 0 2px rgba(102, 90, 76, 0.15);
+        border-color: var(--design-forest);
+        box-shadow: 0 0 0 2px rgba(30, 58, 49, 0.15);
     }
 
 .logout-form {
@@ -121,7 +121,7 @@
     width: 100%;
     padding: 12px 20px;
     cursor: pointer;
-    background: #665A4C;
+    background: var(--design-forest);
     color: #FFFFFF;
     border: none;
     border-radius: 12px;
@@ -151,22 +151,22 @@
 .account-sidebar {
     flex: 0 0 300px;
     width: 300px;
-    background-color: #C6BBAA;
+    background-color: var(--design-paper);
     padding: 30px 25px;
     border-radius: 12px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
-    color: #2B2621;
+    color: var(--design-ink);
 }
 
 .sidebar-title {
     font-size: 1.4rem;
     font-weight: 700;
     margin-bottom: 20px;
-    color: #2B2621;
-    border-bottom: 2px solid rgba(102, 90, 76, 0.2);
+    color: var(--design-ink);
+    border-bottom: 2px solid rgba(30, 58, 49, 0.2);
     padding-bottom: 12px;
     text-align: center;
 }
@@ -188,7 +188,7 @@
     padding: 12px 16px;
     font-size: 1.05rem;
     font-weight: 600;
-    color: #2B2621;
+    color: var(--design-ink);
     border-radius: 10px;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -196,11 +196,11 @@
 
     .sidebar-link:hover {
         background: rgba(255, 255, 255, 0.4);
-        color: #1a1714;
+        color: var(--design-deep);
     }
 
     .sidebar-link.active {
-        background: #665A4C; /* Фирменный коричневый цвет кнопки сохранения */
+        background: var(--design-forest);
         color: #FFFFFF;
         font-weight: 600;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -257,8 +257,8 @@
 }
 
 .btn-cancel.btn-reschedule {
-    background: #665A4C;
-    border-color: #665A4C;
+    background: var(--design-forest);
+    border-color: var(--design-forest);
     color: #fff;
 }
 
@@ -292,7 +292,7 @@
 }
 
 .calendar-nav {
-    background: #665A4C;
+    background: var(--design-forest);
     color: #fff;
     border: none;
     border-radius: 10px;
@@ -317,7 +317,7 @@
 
 .calendar-cell {
     min-height: 84px;
-    background: #E0D7C9;
+    background: var(--design-surface);
     border: 2px solid transparent;
     border-radius: 10px;
     padding: 6px;
@@ -326,7 +326,7 @@
     align-items: flex-start;
     gap: 4px;
     cursor: pointer;
-    color: #2B2621;
+    color: var(--design-ink);
     text-align: left;
 }
 
@@ -340,12 +340,12 @@
     }
 
     .calendar-cell.today {
-        border-color: #665A4C;
+        border-color: var(--design-forest);
     }
 
     .calendar-cell.selected {
         background: #fff;
-        border-color: #2B2621;
+        border-color: var(--design-ink);
     }
 
 .calendar-day-number {
@@ -354,7 +354,7 @@
 }
 
 .calendar-chip {
-    background: #665A4C;
+    background: var(--design-forest);
     color: #fff;
     border-radius: 6px;
     padding: 1px 6px;
@@ -369,7 +369,7 @@
 
 .calendar-details {
     margin-top: 20px;
-    background: #E0D7C9;
+    background: var(--design-surface);
     border-radius: 10px;
     padding: 16px 20px;
 }
@@ -642,8 +642,8 @@
 
 .request-filter {
     background: transparent;
-    color: #665A4C;
-    border: 1px solid #665A4C;
+    color: var(--design-forest);
+    border: 1px solid var(--design-forest);
     border-radius: 8px;
     padding: 8px 20px;
     font-size: 1rem;
@@ -653,22 +653,22 @@
 }
 
     .request-filter:hover {
-        background: #E0D7C9;
+        background: var(--design-surface);
     }
 
     .request-filter[aria-pressed="true"] {
-        background: #665A4C;
+        background: var(--design-forest);
         color: #FFFFFF;
     }
 
 /* Карточка заявки */
 
 .request-card {
-    background: #E0D7C9;
+    background: var(--design-surface);
     border-radius: 10px;
     padding: 20px;
     margin-bottom: 16px;
-    color: #2D2925;
+    color: var(--design-ink);
     overflow-wrap: anywhere;
 }
 
@@ -692,7 +692,7 @@
 
 .request-service {
     font-size: 0.95rem;
-    color: #665A4C;
+    color: var(--design-forest);
     font-weight: 500;
     margin: 4px 0 18px;
 }
@@ -714,7 +714,7 @@
 
 .request-number {
     display: block;
-    color: #665A4C;
+    color: var(--design-forest);
     font-size: 0.85rem;
 }
 
@@ -726,8 +726,8 @@
     border-radius: 8px;
     font-size: 0.85rem;
     font-weight: 600;
-    background: #D5CCBF;
-    color: #493F34;
+    background: var(--design-border);
+    color: var(--design-ink);
 }
 
     .request-status[data-status="New"] {
@@ -755,7 +755,7 @@
 
 .requests-info {
     text-align: center;
-    color: #51473C;
+    color: var(--design-deep);
     margin: 20px 0;
 }
 
@@ -790,13 +790,13 @@
 /* Отметить обработанной */
 
 .request-process {
-    background: #665A4C;
-    border: 1px solid #665A4C;
+    background: var(--design-forest);
+    border: 1px solid var(--design-forest);
     color: #FFFFFF;
 }
 
     .request-process:hover {
-        background: #51473C;
+        background: var(--design-deep);
     }
 
 /* Удалить дубль */
@@ -816,12 +816,12 @@
 
 .request-keep {
     background: transparent;
-    border: 1px solid #665A4C;
-    color: #665A4C;
+    border: 1px solid var(--design-forest);
+    color: var(--design-forest);
 }
 
     .request-keep:hover {
-        background: #665A4C;
+        background: var(--design-forest);
         color: #FFFFFF;
     }
 
@@ -963,12 +963,12 @@
 /* UI-26. Незавершённое тестирование */
 
 .unfinished-test-card {
-    background-color: #F5F1EA;
+    background-color: var(--design-background);
     border-radius: 22px;
     padding: 26px 30px;
     margin-bottom: 24px;
     border-left: 5px solid #A88A5C;
-    color: #4A4238;
+    color: var(--design-forest);
     box-sizing: border-box;
 }
 
@@ -985,7 +985,7 @@
         margin: 0;
         font-size: 1.3rem;
         font-weight: 700;
-        color: #4A4238;
+        color: var(--design-forest);
     }
 
 /* Статус */
@@ -1003,7 +1003,7 @@
 .unfinished-date {
     margin: 0 0 20px;
     font-size: 0.95rem;
-    color: #665A4C;
+    color: var(--design-forest);
 }
 
 /* Информация о прогрессе */
@@ -1016,20 +1016,20 @@
     gap: 8px;
     margin-bottom: 10px;
     font-size: 1rem;
-    color: #4A4238;
+    color: var(--design-forest);
 }
 
 .unfinished-progress-bar {
     width: 100%;
     height: 10px;
-    background-color: #DED6CA;
+    background-color: var(--design-border);
     border-radius: 999px;
     overflow: hidden;
 }
 
 .unfinished-progress-fill {
     height: 100%;
-    background-color: #6D7466;
+    background-color: var(--design-background);
     border-radius: 999px;
     transition: width 0.3s ease;
 }
@@ -1040,7 +1040,7 @@
     margin: 18px 0;
     font-size: 0.95rem;
     line-height: 1.6;
-    color: #5D554A;
+    color: var(--design-muted);
 }
 
 /* Кнопка продолжения тестирования */
@@ -1050,7 +1050,7 @@
     justify-content: center;
     align-items: center;
     padding: 14px 26px;
-    background-color: #665A4C;
+    background-color: var(--design-forest);
     color: #FFFFFF;
     border-radius: 18px;
     text-decoration: none;
@@ -1061,7 +1061,7 @@
 }
 
     .continue-test-btn:hover {
-        background-color: #584C3F;
+        background-color: var(--design-forest);
         color: #FFFFFF;
     }
 
@@ -1111,7 +1111,7 @@
 }
 .remove-account {
     margin-top: 2rem;
-    border-top: 1px solid #857666;
+    border-top: 1px solid var(--design-muted);
     padding-top: 1.5rem;
 }
 
@@ -1123,8 +1123,8 @@
         border-radius: 20px;
         padding: 24px;
         margin: auto;
-        background: #f7f3ed;
-        color: #40382f;
+        background: var(--design-paper);
+        color: var(--design-ink);
         box-sizing: border-box;
     }
 
@@ -1138,7 +1138,7 @@
         padding: 12px;
         box-sizing: border-box;
         margin: 8px 0 16px;
-        border: 1px solid #796b5e;
+        border: 1px solid var(--design-muted);
         border-radius: 10px;
     }
 
@@ -1152,7 +1152,7 @@
 .remove-account button {
     padding: 12px 18px;
     border-radius: 14px;
-    border: 1px solid #665a4c;
+    border: 1px solid var(--design-forest);
 }
 
 .remove-account .remove-btn {
@@ -1167,12 +1167,12 @@
 /* B08. Этапы работы с клиентом */
 
 .stage-card {
-    background-color: #F5F1EA;
+    background-color: var(--design-background);
     border-radius: 22px;
     padding: 26px 30px;
     margin-bottom: 24px;
-    border-left: 6px solid #6D7466;
-    color: #4A4238;
+    border-left: 6px solid var(--design-background);
+    color: var(--design-forest);
     box-sizing: border-box;
     overflow-wrap: anywhere;
 }
@@ -1181,15 +1181,15 @@
         font-size: 1.4rem;
         font-weight: 700;
         margin: 0 0 16px;
-        color: #40382F;
+        color: var(--design-ink);
     }
 
     .stage-card > strong {
         display: inline-block;
         padding: 8px 16px;
         border-radius: 18px;
-        background-color: #E1DED6;
-        color: #4A4238;
+        background-color: var(--design-border);
+        color: var(--design-forest);
         font-size: 1rem;
         font-weight: 600;
     }
@@ -1203,12 +1203,12 @@
     /* Регистрация */
 
     .stage-card[data-stage="Registered"] {
-        border-left-color: #918575;
+        border-left-color: var(--design-sage);
     }
 
         .stage-card[data-stage="Registered"] > strong {
-            background-color: #E9E1D6;
-            color: #594B3C;
+            background-color: var(--design-surface);
+            color: var(--design-forest);
         }
 
     /* Диагностика пройдена */
@@ -1258,12 +1258,12 @@
     /* Клиент отказался от продолжения */
 
     .stage-card[data-stage="Declined"] {
-        border-left-color: #918B83;
+        border-left-color: var(--design-muted);
     }
 
         .stage-card[data-stage="Declined"] > strong {
-            background-color: #E5E2DE;
-            color: #514D47;
+            background-color: var(--design-border);
+            color: var(--design-muted);
         }
 
     /* Ссылка на тестирование */
@@ -1271,7 +1271,7 @@
     .stage-card a {
         display: inline-block;
         margin-top: 16px;
-        color: #504334;
+        color: var(--design-ink);
         font-weight: 600;
         text-decoration: underline;
         text-underline-offset: 4px;
@@ -1297,23 +1297,23 @@
     }
 
         .stage-actions button:first-child {
-            background-color: #665A4C;
-            border: 2px solid #665A4C;
+            background-color: var(--design-forest);
+            border: 2px solid var(--design-forest);
             color: #FFFFFF;
         }
 
             .stage-actions button:first-child:hover {
-                background-color: #514638;
+                background-color: var(--design-forest);
             }
 
         .stage-actions button:last-child {
             background-color: transparent;
-            border: 2px solid #665A4C;
-            color: #4A4238;
+            border: 2px solid var(--design-forest);
+            color: var(--design-forest);
         }
 
             .stage-actions button:last-child:hover {
-                background-color: #E5DCD0;
+                background-color: var(--design-surface);
             }
 
         .stage-actions button:disabled {
@@ -1371,5 +1371,138 @@
     .stage-actions button {
         font-size: 0.95rem;
         padding: 13px 16px;
+    }
+}
+.account-page-container {
+    min-height: calc(100svh - var(--design-nav-height));
+    background: var(--design-paper-gradient);
+}
+
+.account-sidebar {
+    color: var(--design-paper);
+    border: 1px solid rgb(167 191 174 / .27);
+    border-radius: 1.65rem;
+    background: var(--design-aurora);
+    box-shadow: var(--design-shadow);
+}
+
+.sidebar-identity {
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid rgb(242 240 234 / .22);
+    padding-bottom: .95rem;
+}
+
+.sidebar-identity .design-eyebrow {
+    margin: 0 0 .4rem;
+}
+
+.sidebar-title {
+    margin: 0;
+    border: 0;
+    padding: 0;
+    color: var(--design-paper);
+    font: 600 clamp(1.7rem, 3vw, 2.45rem) / 1 var(--design-serif);
+    text-align: left;
+}
+
+.sidebar-role {
+    margin: .4rem 0 0;
+    color: var(--design-sage-light);
+    font-size: .82rem;
+    font-weight: 800;
+}
+
+.sidebar-link {
+    border: 1px solid transparent;
+    border-radius: .75rem;
+    color: var(--design-background);
+    line-height: 1.3;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    border-color: rgb(242 240 234 / .2);
+    color: var(--design-paper);
+    background: rgb(242 240 234 / .14);
+    box-shadow: none;
+}
+
+.sidebar-footer .btn-logout {
+    border: 1px solid rgb(242 240 234 / .28);
+    border-radius: 2rem;
+    color: var(--design-paper);
+    background: rgb(242 240 234 / .07);
+}
+
+.account-card,
+.statistics-card,
+.stage-card {
+    border: 1px solid var(--design-border);
+    border-radius: min(1.65rem, 6vw);
+    background: var(--design-paper);
+    box-shadow: var(--design-shadow);
+}
+
+.account-title,
+.statistics-title,
+.calendar-section-title,
+.stage-card h2 {
+    color: var(--design-forest);
+    font-family: var(--design-serif);
+    line-height: 1.12;
+    text-align: left;
+    text-wrap: balance;
+}
+
+.account-title,
+.statistics-title {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+}
+
+.account-card ::deep .form-control {
+    border-color: var(--design-border);
+    color: var(--design-ink);
+    background-color: var(--design-background);
+}
+
+.account-card ::deep .form-control:focus {
+    border-color: var(--design-sage);
+}
+
+.account-card ::deep .form-control.invalid {
+    border-color: #9c3d31;
+}
+
+.btn-save {
+    border-radius: 2rem;
+    background: var(--design-button);
+}
+
+@media (min-width: 62rem) {
+    .account-sidebar {
+        position: sticky;
+        top: calc(var(--design-nav-height) + 1rem);
+        max-height: calc(100dvh - var(--design-nav-height) - 2rem);
+        overflow-y: auto;
+    }
+}
+
+@media (max-width: 48rem) {
+    .sidebar-menu {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sidebar-link {
+        padding: .6rem .45rem;
+        font-size: .85rem;
+    }
+
+    .sidebar-footer {
+        padding-top: .5rem !important;
+    }
+
+    .sidebar-footer .logout-form {
+        margin-top: .35rem;
     }
 }

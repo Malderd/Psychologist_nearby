@@ -12,75 +12,73 @@
 
 <PageTitle>Регистрация</PageTitle>
 
-<div class="register-page-container">
-    <div class="register-card">
-        <h1 class="register-title">Регистрация</h1>
+<AuthShell>
+    <h1 class="auth-title">Регистрация</h1>
 
-        @if (!string.IsNullOrEmpty(errorMessage))
-        {
-            <div class="alert alert-danger">@errorMessage</div>
-        }
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">@errorMessage</div>
+    }
 
-        <EditForm Model="Input" OnValidSubmit="RegisterUser" FormName="register">
-            <DataAnnotationsValidator />
+    <EditForm Model="Input" OnValidSubmit="RegisterUser" FormName="register">
+        <DataAnnotationsValidator />
 
-            <div class="form-group">
-                <label for="email" class="form-label">Email</label>
-                <InputText @bind-Value="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                <ValidationMessage For="() => Input.Email" />
+        <div class="form-group">
+            <label for="email" class="form-label">Email</label>
+            <InputText id="email" @bind-Value="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+            <ValidationMessage For="() => Input.Email" />
+        </div>
+
+        <div class="form-group">
+            <label for="password" class="form-label">Пароль</label>
+
+            <div class="password-wrapper">
+                <InputText id="password" type="password" @bind-Value="Input.Password"
+                           class="form-control password-input" autocomplete="new-password" maxlength="40" placeholder="••••••••" />
+
+                <button type="button" class="password-toggle" aria-label="Показать или скрыть пароль"
+                        onclick="const p = document.getElementById('password'); p.type = p.type === 'password' ? 'text' : 'password';">
+                    👁
+                </button>
             </div>
 
-            <div class="form-group">
-                <label for="password" class="form-label">Пароль</label>
-
-                <div class="password-wrapper">
-                    <InputText id="password" type="password" @bind-Value="Input.Password"
-                               class="form-control password-input" autocomplete="new-password" maxlength="40" placeholder="••••••••" />
-
-                    <button type="button" class="password-toggle" aria-label="Показать или скрыть пароль"
-                            onclick="const p = document.getElementById('password'); p.type = p.type === 'password' ? 'text' : 'password';">
-                        👁
-                    </button>
-                </div>
-
-                <div class="password-hint">
-                    От 8 до 40 символов, минимум одна заглавная буква
-                    и одна цифра.
-                </div>
-
-                <ValidationMessage For="() => Input.Password" />
+            <div class="password-hint">
+                От 8 до 40 символов, минимум одна заглавная буква
+                и одна цифра.
             </div>
 
-            <div class="form-group">
-                <label for="confirm-password" class="form-label">
-                    Подтвердите пароль
-                </label>
+            <ValidationMessage For="() => Input.Password" />
+        </div>
 
-                <div class="password-wrapper">
-                    <InputText id="confirm-password" type="password" @bind-Value="Input.ConfirmPassword"
-                               class="form-control password-input" autocomplete="new-password" maxlength="40" placeholder="••••••••" />
+        <div class="form-group">
+            <label for="confirm-password" class="form-label">
+                Подтвердите пароль
+            </label>
 
-                    <button type="button" class="password-toggle" aria-label="Показать или скрыть подтверждение пароля"
-                            onclick="const p = document.getElementById('confirm-password'); p.type = p.type === 'password' ? 'text' : 'password';">
-                        👁
-                    </button>
-                </div>
+            <div class="password-wrapper">
+                <InputText id="confirm-password" type="password" @bind-Value="Input.ConfirmPassword"
+                           class="form-control password-input" autocomplete="new-password" maxlength="40" placeholder="••••••••" />
 
-                <ValidationMessage For="() => Input.ConfirmPassword" />
+                <button type="button" class="password-toggle" aria-label="Показать или скрыть подтверждение пароля"
+                        onclick="const p = document.getElementById('confirm-password'); p.type = p.type === 'password' ? 'text' : 'password';">
+                    👁
+                </button>
             </div>
 
-            <button type="submit" class="btn-submit">
-                Зарегистрироваться
-            </button>
+            <ValidationMessage For="() => Input.ConfirmPassword" />
+        </div>
 
-            <div class="login-link-container">
-                <a href="@(NavigationManager.GetUriWithQueryParameters("Account/Login", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))" class="login-link">
-                    Уже есть аккаунт? Войти
-                </a>
-            </div>
-        </EditForm>
-    </div>
-</div>
+        <button type="submit" class="btn-submit design-button">
+            Зарегистрироваться
+        </button>
+
+        <div class="login-link-container">
+            <a href="@(NavigationManager.GetUriWithQueryParameters("Account/Login", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))" class="login-link">
+                Уже есть аккаунт? Войти
+            </a>
+        </div>
+    </EditForm>
+</AuthShell>
 
 @code {
     private string? errorMessage;

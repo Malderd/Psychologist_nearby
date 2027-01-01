@@ -5,6 +5,7 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.EntityFrameworkCore
 @using Psychologist_nearby.Data
+@using Psychologist_nearby.Components.Layout
 @using System.Data
 @using MySqlConnector
 
@@ -18,115 +19,98 @@
 
 <div class="home-container">
 
-    <div class="hero-section">
-        <div class="hero-content">
-            @if (AccountDeleted == "true")
-            {
-                <p class="alert alert-success" role="status">Аккаунт удалён.</p>
-            }
-
-            <h1 class="hero-title">Наталья Паэглис</h1>
-
-            <p class="hero-subtitle">
-                Психолог и нейротренер для женщин 40+
-            </p>
-
-            <p class="hero-description">
-                Помогаю женщинам справиться с тревожностью,
-                эмоциональным выгоранием и ощущением потери себя.
-            </p>
-
-            <p class="hero-session-info">
-                Бесплатная диагностическая сессия · 60 минут
-            </p>
-
-            <a href="#contacts"
-               class="btn-primary"
-               @onclick="() => SelectService(Diagnostic)">
-                Записаться на сессию
-            </a>
-
+    <section class="hero-section" aria-labelledby="home-title">
+        <div class="hero-inner">
+            <div class="hero-content">
+                @if (AccountDeleted == "true")
+                {
+                    <p class="alert alert-success" role="status">Аккаунт удалён.</p>
+                }
+                <p class="hero-eyebrow design-eyebrow on-dark">Психолог и нейротренер · женщины 40+</p>
+                <h1 id="home-title" class="hero-title">
+                    <span>Сначала снимаем тревогу.</span>
+                    <em>Потом строим опору.</em>
+                </h1>
+                <p class="hero-description">
+                    Помогаю справиться с тревожностью, эмоциональным выгоранием и ощущением, что потеряли себя.
+                    В вашем темпе, с опорой на то, что для вас важно.
+                </p>
+                <div class="hero-actions">
+                    <a href="#contacts" class="design-button design-button-light" @onclick="() => SelectService(Diagnostic)">
+                        Записаться на сессию
+                    </a>
+                    <a href="/testing" class="design-button design-button-glass">Пройти диагностику</a>
+                </div>
+                <ul class="hero-facts">
+                    <li>Бесплатная диагностическая сессия</li>
+                    <li>КПТ и нейроинтеграция</li>
+                    <li>Онлайн-встречи</li>
+                </ul>
+            </div>
+            <figure class="hero-portrait">
+                <img src="/Images/first.jpg" alt="Наталья Паэглис" class="hero-image" fetchpriority="high" />
+                <figcaption>Наталья Паэглис</figcaption>
+            </figure>
         </div>
-        <div class="hero-image-wrapper">
-            <img src="Images/first.jpg" alt="Наталья Паэглис" class="hero-image">
-        </div>
-    </div>
+    </section>
 
-    <div id="about" class="section-scroll">
-        <div class="avatar-wrapper">
-            <img src="Images/third.jpg" alt="Наталья Паэглис" class="avatar-image">
-        </div>
-
-        <div class="section-container">
-            <h1 class="section-title">Обо мне</h1>
-
-            <div class="about-card">
-
-                <div class="about-block">
-                    <p class="about-text about-greeting">
-                        Приветствую! Меня зовут <strong>Наталья Паэглис</strong> — я психолог и нейротренер для женщин 40+.
+    <section id="about" class="about-section" aria-labelledby="about-title">
+        <div class="section-container about-layout">
+            <figure class="about-portrait">
+                <img src="/Images/third.jpg" alt="Наталья Паэглис" loading="lazy" />
+            </figure>
+            <div class="about-copy">
+                <span class="design-eyebrow">Обо мне</span>
+                <h2 id="about-title" class="section-title">Помогаю снова услышать себя</h2>
+                <p class="about-lead">
+                    Меня зовут Наталья Паэглис. Я психолог-консультант и нейротренер, веду частную практику.
+                    Работаю с женщинами, которым важно вернуть себе энергию и опору в обычной жизни.
+                </p>
+                <p>
+                    Использую когнитивно-поведенческую терапию и методы нейроинтеграции.
+                    Частые запросы — тревога, выгорание, возрастной кризис и сложность понять собственные желания.
+                </p>
+                <details class="about-details">
+                    <summary>Мой путь в психологию</summary>
+                    <p>
+                        Работала в гостинице и энергетической компании, а затем 12 лет в школе.
+                        У меня два высших образования — экономическое и психолого-педагогическое.
+                        После двух программ профессиональной переподготовки перешла в частную практику.
                     </p>
-                </div>
-
-                <div class="about-block about-biography">
-
-                    <p class="about-text">
-                        Я психолог-консультант и нейротренер, веду частную практику.
-                        Работаю с женщинами, которые живут «правильную» жизнь, но потеряли в ней себя.
-                        Использую КПТ и методы нейроинтеграции: сначала снимаем тревогу и напряжение, потом выстраиваем новую опору.
-                    </p>
-
-                    <p class="about-text">
-                        Сама я прошла путь, который знаком многим моим клиенткам.
-                        Была администратором в отеле, работала в энергетической компании, затем 12 лет в школе: учитель, руководитель методического объединения, классный руководитель.
-                        Имею 2 высших образования — экономическое и психолого-педагогическое.
-                    </p>
-
-                    <p class="about-text">
-                        В какой-то момент поняла, что хочу помогать людям иначе, прошла 2 переподготовки гособразца и ушла в частную практику.
-                        Я знаю, что менять жизнь можно и после сорока, и не один раз.
-                    </p>
-
-                    <p class="about-text">
-                        Хорошо знаю, как возвращать себе ресурс и радость в обычной жизни, а не только на кушетке.
-                    </p>
-
-                </div>
-
-                <div class="about-block">
-                    <p class="about-text about-subheading">
-                        <strong>Кому помогаю</strong>
-                    </p>
-
-                    <p class="about-text">
-                        Женщинам 40+ в кризисе, выгорании и тревоге.
-                        Тем, кто устал делать всё для других и не умеет для себя, кому вроде бы нельзя жаловаться, но внутри уже страшно, что так будет всегда.
-                    </p>
-
-                    <p class="about-text">
-                        Хорошо знаю, как возвращать себе ресурс и радость в обычной жизни, а не только на кушетке.
-                    </p>
-                </div>
-
-                <div class="about-block">
-                    <p class="about-text about-subheading"><strong>С чем помогаю</strong></p>
-                    <p class="about-text">
-                        Помогаю вернуть энергию и опору без развала семьи, карьеры и всего, что нажито непосильным трудом.
-                    </p>
-
-                    <div class="about-highlights">
-                        <div class="highlight-item">Выгорание и усталость</div>
-                        <div class="highlight-item">Тревожность</div>
-                        <div class="highlight-item">Кризис смыслов и возрастной кризис</div>
-                        <div class="highlight-item">Ощущение, что потеряла себя</div>
-                    </div>
-                </div>
+                </details>
+                <a class="design-button" href="/testing">Пройти диагностику</a>
             </div>
         </div>
-    </div>
+    </section>
+
+    <section class="approach-section" aria-labelledby="approach-title">
+        <div class="section-container approach-layout">
+            <div class="approach-intro">
+                <span class="design-eyebrow on-dark">Метод</span>
+                <h2 id="approach-title" class="section-title">От тревоги к <em>живой опоре</em></h2>
+                <p>Когнитивно-поведенческая терапия и нейроинтеграция помогают понять, с чего начать работу.</p>
+                <img src="/Images/second.jpg" alt="Наталья Паэглис в кабинете" loading="lazy" />
+            </div>
+            <ol class="approach-steps">
+                <li>
+                    <h3>Диагностика</h3>
+                    <p>Знакомимся, разбираем запрос и смотрим, что сейчас забирает больше всего сил.</p>
+                </li>
+                <li>
+                    <h3>Снимаем напряжение</h3>
+                    <p>Работаем с тревогой, напряжением и внутренней критикой методами КПТ.</p>
+                </li>
+                <li>
+                    <h3>Строим новую опору</h3>
+                    <p>Намечаем изменения, которые можно постепенно встроить в вашу жизнь.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
 
     <div id="requests" class="section-container requests-section">
-        <h1 class="section-title">Запросы, с которыми я работаю</h1>
+        <span class="design-eyebrow">Запросы</span>
+        <h2 class="section-title">С чем я помогаю</h2>
 
         <div class="requests-grid">
 
@@ -194,7 +178,8 @@
     </div>
 
     <div id="reviews" class="section-container default-section">
-        <h1 class="section-title">Отзывы</h1>
+        <span class="design-eyebrow">Отзывы</span>
+        <h2 class="section-title">Опыт клиенток</h2>
 
         @if (isLoadingReviews)
         {
@@ -207,7 +192,7 @@
         else
         {
             <div class="carousel-container">
-                <button class="carousel-btn prev-btn" @onclick="PrevReview"
+                <button type="button" class="carousel-btn prev-btn" aria-label="Предыдущий отзыв" @onclick="PrevReview"
                         disabled="@(reviews.Count <= 1)">
                     ❮
                 </button>
@@ -235,7 +220,7 @@
                     </div>
                 </div>
 
-                <button class="carousel-btn next-btn" @onclick="NextReview"
+                <button type="button" class="carousel-btn next-btn" aria-label="Следующий отзыв" @onclick="NextReview"
                         disabled="@(reviews.Count <= 1)">
                     ❯
                 </button>
@@ -246,9 +231,10 @@
                 {
                     int index = i;
 
-                    <span class="dot @(index == currentReviewIndex ? "active" : "")"
-                          @onclick="() => GoToReview(index)">
-                    </span>
+                    <button type="button" class="dot @(index == currentReviewIndex ? "active" : "")"
+                            aria-label="Отзыв @(index + 1)"
+                            aria-pressed="@(index == currentReviewIndex ? "true" : "false")"
+                            @onclick="() => GoToReview(index)"></button>
                 }
             </div>
 
@@ -268,7 +254,8 @@
     </div>
 
     <div id="price" class="section-container default-section">
-        <h1 class="section-title">Стоимость</h1>
+        <span class="design-eyebrow">Стоимость</span>
+        <h2 class="section-title">Выберите формат встречи</h2>
         <div class="price-cards-grid">
             <div class="price-card">
                 <h3>Диагностическая сессия</h3>
@@ -282,7 +269,6 @@
             </div>
 
             <div class="price-card featured">
-                <div class="badge">Популярно</div>
                 <h3>Индивидуальная консультация</h3>
                 <div class="price-value">2 700 ₽</div>
                 <p class="price-desc">Глубокая часовая онлайн-сессия (50-60 минут). Разбор вашей ситуации и техники самопомощи.</p>
@@ -306,18 +292,21 @@
         </div>
     </div>
 
-    <div id="contacts" class="section-container default-section">
-        <h1 class="section-title">Контакты</h1>
-        <div class="contacts-wrapper">
+    <section id="contacts" class="contacts-section" aria-labelledby="contacts-title">
+        <div class="section-container contacts-wrapper">
             <div class="contacts-info">
-                <h3>Свяжитесь со мной напрямую</h3>
+                <span class="design-eyebrow on-dark">Контакты</span>
+                <h2 id="contacts-title" class="section-title">Начнём с <em>разговора</em></h2>
                 <p>Выберите удобный способ связи или заполните форму:</p>
                 <div class="contact-links">
-                    <a href="https://t.me/NataliaPaeglis" target="_blank" class="contact-link tg">Telegram</a>
+                    <a href="https://t.me/NataliaPaeglis" target="_blank" rel="noopener noreferrer" class="contact-link">
+                        <strong>Telegram</strong> <span>@@NataliaPaeglis</span>
+                    </a>
                 </div>
             </div>
 
             <div class="contacts-form-box">
+                <h3>Записаться на сессию</h3>
                 @if (isFormSuccess)
                 {
                     <div class="success-message">
@@ -420,9 +409,11 @@
                 }
             </div>
         </div>
-    </div>
+    </section>
 
 </div>
+
+<SiteFooter />
 
 @if (isReviewModalOpen)
 {
@@ -431,6 +422,7 @@
 
             <button type="button"
                     class="review-modal-close"
+                    aria-label="Закрыть форму отзыва"
                     @onclick="CloseReviewModal">
                 ×
             </button>

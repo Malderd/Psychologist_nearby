@@ -18,74 +18,72 @@
         : "Подтверждение входа")
 </PageTitle>
 
-<div class="login-page-container">
-    <div class="login-card">
-        <h1 class="login-title">
-            @(IsRegistration
-                        ? "Подтверждение регистрации"
-                        : "Подтверждение входа")
-        </h1>
+<AuthShell>
+    <h1 class="auth-title">
+        @(IsRegistration
+                    ? "Подтверждение регистрации"
+                    : "Подтверждение входа")
+    </h1>
 
-        @if (!string.IsNullOrWhiteSpace(errorMessage))
-        {
-            <div class="alert alert-danger" role="alert" style="margin-bottom: 15px;">
-                @errorMessage
-            </div>
-        }
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger" role="alert" style="margin-bottom: 15px;">
+            @errorMessage
+        </div>
+    }
 
+    <p>
+        Введите шестизначный код, отправленный на вашу электронную почту.
+    </p>
+
+    @if (string.IsNullOrWhiteSpace(Email))
+    {
+        <div class="alert alert-danger">
+            Не удалось определить пользователя.
+            Вернитесь на страницу входа.
+        </div>
+
+        <a href="@(IsRegistration ? "/Account/Register" : "/Account/Login")"
+           class="register-link">
+            @(IsRegistration ? "Вернуться к регистрации" : "Вернуться ко входу")
+        </a>
+    }
+    else
+    {
         <p>
-            Введите шестизначный код, отправленный на вашу электронную почту.
+            Код отправлен на <strong>@Email</strong>.
         </p>
 
-        @if (string.IsNullOrWhiteSpace(Email))
-        {
-            <div class="alert alert-danger">
-                Не удалось определить пользователя.
-                Вернитесь на страницу входа.
+        <EditForm Model="CodeInput" method="post" action="@NavigationManager.Uri" OnValidSubmit="VerifyCodeAndSignIn" FormName="verifycode">
+
+            <DataAnnotationsValidator />
+
+            <div class="form-group">
+                <label for="code" class="form-label">
+                    Шестизначный код
+                </label>
+
+                <InputText id="code" @bind-Value="CodeInput.Code" class="form-control"
+                           placeholder="123456" maxlength="6" autocomplete="one-time-code" inputmode="numeric" />
+
+                <ValidationMessage For="@(() => CodeInput.Code)" />
             </div>
 
-            <a href="@(IsRegistration ? "/Account/Register" : "/Account/Login")"
-               class="register-link">
-                @(IsRegistration ? "Вернуться к регистрации" : "Вернуться ко входу")
-            </a>
-        }
-        else
-        {
-            <p>
-                Код отправлен на <strong>@Email</strong>.
-            </p>
+            <button type="submit" class="btn-submit design-button">
+                @(IsRegistration
+                                ? "Завершить регистрацию"
+                                : "Подтвердить и войти")
+            </button>
 
-            <EditForm Model="CodeInput" method="post" action="@NavigationManager.Uri" OnValidSubmit="VerifyCodeAndSignIn" FormName="verifycode">
-
-                <DataAnnotationsValidator />
-
-                <div class="form-group">
-                    <label for="code" class="form-label">
-                        Шестизначный код
-                    </label>
-
-                    <InputText id="code" @bind-Value="CodeInput.Code" class="form-control"
-                               placeholder="123456" maxlength="6" autocomplete="one-time-code" inputmode="numeric" />
-
-                    <ValidationMessage For="@(() => CodeInput.Code)" />
-                </div>
-
-                <button type="submit" class="btn-submit">
-                    @(IsRegistration
-                                    ? "Завершить регистрацию"
-                                    : "Подтвердить и войти")
-                </button>
-
-                <div class="register-link-container">
-                    <a href="@(IsRegistration ? "/Account/Register" : "/Account/Login")"
-                       class="register-link">
-                        @(IsRegistration ? "Вернуться к регистрации" : "Вернуться ко входу")
-                    </a>
-                </div>
-            </EditForm>
-        }
-    </div>
-</div>
+            <div class="register-link-container">
+                <a href="@(IsRegistration ? "/Account/Register" : "/Account/Login")"
+                   class="register-link">
+                    @(IsRegistration ? "Вернуться к регистрации" : "Вернуться ко входу")
+                </a>
+            </div>
+        </EditForm>
+    }
+</AuthShell>
 
 @code {
     private string? errorMessage;

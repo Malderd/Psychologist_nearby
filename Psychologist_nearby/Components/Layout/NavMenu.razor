@@ -1,18 +1,27 @@
 @rendermode InteractiveServer
-<header class="top-nav">
+
+<header class="top-nav" @onkeydown="HandleKeyDown">
     <div class="nav-container">
-        <a class="nav-brand" href="">Психолог рядом</a>
+        <a class="nav-brand" href="/" @onclick="CloseMenu">
+            <span class="nav-monogram" aria-hidden="true">Н</span>
+            <span class="nav-identity">
+                <span class="nav-name">Наталья Паэглис</span>
+                <span class="nav-tagline">Психолог и нейротренер</span>
+            </span>
+        </a>
 
         <button class="nav-toggle"
                 type="button"
-                @onclick="() => isMenuOpen = !isMenuOpen"
-                aria-label="Открыть или закрыть меню"
+                @ref="menuToggle"
+                @onclick="ToggleMenu"
+                aria-label="@(isMenuOpen ? "Закрыть меню" : "Открыть меню")"
+                aria-controls="site-menu"
                 aria-expanded="@(isMenuOpen ? "true" : "false")">
-            <span class="toggle-icon"></span>
+            <span class="toggle-icon" aria-hidden="true"></span>
         </button>
 
-        <div class="nav-menu @(isMenuOpen ? "open" : "")">
-            <nav class="nav-links">
+        <div id="site-menu" class="nav-menu @(isMenuOpen ? "open" : "")">
+            <nav class="nav-links" aria-label="Основная навигация">
                 <a class="nav-item" href="/#about" @onclick="CloseMenu">Обо мне</a>
                 <a class="nav-item" href="/#requests" @onclick="CloseMenu">Запросы</a>
                 <a class="nav-item" href="/#reviews" @onclick="CloseMenu">Отзывы</a>
@@ -24,26 +33,33 @@
             <div class="auth-links">
                 <AuthorizeView>
                     <Authorized>
-                        <form action="Account/Logout" method="post">
-                            <AntiforgeryToken />
-                            <NavLink class="nav-item" href="Account/PersonalAccount">Личный кабинет</NavLink>
-                        </form>
+                        <NavLink class="nav-item" href="/Account/PersonalAccount" @onclick="CloseMenu">Личный кабинет</NavLink>
                     </Authorized>
                     <NotAuthorized>
-                        <NavLink class="nav-item" href="Account/Register">Регистрация</NavLink>
-                        <NavLink class="btn-login" href="Account/Login">Войти</NavLink>
+                        <NavLink class="nav-item" href="/Account/Register" @onclick="CloseMenu">Регистрация</NavLink>
+                        <NavLink class="nav-item" href="/Account/Login" @onclick="CloseMenu">Войти</NavLink>
                     </NotAuthorized>
                 </AuthorizeView>
+                <a class="design-button design-button-light" href="/#contacts" @onclick="CloseMenu">Записаться</a>
             </div>
         </div>
     </div>
 </header>
 
 @code {
-    private bool isMenuOpen = false;
+    private bool isMenuOpen;
+    private ElementReference menuToggle;
 
-    private void CloseMenu()
+    private void ToggleMenu() => isMenuOpen = !isMenuOpen;
+
+    private void CloseMenu() => isMenuOpen = false;
+
+    private async Task HandleKeyDown(KeyboardEventArgs args)
     {
-        isMenuOpen = false;
+        if (isMenuOpen && args.Key == "Escape")
+        {
+            CloseMenu();
+            await menuToggle.FocusAsync();
+        }
     }
 }

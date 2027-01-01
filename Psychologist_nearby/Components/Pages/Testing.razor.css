@@ -1,842 +1,284 @@
-.testing-page {
-    background-color: #6d7466;
-    min-height: 100vh;
-    width: 100%;
-    padding-top: 80px;
-    padding-bottom: 60px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: center;
+.testing-hero {
+    color: var(--design-paper);
+    background: var(--design-aurora);
 }
 
-.testing-title {
-    font-size: 3.2rem;
-    margin-top: 0;
-    margin-bottom: 35px;
-    color: #FFFFFF;
-    font-weight: 700;
-    text-align: center;
+.testing-shell,
+.testing-page {
+    max-width: 67rem;
+    margin-inline: auto;
+    padding-inline: var(--design-gutter);
+}
+
+.testing-shell {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.testing-shell h1 {
+    margin: .55rem 0;
+    font: 600 clamp(2.65rem, 6vw, 4.85rem) / 1 var(--design-serif);
+    text-wrap: balance;
+}
+
+.testing-shell p {
+    max-width: 38rem;
+    margin: .8rem 0 0;
+    color: var(--design-background);
+    line-height: 1.65;
+}
+
+.testing-page {
+    padding-block: clamp(1.7rem, 5vw, 4.2rem);
+}
+
+.testing-card-container,
+.quiz-card,
+.results-card,
+.loading {
+    padding: clamp(1.15rem, 4vw, 2.8rem);
+    border: 1px solid var(--design-border);
+    border-radius: clamp(1.1rem, 3.5vw, 2.3rem);
+    background: var(--design-paper);
+    box-shadow: var(--design-shadow);
 }
 
 .testing-card-container {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: stretch;
-    width: 92%;
-    max-width: 1200px;
-    background-color: #6d7466;
-    gap: 40px;
-    padding: 0;
-    box-sizing: border-box;
-}
-.testing-stages {
-    margin-top: 30px;
-    padding: 20px 24px;
-    background-color: rgba(255, 255, 255, 0.25);
-    border-radius: 20px;
-    color: #4A4238;
+    display: grid;
+    gap: clamp(1.2rem, 4vw, 2.7rem);
 }
 
-.testing-stages-title {
-    font-size: 1.15rem;
-    font-weight: 600;
-    margin-bottom: 14px;
+.testing-left-col,
+.testing-right-col {
+    min-width: 0;
+}
+
+.testing-image-wrapper {
+    margin-bottom: 1rem;
+    overflow: hidden;
+    border-radius: 1.1rem;
+    background: var(--design-surface);
+}
+
+.testing-image {
+    display: block;
+    width: 100%;
+    max-height: 20rem;
+    object-fit: contain;
+}
+
+.testing-description,
+.question-text,
+.results-title {
+    margin: 0 0 1.1rem;
+    color: var(--design-forest);
+    font: 600 clamp(1.9rem, 4vw, 3.25rem) / 1.06 var(--design-serif);
+    text-wrap: balance;
+}
+
+.testing-stages-title,
+.testing-info-label,
+.quiz-progress-info,
+.question-number {
+    color: var(--design-muted);
+    font-size: .81rem;
+    font-weight: 800;
 }
 
 .testing-stage-item {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
-    padding: 8px 0;
-    font-size: 1rem;
-}
-
-    .testing-stage-item + .testing-stage-item {
-        border-top: 1px solid rgba(74, 66, 56, 0.2);
-    }
-
-.testing-stages + .testing-info-row {
-    margin-top: 30px;
-}
-.testing-left-col {
-    flex: 1;
-    min-width: 340px;
-    display: flex;
-    flex-direction: column;
     justify-content: space-between;
-    align-items: center;
+    gap: .35rem 1rem;
+    border-bottom: 1px solid var(--design-border);
+    padding-block: .7rem;
+    overflow-wrap: anywhere;
 }
 
-.testing-image-wrapper {
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    min-height: 320px;
-}
-
-.testing-image {
-    width: 100%;
-    max-height: 320px;
-    object-fit: contain;
-}
-
-.btn-start-test {
-    width: 100%;
-    padding: 20px 25px;
-    background-color: #665A4C;
-    color: #FFFFFF;
-    border: none;
-    border-radius: 22px;
-    font-size: 1.6rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.1s ease;
-    margin-top: 25px;
-}
-
-    .btn-start-test:hover {
-        background-color: #584c3f;
-    }
-
-.testing-right-col {
-    flex: 1.4;
-    min-width: 360px;
-    background-color: #C6BBAA;
-    border-radius: 36px;
-    padding: 60px 45px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    box-sizing: border-box;
-}
-
-.testing-description {
-    font-size: 2.2rem;
-    font-weight: 700;
-    color: #4A4238;
-    text-align: center;
-    line-height: 1.35;
-    margin-top: 10px;
-    margin-bottom: 0;
+.testing-stage-item strong {
+    color: var(--design-forest);
 }
 
 .testing-info-row {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-top: 60px;
-    color: #4A4238;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    margin-top: 1.15rem;
 }
 
-.testing-info-block {
-    display: flex;
-    flex-direction: column;
+.testing-info-value,
+.score-badge strong {
+    font: 600 1.9rem / 1.2 var(--design-serif);
 }
 
-.text-left {
-    text-align: left;
+.btn-start-test,
+.btn-consultation,
+.btn-repeat-test,
+.quiz-back {
+    display: inline-flex;
+    min-height: 2.85rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--design-border);
+    border-radius: 2rem;
+    padding: .65rem 1.2rem;
+    color: var(--design-paper);
+    background: var(--design-button);
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
 }
 
-.text-right {
-    text-align: right;
+.btn-start-test:hover,
+.btn-consultation:hover {
+    color: var(--design-paper);
+    filter: brightness(1.12);
 }
 
-.testing-info-label {
-    font-size: 1.25rem;
-    font-weight: 600;
-    opacity: 0.85;
+.btn-repeat-test,
+.quiz-back {
+    color: var(--design-forest);
+    background: var(--design-paper);
 }
 
-.testing-info-value {
-    font-size: 1.6rem;
-    font-weight: 700;
+.btn-repeat-test:hover,
+.quiz-back:hover {
+    background: var(--design-surface);
 }
 
-/* ============================================================
-   ЭКРАН ВОПРОСОВ И ЭКРАН РЕЗУЛЬТАТОВ
-   Цвета те же, что на экране приветствия:
-   фон #6d7466, карточка #C6BBAA, кнопки #665A4C, текст #4A4238
-   ============================================================ */
-
-.loading {
-    color: #FFFFFF;
-    font-size: 1.6rem;
-    font-weight: 600;
-}
-
-/* ---------- Карточка с вопросом ---------- */
 .quiz-card {
-    width: 92%;
-    max-width: 900px;
-    box-sizing: border-box;
-    padding: 50px 45px;
-    background-color: #C6BBAA;
-    border-radius: 36px;
-    color: #4A4238;
+    width: min(100%, 53rem);
+    margin-inline: auto;
 }
 
-/* Полоса прогресса */
+.quiz-progress-info {
+    display: flex;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: .45rem;
+}
+
 .quiz-progress-bar {
-    height: 10px;
-    margin-bottom: 32px;
+    height: .55rem;
+    margin-bottom: 1.5rem;
     overflow: hidden;
-    border-radius: 999px;
-    background-color: rgba(74, 66, 56, 0.2);
+    border-radius: 2rem;
+    background: var(--design-surface);
 }
 
 .quiz-progress-fill {
     height: 100%;
-    border-radius: 999px;
-    background-color: #665A4C;
-    transition: width 0.3s ease;
-}
-.quiz-progress-info {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 12px;
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: #4A4238;
+    border-radius: inherit;
+    background: var(--design-sage);
 }
 
-/* Название теста и инструкция */
-.quiz-header {
-    margin-bottom: 28px;
+.quiz-header h3 {
+    color: var(--design-ink);
+    font-size: 1rem;
+    font-weight: 800;
 }
-
-    .quiz-header h3 {
-        margin: 0;
-        font-size: 1.5rem;
-        font-weight: 700;
-    }
 
 .quiz-instruction {
-    margin: 10px 0 0;
-    font-size: 1.15rem;
-    line-height: 1.5;
-    opacity: 0.85;
-}
-
-/* Номер и текст вопроса */
-.quiz-question {
-    margin-bottom: 32px;
+    margin-bottom: 1.3rem;
+    color: var(--design-muted);
 }
 
 .question-number {
     display: block;
-    margin-bottom: 12px;
-    font-size: 1.25rem;
-    font-weight: 600;
-    opacity: 0.85;
+    margin-bottom: .55rem;
 }
 
-.question-text {
-    margin: 0;
-    font-size: 2rem;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
-/* Варианты ответа */
 .quiz-options {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    display: grid;
+    gap: .6rem;
 }
 
 .option-btn {
-    width: 100%;
-    padding: 18px 24px;
-    border: 2px solid transparent;
-    border-radius: 22px;
-    background-color: rgba(255, 255, 255, 0.35);
-    color: #4A4238;
-    font-size: 1.3rem;
-    font-weight: 600;
-    text-align: left;
-    cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
-}
-
-    .option-btn:hover {
-        background-color: rgba(255, 255, 255, 0.55);
-        border-color: #665A4C;
-    }
-
-    .option-btn:active {
-        transform: scale(0.99);
-        background-color: #665A4C;
-        border-color: #665A4C;
-        color: #FFFFFF;
-    }
-
-    .option-btn:focus-visible {
-        outline: 3px solid #665A4C;
-        outline-offset: 3px;
-    }
-
-/* ---------- Экран результатов ---------- */
-.results-card {
-    width: 92%;
-    max-width: 1100px;
-    box-sizing: border-box;
-    padding: 50px 45px;
-    background-color: #C6BBAA;
-    border-radius: 36px;
-    color: #4A4238;
-}
-
-.results-title {
-    margin: 0 0 36px;
-    font-size: 2.4rem;
+    min-height: 3.25rem;
+    border: 1px solid var(--design-border);
+    border-radius: .9rem;
+    padding: .65rem 1rem;
+    color: var(--design-ink);
+    background: var(--design-background);
     font-weight: 700;
-    text-align: center;
+    text-align: left;
+}
+
+.option-btn:hover:not(:disabled),
+.option-btn.chosen {
+    border-color: var(--design-sage);
+    background: #dce7dc;
+}
+
+.option-btn.chosen {
+    box-shadow: inset .22rem 0 var(--design-sage);
+}
+
+.option-btn:disabled,
+.quiz-back:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.quiz-back {
+    margin-top: 1rem;
 }
 
 .results-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 24px;
+    gap: 1rem;
 }
 
 .result-box {
-    padding: 28px;
-    border-radius: 28px;
-    background-color: rgba(255, 255, 255, 0.35);
+    min-width: 0;
+    border: 1px solid var(--design-border);
+    border-radius: 1.2rem;
+    padding: clamp(1rem, 3vw, 1.7rem);
+    background: var(--design-background);
+    overflow-wrap: anywhere;
 }
 
-    .result-box h3 {
-        margin: 0 0 14px;
-        font-size: 1.3rem;
-        font-weight: 700;
-        line-height: 1.3;
-    }
+.result-box h3 {
+    margin: 0 0 .65rem;
+    font: 600 1.85rem / 1.1 var(--design-serif);
+}
 
-.score-badge {
-    display: inline-block;
-    margin-bottom: 16px;
-    padding: 8px 18px;
-    border-radius: 999px;
-    background-color: #665A4C;
-    color: #FFFFFF;
-    font-size: 1.1rem;
+.score-badge,
+.result-details,
+.result-recommendation {
+    margin-bottom: .7rem;
 }
 
 .status-text,
-.recommendation-text {
-    margin: 0 0 12px;
-    font-size: 1.15rem;
-    line-height: 1.5;
+.recommendation-text,
+.diagnostic-notice p {
+    margin: .2rem 0 0;
 }
-
-/* Кнопка «Пройти заново» (стили кнопки берутся из .btn-start-test) */
-.restart-btn {
-    display: block;
-    width: 100%;
-    max-width: 360px;
-    margin: 36px auto 0;
-}
-/* Адаптация для планшетов */
-@media (max-width: 1024px) {
-
-    .testing-page {
-        padding-top: 50px;
-        padding-bottom: 40px;
-    }
-
-    .testing-title {
-        font-size: 2.5rem;
-        margin-bottom: 25px;
-    }
-
-    .testing-card-container {
-        gap: 24px;
-    }
-
-    .testing-left-col,
-    .testing-right-col {
-        min-width: 0;
-    }
-
-    .testing-right-col {
-        padding: 35px 25px;
-        border-radius: 28px;
-    }
-
-    .testing-description {
-        font-size: 1.7rem;
-    }
-
-    .testing-info-row {
-        margin-top: 35px;
-        gap: 15px;
-    }
-
-    .testing-info-label {
-        font-size: 1.1rem;
-    }
-
-    .testing-info-value {
-        font-size: 1.3rem;
-    }
-
-    .btn-start-test {
-        font-size: 1.3rem;
-        padding: 16px 20px;
-    }
-
-    .results-grid {
-        grid-template-columns: repeat( auto-fit, minmax(min(100%, 280px), 1fr) );
-    }
-}
-/* Адаптация для телефонов */
-@media (max-width: 768px) {
-
-    .testing-page {
-        padding: 30px 16px;
-    }
-
-    .testing-title {
-        font-size: 2rem;
-        margin-bottom: 24px;
-        overflow-wrap: anywhere;
-    }
-
-    /* Начальный экран тестирования */
-
-    .testing-card-container {
-        width: 100%;
-        flex-direction: column;
-        gap: 20px;
-    }
-
-    .testing-left-col,
-    .testing-right-col {
-        flex: none;
-        width: 100%;
-        min-width: 0;
-    }
-
-    .testing-image-wrapper {
-        flex: none;
-        min-height: 0;
-    }
-
-    .testing-image {
-        max-height: 220px;
-        object-fit: contain;
-    }
-
-    .testing-right-col {
-        padding: 25px 20px;
-        border-radius: 22px;
-    }
-
-    .testing-description {
-        font-size: 1.4rem;
-        line-height: 1.5;
-    }
-
-    .testing-info-row {
-        margin-top: 25px;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-
-    .testing-info-label {
-        font-size: 0.95rem;
-    }
-
-    .testing-info-value {
-        font-size: 1.2rem;
-    }
-
-    .btn-start-test {
-        padding: 14px 16px;
-        font-size: 1.15rem;
-        border-radius: 16px;
-        min-height: 48px;
-        margin-top: 20px;
-    }
-
-    /* Экран вопросов */
-
-    .quiz-card {
-        width: 100%;
-        padding: 25px 20px;
-        border-radius: 22px;
-        overflow-wrap: anywhere;
-    }
-
-    .quiz-progress-bar {
-        height: 8px;
-        margin-bottom: 22px;
-    }
-
-    .quiz-header {
-        margin-bottom: 20px;
-    }
-
-        .quiz-header h3 {
-            font-size: 1.2rem;
-        }
-
-    .quiz-instruction {
-        font-size: 1rem;
-    }
-
-    .quiz-question {
-        margin-bottom: 24px;
-    }
-
-    .question-number {
-        font-size: 1rem;
-        margin-bottom: 10px;
-    }
-
-    .question-text {
-        font-size: 1.5rem;
-        line-height: 1.4;
-    }
-
-    .quiz-options {
-        gap: 10px;
-    }
-
-    .option-btn {
-        padding: 14px 16px;
-        font-size: 1rem;
-        border-radius: 14px;
-        min-height: 48px;
-        white-space: normal;
-        overflow-wrap: anywhere;
-    }
-
-    /* Экран результатов */
-
-    .results-card {
-        width: 100%;
-        padding: 25px 20px;
-        border-radius: 22px;
-        overflow-wrap: anywhere;
-    }
-
-    .results-title {
-        font-size: 1.8rem;
-        margin-bottom: 24px;
-    }
-
-    .results-grid {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 16px;
-    }
-
-    .result-box {
-        min-width: 0;
-        padding: 20px;
-        border-radius: 18px;
-    }
-
-        .result-box h3 {
-            font-size: 1.15rem;
-        }
-
-    .score-badge {
-        font-size: 1rem;
-        padding: 6px 14px;
-    }
-
-    .status-text,
-    .recommendation-text {
-        font-size: 1rem;
-        line-height: 1.5;
-    }
-
-    .restart-btn {
-        max-width: 100%;
-        margin: 24px auto 0;
-    }
-
-    .loading {
-        font-size: 1.2rem;
-        text-align: center;
-    }
-}
-/* Компактные мобильные устройства */
-@media (max-width: 480px) {
-
-    .testing-page {
-        padding: 25px 12px;
-    }
-
-    .testing-title {
-        font-size: 1.7rem;
-    }
-
-    .testing-image {
-        max-height: 180px;
-    }
-
-    .testing-description {
-        font-size: 1.2rem;
-    }
-
-    .testing-right-col,
-    .quiz-card,
-    .results-card {
-        padding: 20px 16px;
-        border-radius: 18px;
-    }
-
-    .question-text {
-        font-size: 1.3rem;
-    }
-
-    .option-btn {
-        padding: 12px 14px;
-    }
-
-    .results-title {
-        font-size: 1.5rem;
-    }
-
-    .result-box {
-        padding: 16px;
-    }
-}
-@media (max-width: 768px) {
-    .testing-stages {
-        margin-top: 20px;
-        padding: 16px;
-        border-radius: 16px;
-    }
-
-    .testing-stages-title {
-        font-size: 1rem;
-    }
-
-    .testing-stage-item {
-        font-size: 0.95rem;
-    }
-
-    .quiz-progress-info {
-        font-size: 0.95rem;
-        margin-bottom: 10px;
-    }
-
-    .testing-stages + .testing-info-row {
-        margin-top: 20px;
-    }
-}
-
-@media (max-width: 480px) {
-    .testing-stages {
-        padding: 14px;
-    }
-
-    .testing-stage-item,
-    .quiz-progress-info {
-        font-size: 0.9rem;
-    }
-}
-/* Подсветка ранее выбранного ответа */
-
-.quiz-options .option-btn.chosen {
-    background-color: #505B48;
-    color: #FFFFFF;
-    box-shadow: inset 0 0 0 2px #374331;
-}
-
-.option-btn.chosen::before {
-    content: "✓ ";
-}
-
-/* Кнопка возврата к предыдущему вопросу */
-
-.quiz-back {
-    margin-top: 20px;
-    padding: 10px 18px;
-    border: 1px solid #665A4C;
-    border-radius: 24px;
-    background-color: transparent;
-    color: #40382F;
-    font: inherit;
-    cursor: pointer;
-}
-
-    .quiz-back:hover {
-        background-color: rgba(255, 255, 255, 0.3);
-    }
-
-    /* Блокировка кнопок во время сохранения */
-
-    .quiz-back:disabled,
-    .option-btn:disabled {
-        cursor: wait;
-    }
-
-/* UI-24. Оформление результатов тестирования */
-
-.result-details {
-    margin-top: 20px;
-    color: #4A4238;
-}
-
-    .result-details strong,
-    .result-recommendation strong {
-        display: block;
-        margin-bottom: 6px;
-        font-size: 1.05rem;
-        font-weight: 700;
-    }
-
-    .result-details .status-text,
-    .result-recommendation .recommendation-text {
-        margin: 0;
-        font-size: 1rem;
-        line-height: 1.6;
-        color: #4A4238;
-    }
-
-/* Блок рекомендаций */
-
-.result-recommendation {
-    margin-top: 18px;
-    padding: 18px 20px;
-    background-color: rgba(255, 255, 255, 0.35);
-    border-radius: 16px;
-    color: #4A4238;
-}
-
-/* Информационное предупреждение */
 
 .diagnostic-notice {
-    margin-top: 30px;
-    padding: 20px 24px;
-    background-color: rgba(255, 255, 255, 0.25);
-    border-left: 5px solid #6D7466;
-    border-radius: 16px;
-    text-align: left;
-    color: #4A4238;
+    margin-top: 1.2rem;
+    border-radius: 1.1rem;
+    padding: 1rem 1.2rem;
+    color: var(--design-forest);
+    background: var(--design-surface);
 }
-
-    .diagnostic-notice strong {
-        display: block;
-        margin-bottom: 8px;
-        font-size: 1.1rem;
-    }
-
-    .diagnostic-notice p {
-        margin: 0;
-        font-size: 1rem;
-        line-height: 1.6;
-    }
-
-/* Кнопки под результатами */
 
 .results-actions {
     display: flex;
-    justify-content: center;
-    align-items: stretch;
     flex-wrap: wrap;
-    gap: 20px;
-    margin-top: 32px;
+    gap: .65rem;
+    margin-top: 1.2rem;
 }
 
-.btn-consultation,
-.btn-repeat-test {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 18px 32px;
-    border-radius: 22px;
-    font-size: 1.15rem;
-    font-weight: 600;
-    font-family: inherit;
-    text-align: center;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
+@media (min-width: 48rem) {
+    .testing-card-container,
+    .results-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
-/* Основная кнопка записи */
-
-.btn-consultation {
-    background-color: #665A4C;
-    border: 2px solid #665A4C;
-    color: #FFFFFF;
-}
-
-    .btn-consultation:hover {
-        background-color: #584C3F;
-        border-color: #584C3F;
-        color: #FFFFFF;
-    }
-
-/* Второстепенная кнопка повторного прохождения */
-
-.btn-repeat-test {
-    background-color: transparent;
-    border: 2px solid #665A4C;
-    color: #4A4238;
-}
-
-    .btn-repeat-test:hover {
-        background-color: rgba(255, 255, 255, 0.35);
-    }
-
-/* Адаптация под мобильные устройства */
-
-@media (max-width: 768px) {
-    .result-recommendation {
-        padding: 14px 16px;
-        margin-top: 14px;
-    }
-
-    .diagnostic-notice {
-        padding: 16px;
-        margin-top: 22px;
-    }
-
-        .diagnostic-notice p {
-            font-size: 0.95rem;
-        }
-
-    .results-actions {
-        flex-direction: column;
-        gap: 14px;
-        margin-top: 24px;
-    }
-
-    .btn-consultation,
-    .btn-repeat-test {
+@media (max-width: 29rem) {
+    .btn-start-test,
+    .results-actions > * {
         width: 100%;
-        padding: 16px 20px;
-        border-radius: 18px;
-        font-size: 1.05rem;
-        box-sizing: border-box;
-    }
-}
-
-@media (max-width: 480px) {
-    .result-details strong,
-    .result-recommendation strong {
-        font-size: 1rem;
-    }
-
-    .btn-consultation,
-    .btn-repeat-test {
-        font-size: 1rem;
-        padding: 14px;
     }
 }
