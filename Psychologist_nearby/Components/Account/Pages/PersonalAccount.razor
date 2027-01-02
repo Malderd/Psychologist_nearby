@@ -21,23 +21,33 @@
 <div class="account-page-container">
     <div class="account-dashboard-layout">
 
-        <aside class="account-sidebar">
-            <h3 class="sidebar-title">Кабинет</h3>
+        <aside class="account-sidebar" aria-label="Навигация личного кабинета">
+            <div class="sidebar-identity">
+                <p class="design-eyebrow on-dark">Психолог рядом</p>
+                <p class="sidebar-title">Личный кабинет</p>
+                @if (isUserLoaded)
+                {
+                    <p class="sidebar-role">@(isPsychologist ? "Психолог" : "Клиент")</p>
+                }
+            </div>
             <ul class="sidebar-menu">
                 <li>
                     <button type="button" class="@(activeTab == "profile" ? "sidebar-link active" : "sidebar-link")"
+                            aria-pressed='@(activeTab == "profile" ? "true" : "false")'
                             @onclick='() => ChangeTab("profile")'>
                         Профиль
                     </button>
                 </li>
                 <li>
                     <button type="button" class="@(activeTab == "statistics" ? "sidebar-link active" : "sidebar-link")"
+                            aria-pressed='@(activeTab == "statistics" ? "true" : "false")'
                             @onclick='() => ChangeTab("statistics")'>
                         Статистика тестов
                     </button>
                 </li>
                 <li>
                     <button type="button" class="@(activeTab == "schedule" ? "sidebar-link active" : "sidebar-link")"
+                            aria-pressed='@(activeTab == "schedule" ? "true" : "false")'
                             @onclick='() => ChangeTab("schedule")'>
                         Расписание / Запись
                     </button>
@@ -47,6 +57,7 @@
                     <li>
                         <button type="button"
                                 class="@(activeTab == "requests" ? "sidebar-link active" : "sidebar-link")"
+                                aria-pressed='@(activeTab == "requests" ? "true" : "false")'
                                 @onclick='() => ChangeTab("requests")'>
                             Заявки
                         </button>
@@ -62,7 +73,7 @@
             </div>
         </aside>
 
-        <main class="account-content">
+        <section class="account-content" aria-label="Данные личного кабинета">
             @if (isLoading)
             {
                 <div class="account-card">
@@ -921,7 +932,7 @@
                     </section>
                 }
             }
-        </main>
+        </section>
     </div>
 </div>
 

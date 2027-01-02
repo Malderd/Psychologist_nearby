@@ -1,0 +1,17 @@
+<div class="auth-page">
+    <aside class="auth-intro">
+        <p class="design-eyebrow on-dark">Личный кабинет</p>
+        <p class="auth-heading">Сначала снимаем тревогу. <em>Потом строим опору.</em></p>
+        <p>Диагностика, результаты и записи на сессии в одном месте.</p>
+    </aside>
+    <div class="auth-body">
+        <div class="auth-card">
+            @ChildContent
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public RenderFragment ChildContent { get; set; } = default!;
+}

@@ -1,242 +1,212 @@
-/* Шапка сайта */
 .top-nav {
-    background-color: #665A4C;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
     position: sticky;
-    top: 0;
     z-index: 100;
+    top: 0;
+    min-height: var(--design-nav-height);
+    padding: .65rem var(--design-gutter);
+    color: var(--design-paper);
+    background: var(--design-deep);
 }
 
-/* Контейнер с ограничением по ширине */
 .nav-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0.75rem 1rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    position: relative;
+    gap: .65rem;
+    max-width: var(--design-width);
+    min-height: 3.35rem;
+    margin-inline: auto;
+    border: 1px solid rgb(242 240 234 / .14);
+    border-radius: 2rem;
+    padding: .35rem .65rem;
+    background: rgb(242 240 234 / .055);
 }
 
-/* Логотип / Название сервиса */
 .nav-brand {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #ffffff;
-    text-decoration: none;
-    letter-spacing: -0.3px;
-}
-
-    .nav-brand:hover {
-        color: #3A332B;
-    }
-
-/* Блок навигации */
-.nav-menu {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    margin-left: 2rem;
+    gap: .55rem;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
 }
 
-.nav-links {
-    display: flex;
-    gap: 0.5rem;
+.nav-monogram {
+    display: grid;
+    flex-shrink: 0;
+    width: 2.2rem;
+    height: 2.2rem;
+    place-items: center;
+    border: 1px solid rgb(167 191 174 / .44);
+    border-radius: 50%;
+    color: var(--design-sage-light);
+    background: rgb(167 191 174 / .12);
+    font: italic 600 1.15rem / 1 var(--design-serif);
 }
 
+.nav-identity {
+    display: grid;
+    min-width: 0;
+    gap: .15rem;
+    line-height: 1.12;
+}
+
+.nav-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 600 1.25rem / 1 var(--design-serif);
+}
+
+.nav-tagline {
+    color: var(--design-sage-light);
+    font-size: .57rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.nav-menu,
+.nav-links,
 .auth-links {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    margin-left: auto;
-}
-
-/* Ссылки меню */
-.nav-item,
-::deep a.nav-item {
-    color: #FFFFFF;
-    font-size: 1.05rem;
-    font-weight: 700;
-    text-decoration: none;
-    padding: 0.5rem 0.85rem;
-    border-radius: 6px;
-    transition: all 0.2s ease-in-out;
-    display: inline-block;
-}
-
-    .nav-item:hover,
-    ::deep a.nav-item:hover {
-        color: #ffffff;
-        background-color: rgba(255, 255, 255, 0.08);
-    }
-
-    /* Активная ссылка текущей страницы */
-    ::deep a.nav-item.active {
-        color: #38bdf8;
-        background-color: rgba(56, 189, 248, 0.12);
-        font-weight: 600;
-    }
-
-/* Форма и кнопка Выхода */
-.logout-form {
-    display: inline;
-    margin: 0;
-}
-
-/* Кнопка Войти */
-.btn-login,
-::deep a.btn-login {
-    background-color: #3A332B;
-    color: #ffffff;
-    font-size: 0.875rem;
-    font-weight: 600;
-    padding: 0.45rem 1.1rem;
-    border-radius: 6px;
-    text-decoration: none;
-    transition: background-color 0.2s ease;
-}
-
-    .btn-login:hover,
-    ::deep a.btn-login:hover {
-        background-color: #0369a1;
-        color: #ffffff;
-    }
-
-/* Кнопка для мобильных экранов */
-.nav-toggle {
-    display: none;
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 6px;
-    padding: 0.4rem 0.6rem;
-    cursor: pointer;
-}
-
-.toggle-icon {
-    display: block;
-    width: 22px;
-    height: 2px;
-    background-color: #ffffff;
-    position: relative;
-    transition: all 0.2s;
-}
-
-    .toggle-icon::before,
-    .toggle-icon::after {
-        content: '';
-        position: absolute;
-        width: 22px;
-        height: 2px;
-        background-color: #ffffff;
-        left: 0;
-        transition: all 0.2s;
-    }
-
-    .toggle-icon::before {
-        top: -7px;
-    }
-
-    .toggle-icon::after {
-        top: 7px;
-    }
-/* Адаптация навигационного меню */
-
-.nav-brand {
-    flex-shrink: 0;
+    gap: clamp(.55rem, 1.25vw, 1.2rem);
 }
 
 .nav-menu {
     flex: 1;
-    min-width: 0;
-    width: auto;
+    justify-content: flex-end;
 }
 
-/* Планшеты и небольшие ноутбуки */
-@media (max-width: 1200px) {
+.nav-links {
+    margin-inline: auto;
+}
 
-    .nav-container {
-        flex-wrap: wrap;
-        padding: 12px 16px;
+.nav-item,
+.auth-links ::deep .nav-item {
+    color: var(--design-background);
+    font-size: .79rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.nav-item:hover,
+.auth-links ::deep .nav-item:hover {
+    color: var(--design-sage-light);
+    text-decoration: underline;
+    text-underline-offset: .35em;
+}
+
+.auth-links .design-button {
+    min-height: 2.5rem;
+    padding: .5rem .85rem;
+    font-size: .78rem;
+}
+
+.nav-toggle {
+    display: none;
+}
+
+@media (max-width: 68rem) {
+    .nav-toggle {
+        display: grid;
+        width: 2.65rem;
+        height: 2.65rem;
+        flex-shrink: 0;
+        place-items: center;
+        border: 1px solid rgb(242 240 234 / .24);
+        border-radius: 50%;
+        color: var(--design-paper);
+        background: rgb(242 240 234 / .07);
     }
 
-    .nav-toggle {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        width: 44px;
-        height: 44px;
+    .toggle-icon,
+    .toggle-icon::before,
+    .toggle-icon::after {
+        display: block;
+        width: 1.1rem;
+        height: 1px;
+        background: currentColor;
+    }
+
+    .toggle-icon {
+        position: relative;
+    }
+
+    .toggle-icon::before,
+    .toggle-icon::after {
+        position: absolute;
+        left: 0;
+        content: "";
+    }
+
+    .toggle-icon::before {
+        top: -.32rem;
+    }
+
+    .toggle-icon::after {
+        top: .32rem;
+    }
+
+    .nav-toggle[aria-expanded="true"] .toggle-icon {
+        background: transparent;
+    }
+
+    .nav-toggle[aria-expanded="true"] .toggle-icon::before {
+        top: 0;
+        transform: rotate(45deg);
+    }
+
+    .nav-toggle[aria-expanded="true"] .toggle-icon::after {
+        top: 0;
+        transform: rotate(-45deg);
     }
 
     .nav-menu {
         display: none;
-        flex: 0 0 100%;
-        width: 100%;
-        margin-left: 0;
-        margin-top: 15px;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 15px;
-    }
-
-        .nav-menu.open {
-            display: flex;
-        }
-
-    .nav-links {
-        flex-direction: column;
-        width: 100%;
-        gap: 5px;
-    }
-
-    .auth-links {
-        flex-direction: column;
-        align-items: stretch;
-        width: 100%;
-        margin-left: 0;
-        padding-top: 15px;
-        border-top: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .nav-item,
-    ::deep a.nav-item {
-        display: block;
-        width: 100%;
-        padding: 12px;
-    }
-
-    .btn-login,
-    ::deep a.btn-login {
-        display: block;
-        width: 100%;
-        text-align: center;
-        padding: 12px;
-    }
-
-    .auth-links form {
-        width: 100%;
-        margin: 0;
     }
 
     .nav-menu.open {
-        max-height: calc(100dvh - 90px);
+        position: absolute;
+        inset: 100% 0 auto;
+        display: grid;
+        height: calc(100dvh - var(--design-nav-height));
+        max-height: calc(100dvh - var(--design-nav-height));
         overflow-y: auto;
+        overscroll-behavior: contain;
+        gap: 1.15rem;
+        align-content: start;
+        justify-content: stretch;
+        padding: .4rem var(--design-gutter) 1.5rem;
+        border-bottom: 1px solid rgb(242 240 234 / .2);
+        background: var(--design-aurora);
+    }
+
+    .nav-links {
+        display: grid;
+        gap: 0;
+        margin: 0;
+    }
+
+    .nav-links .nav-item {
+        border-bottom: 1px solid rgb(242 240 234 / .18);
+        padding: .55rem 0;
+        font: 500 1.65rem / 1.2 var(--design-serif);
+    }
+
+    .auth-links {
+        flex-wrap: wrap;
+        gap: .9rem 1.2rem;
+    }
+
+    .auth-links .design-button {
+        margin-left: auto;
     }
 }
 
-/* Телефоны */
-@media (max-width: 480px) {
-
-    .nav-brand {
-        font-size: 1.1rem;
-    }
-
-    .nav-container {
-        padding: 10px 12px;
-    }
-
-    .nav-item,
-    ::deep a.nav-item {
-        font-size: 1rem;
+@media (max-width: 22.5rem) {
+    .nav-tagline {
+        display: none;
     }
 }
