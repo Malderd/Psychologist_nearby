@@ -18,6 +18,28 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: Проверить структуру конфигурации приложения
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("Psychologist_nearby/appsettings.json")
+          config = json.loads(path.read_text(encoding="utf-8-sig"))
+
+          if not isinstance(config, dict):
+              raise SystemExit("Ошибка: конфигурация должна быть JSON-объектом")
+
+          connections = config.get("ConnectionStrings")
+          if not isinstance(connections, dict):
+              raise SystemExit("Ошибка: отсутствует раздел ConnectionStrings")
+
+          if not isinstance(connections.get("DefaultConnection"), str):
+              raise SystemExit("Ошибка: DefaultConnection должна быть строкой")
+
+          print("Структура appsettings.json проверена успешно")
+          PY
+
       - name: Restore
         run: dotnet restore
 
@@ -46,7 +68,9 @@ jobs:
         with:
           name: coverage
           path: '**/TestResults/**/coverage.cobertura.xml'
-  deploy:
+	
+
+deploy:
     needs: build-and-test
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest

@@ -24,4 +24,17 @@
     <ProjectReference Include="..\Psychologist_nearby\Psychologist_nearby.csproj" />
   </ItemGroup>
 
+<Target Name="CopyEmailNative"
+        AfterTargets="Build"
+        Condition="'$(OS)' == 'Windows_NT'">
+  <ItemGroup>
+    <EmailNativeFiles Include="$(MSBuildProjectDirectory)\..\Psychologist_nearby\bin\$(Configuration)\net8.0\EmailNative.dll" />
+    <EmailNativeFiles Include="$(MSBuildProjectDirectory)\..\Psychologist_nearby\bin\$(Configuration)\net8.0\EmailNative.pdb" />
+  </ItemGroup>
+
+  <Copy SourceFiles="@(EmailNativeFiles)"
+        DestinationFolder="$(TargetDir)"
+        SkipUnchangedFiles="true" />
+</Target>
+
 </Project>

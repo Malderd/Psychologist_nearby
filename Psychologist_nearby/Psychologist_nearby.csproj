@@ -1,10 +1,11 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
 	<NeutralLanguage>ru-RU</NeutralLanguage>
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <UserSecretsId>aspnet-Psychologist_nearby-5d45ff44-255f-4c3f-90c4-a90c496a41af</UserSecretsId>
   </PropertyGroup>
 
@@ -36,4 +37,15 @@
     </EmbeddedResource>
   </ItemGroup>
 
+  <PropertyGroup>
+    <NativeTools Condition="'$(NativeTools)' == ''">C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64</NativeTools>
+  </PropertyGroup>
+
+  <Target Name="BuildEmailNative"
+        BeforeTargets="CoreCompile"
+        Condition="'$(OS)' == 'Windows_NT'">
+    <MakeDir Directories="$(IntermediateOutputPath)native;$(TargetDir)" />
+    <Exec Command="&quot;$(NativeTools)\ml64.exe&quot; /nologo /c /Zi /Fo&quot;$(IntermediateOutputPath)native\EmailNative.obj&quot; &quot;$(MSBuildProjectDirectory)\Data\EmailNative.asm&quot;" />
+    <Exec Command="&quot;$(NativeTools)\link.exe&quot; /nologo /DLL /NOENTRY /MACHINE:X64 /DEBUG /INCREMENTAL:NO /EXPORT:HasConsecutiveDots /OUT:&quot;$(TargetDir)EmailNative.dll&quot; /PDB:&quot;$(TargetDir)EmailNative.pdb&quot; &quot;$(IntermediateOutputPath)native\EmailNative.obj&quot;" />
+  </Target>
 </Project>

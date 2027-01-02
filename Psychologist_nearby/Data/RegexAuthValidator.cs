@@ -1,11 +1,20 @@
 using System.Text.RegularExpressions;
 using System.Security.Cryptography;
 using System.Globalization;
+using System.Runtime.InteropServices;
 
 namespace Psychologist_nearby.Data;
 
 public class RegexAuthValidator : IAuthValidator
 {
+    [DllImport("EmailNative.dll",
+    EntryPoint = "HasConsecutiveDots",
+    CharSet = CharSet.Unicode,
+    ExactSpelling = true)]
+    private static extern int HasConsecutiveDots(
+    [MarshalAs(UnmanagedType.LPWStr)] string text,
+    nuint length);
+
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Globalization",
     "CA1308:Normalize strings to uppercase",
@@ -29,8 +38,21 @@ public class RegexAuthValidator : IAuthValidator
             return false;
         }
 
+        bool hasConsecutiveDots = OperatingSystem.IsWindows()
+    ? HasConsecutiveDots(trimmed, (nuint)trimmed.Length) != 0
+    : trimmed.Contains("..", StringComparison.Ordinal);
+
         // Проверка формата электронной почты
-        if (!Regex.IsMatch(trimmed, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+        bool formatValid = !hasConsecutiveDots &&
+    Regex.IsMatch(trimmed, @"^[^@\s]+(?<!\.)@[^@\s]+\.[^@\s]+$");
+
+        bool trailingDot = trimmed.Contains(".@", StringComparison.Ordinal);
+
+        System.Diagnostics.Trace.WriteLine(
+            $"[EMAIL] stage=format; length={trimmed.Length}; " +
+            $"trailingDot={trailingDot}; accepted={formatValid}");
+
+        if (!formatValid)
         {
             errorMessage = "Введите корректный адрес электронной почты.";
             return false;
